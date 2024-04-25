@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using static WATCHER192.Web.Pages.Weather;
 
 namespace WATCHER192.Server.Controllers
 {

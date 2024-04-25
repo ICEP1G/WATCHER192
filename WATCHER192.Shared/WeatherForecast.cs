@@ -1,4 +1,4 @@
-namespace WATCHER192.Server
+namespace WATCHER192.Shared
 {
     public class WeatherForecast
     {

@@ -7,4 +7,8 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\WATCHER192.Shared\WATCHER192.Shared.csproj" />
+  </ItemGroup>
+
 </Project>
