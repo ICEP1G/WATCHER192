@@ -25,6 +25,7 @@ namespace WATCHER192.Data.Model
         public string Name { get; set; }
         [Required]
         public string DeviceType { get; set; }
+        public string OperatingSystem { get; set; }
         public string Brand { get; set; }
         public string Model { get; set; }
         [Required]
