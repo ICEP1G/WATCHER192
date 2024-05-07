@@ -22,21 +22,27 @@ namespace WATCHER192.Agent.Services.StrategyServices.PhysicalAndVirtual_Strategy
 
         public virtual List<HardDrive> GetHardDrivesInfo()
         {
-            List<HardDrive> hardDrives = new();
-            HardDrive hardDrive = new(0, 280.20f, "CRITICAL");
-            HardDrive hardDrive2 = new(1, 162.40f, "WARNING");
+            //List<HardDrive> hardDrives = new();
+            //HardDrive hardDrive = new(0, 280.20f, "CRITICAL");
+            //HardDrive hardDrive2 = new(1, 162.40f, "WARNING");
 
-            hardDrives.Add(hardDrive);
-            hardDrives.Add(hardDrive2);
+            //hardDrives.Add(hardDrive);
+            //hardDrives.Add(hardDrive2);
 
-            return hardDrives;
-            // throw new NotImplementedException();
+            //return hardDrives;
+            throw new NotImplementedException();
         }
 
-        public List<LogicalDisk> GetLogicalDisksInfo()
+        public List<DiskPartition> GetDiskPartitionsInfo()
         {
             throw new NotImplementedException();
         }
+
+        public List<Volume> GetVolumesinfo()
+        {
+            throw new NotImplementedException();
+        }
+
 
         public virtual string GetCPUInfo()
         {
@@ -52,6 +58,7 @@ namespace WATCHER192.Agent.Services.StrategyServices.PhysicalAndVirtual_Strategy
         {
             throw new NotImplementedException();
         }
+
 
         public virtual List<OSUser> GetUsersInfo()
         {
@@ -106,5 +113,7 @@ namespace WATCHER192.Agent.Services.StrategyServices.PhysicalAndVirtual_Strategy
         {
             throw new NotImplementedException();
         }
+
+
     }
 }

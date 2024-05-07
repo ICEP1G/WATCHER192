@@ -43,7 +43,7 @@ namespace WATCHER192.Agent.Devices
         }
 
 
-        public List<StorageController> StorageControllers { get; set; } = new(); // Used when RAID configuration is set for HardDrives with the  Windows or Linux tool
+        public List<StorageGroupController> StorageControllers { get; set; } = new(); // Used when RAID configuration is set for HardDrives with the  Windows or Linux tool
         public List<HardDrive> HardDrives { get; set; } = new();
         public List<ServerBay> LinkableServerBays { get; set; } = new();
 
@@ -62,11 +62,11 @@ namespace WATCHER192.Agent.Devices
                     HardDrives = await Task.FromResult(_osRelatedStrategyService.GetHardDrivesInfo());
                 }
 
-                // Fetch HardDrives from all linkable devices
-                foreach (ServerBay serverBay in LinkableServerBays)
-                {
-                    await serverBay.GetHardDrivesInfoAsync();
-                }
+                //// Fetch HardDrives from all linkable devices
+                //foreach (ServerBay serverBay in LinkableServerBays)
+                //{
+                //    await serverBay.GetHardDrivesInfoAsync();
+                //}
             }
             else
             {

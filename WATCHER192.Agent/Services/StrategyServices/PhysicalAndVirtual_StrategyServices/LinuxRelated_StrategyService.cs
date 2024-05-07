@@ -24,10 +24,16 @@ namespace WATCHER192.Agent.Services.StrategyServices.PhysicalAndVirtual_Strategy
             throw new NotImplementedException();
         }
 
-        public List<LogicalDisk> GetLogicalDisksInfo()
+        public List<DiskPartition> GetDiskPartitionsInfo()
         {
             throw new NotImplementedException();
         }
+
+        public List<Volume> GetVolumesinfo()
+        {
+            throw new NotImplementedException();
+        }
+
 
         public virtual string GetCPUInfo()
         {
@@ -43,6 +49,8 @@ namespace WATCHER192.Agent.Services.StrategyServices.PhysicalAndVirtual_Strategy
         {
             throw new NotImplementedException();
         }
+
+
         public virtual List<OSUser> GetUsersInfo()
         {
             throw new NotImplementedException();
@@ -57,6 +65,7 @@ namespace WATCHER192.Agent.Services.StrategyServices.PhysicalAndVirtual_Strategy
         {
             throw new NotImplementedException();
         }
+
 
     }
 }
