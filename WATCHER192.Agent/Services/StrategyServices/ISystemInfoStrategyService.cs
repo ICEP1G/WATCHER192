@@ -10,7 +10,8 @@ namespace WATCHER192.Agent.Services.StrategyServices
     public interface ISystemInfoStrategyService
     {
         List<HardDrive> GetHardDrivesInfo();
-        List<LogicalDisk> GetLogicalDisksInfo();
+        List<DiskPartition> GetDiskPartitionsInfo();
+        List<Volume> GetVolumesinfo();
         string GetCPUInfo();
         string GetRAMInfo();
         string GetNetworkInfo();

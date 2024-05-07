@@ -18,10 +18,9 @@ namespace WATCHER192.Agent.Devices
     {
         protected readonly IOSRelated_StrategyService _osRelatedStrategyService;
 
-        public VirtualDevice(string name, string deviceType, string operatingSystem, string distribution, IOSRelated_StrategyService osRelatedStrategyService) : base()
+        public VirtualDevice(string name, string deviceType, string operatingSystem, string distribution, IOSRelated_StrategyService osRelatedStrategyService) : base(name, deviceType)
         {
-            Name = name;
-            DeviceType = deviceType;
+
             OperatingSystem = operatingSystem;
             Distribution = distribution;
 
@@ -31,11 +30,13 @@ namespace WATCHER192.Agent.Devices
 
         public override string Name { get; set; }
         public override string DeviceType { get; set; }
-        public string OperatingSystem { get; set; }
-        public string Distribution { get; set; }
+        public override string OperatingSystem { get; set; }
+        public override string Distribution { get; set; }
+        public override string Brand { get; set; }
+        public override string Model { get; set; }
 
-        public List<LogicalDisk> LogicalDisks { get; set; } = new();
         public List<DiskPartition> DiskPartitions { get; set; } = new();
+        public List<Volume> Volumes { get; set; } = new();
         public CPU CPU { get; set; }
         public RAM RAM { get; set; }
         public Network Network { get; set; }
@@ -46,7 +47,8 @@ namespace WATCHER192.Agent.Devices
 
         public override DeviceConfiguration DeviceConfiguration { get; set; }
 
-        public async Task GetLogicalDisksInfo() => await Task.FromResult(_osRelatedStrategyService.GetLogicalDisksInfo());
+        public async Task GetDiskPartitionsinfo() => await Task.FromResult(_osRelatedStrategyService.GetDiskPartitionsInfo());
+        public async Task GetVolumesinfo() => await Task.FromResult(_osRelatedStrategyService.GetVolumesinfo());
         public async Task GetCPUInfo() => await Task.FromResult(_osRelatedStrategyService.GetCPUInfo());
         public async Task GetRAMInfo() => await Task.FromResult(_osRelatedStrategyService.GetRAMInfo());
         public async Task GetNetworkInfo() => await Task.FromResult(_osRelatedStrategyService.GetNetworkInfo());

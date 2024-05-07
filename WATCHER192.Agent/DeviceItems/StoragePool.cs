@@ -1,0 +1,24 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace WATCHER192.Agent.DeviceItems
+{
+    /// <summary>
+    /// A representation of a storage pool which can link multiple hard drives to one or multiple volumes and managed by a single storage controller (MSFT_StoragePool is the class used by the Storage Management and WMI classes on Windows)
+    /// </summary>
+    public class StoragePool
+    {
+        public int Id { get; set; }
+        public int Index { get; set; }
+        public string Name { get; set; }
+        public float Size { get; set; }
+        public float? RemainingSpace { get; set; }
+        public string HealthStatus { get; set; }
+        public StorageGroupController StorageGroupController { get; set; }
+        public List<HardDrive> HardDrives { get; set; }
+        public List<Volume> Volumes { get; set; }
+    }
+}

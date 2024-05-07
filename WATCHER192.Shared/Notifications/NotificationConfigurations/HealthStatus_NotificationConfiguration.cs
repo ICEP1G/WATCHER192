@@ -6,8 +6,8 @@ using System.Threading.Tasks;
 
 namespace WATCHER192.Shared.Notifications.NotificationConfigurations
 {
-    public class Status_NotificationConfiguration : NotificationConfiguration
+    public class HealthStatus_NotificationConfiguration : NotificationConfiguration
     {
-        public string Status { get; set; }
+        public string HealthStatus { get; set; }
     }
 }

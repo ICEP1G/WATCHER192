@@ -9,22 +9,23 @@ using WATCHER192.Shared.Notifications.NotificationConfigurations;
 
 namespace WATCHER192.Agent.DeviceItems
 {
+    /// <summary>
+    /// A representation of a physical hard drive. (DiskDrive is the class used in the WMI)
+    /// </summary>
     public class HardDrive
     {
-        public HardDrive(int number, float size, string status) 
+        public HardDrive() 
         {
-            Number = number;
-            Size = size;
-            Status = status;
         }
 
 
-        public int Number { get; set; }
+        public int IndexNumber { get; set; }
         public string Model { get; set; }
         public string SerialNumber { get; set; }
         public string Type { get; set; }
         public float Size { get; set; }
-        public string Status { get; set; }
+        public string HealthStatus { get; set; }
+        public string Temperature { get; set; }
         public List<NotificationConfiguration> NotificationConfigurations { get; set; }
     }
 
