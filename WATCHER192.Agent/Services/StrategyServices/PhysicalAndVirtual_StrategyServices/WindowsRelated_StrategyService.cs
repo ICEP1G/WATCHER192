@@ -1,15 +1,21 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Diagnostics;
+using System.Diagnostics.Eventing.Reader;
 using System.Linq;
 using System.Management;
 using System.Runtime.Versioning;
 using System.Text;
 using System.Threading.Tasks;
-using WATCHER192.Agent.DeviceItems;
-using WATCHER192.Agent.DeviceItems.Logs;
-using WATCHER192.Agent.DeviceItems.Updates;
-using WATCHER192.Agent.DeviceItems.Users;
+using WATCHER192.Agent.Helpers;
+using WATCHER192.Shared.DeviceItems;
+using WATCHER192.Shared.DeviceItems.LogEvents;
+using WATCHER192.Shared.DeviceItems.Logs;
+using WATCHER192.Shared.DeviceItems.Updates;
+using WATCHER192.Shared.DeviceItems.Users;
+using WATCHER192.Shared.Helpers;
+using WUApiLib;
 
 namespace WATCHER192.Agent.Services.StrategyServices.PhysicalAndVirtual_StrategyServices
 {
@@ -19,35 +25,122 @@ namespace WATCHER192.Agent.Services.StrategyServices.PhysicalAndVirtual_Strategy
     [SupportedOSPlatform("windows")]
     public class WindowsRelated_StrategyService : IOSRelated_StrategyService
     {
+        protected readonly ManagementScope MSFT_SCOPE = new(@"\\.\root\microsoft\windows\storage");
+
+        public WindowsRelated_StrategyService()
+        {
+            
+        }
+
 
         public virtual List<HardDrive> GetHardDrivesInfo()
         {
-            //List<HardDrive> hardDrives = new();
-            //HardDrive hardDrive = new(0, 280.20f, "CRITICAL");
-            //HardDrive hardDrive2 = new(1, 162.40f, "WARNING");
+            List<HardDrive> hardDrives = new();
 
-            //hardDrives.Add(hardDrive);
-            //hardDrives.Add(hardDrive2);
+            ObjectQuery query = new("SELECT * FROM MSFT_PhysicalDisk");
+            using (ManagementObjectSearcher searcher = new(MSFT_SCOPE, query))
+            {
+                var hardDrivesObjects = searcher.Get();
+                foreach (ManagementObject driveObj in hardDrivesObjects)
+                {
+                    string SerialNumber = string.Empty;
+                    var win32_DiskDrives = new ManagementObjectSearcher($"SELECT * FROM Win32_DiskDrive WHERE Index={driveObj["DeviceId"]}").Get();
+                    foreach (var wi32Drives in win32_DiskDrives)
+                    {
+                        SerialNumber = wi32Drives["SerialNumber"].ToString().Trim();
+                    }
 
-            //return hardDrives;
-            throw new NotImplementedException();
+                    HardDrive hardDrive = new()
+                    {
+                        IndexNumber = Convert.ToInt32(driveObj["DeviceId"]),
+                        Model = driveObj["FriendlyName"].ToString(),
+                        Type = HardwareHelper.GetMSFT_PhysicalDisk_MediaType((UInt16)driveObj["MediaType"]),
+                        Size = GeneralHelper.ConvertByteToGB(driveObj["Size"].ToString()),
+                        HealthStatus = HardwareHelper.GetMSFT_PhysicalDisk_HealthStatus((UInt16)driveObj["HealthStatus"]),
+                        SerialNumber = SerialNumber
+                    };
+                    hardDrives.Add(hardDrive);
+                }
+            }
+
+            return hardDrives;
         }
+
 
         public List<DiskPartition> GetDiskPartitionsInfo()
         {
-            throw new NotImplementedException();
+            List<DiskPartition> diskPartitions = new();
+
+            ObjectQuery query = new("SELECT * FROM MSFT_Partition WHERE IsHidden=False");
+            using (ManagementObjectSearcher searcher = new(MSFT_SCOPE, query))
+            {
+                var partitionsObjects = searcher.Get();
+                foreach (ManagementObject partitionObj in partitionsObjects)
+                {
+                    DiskPartition diskPartition = new()
+                    {
+                        IndexNumber = Convert.ToInt32(partitionObj["PartitionNumber"]) - 1,
+                        VolumeLetter = partitionObj["DriveLetter"].ToString(),
+                        HardDriveIndexNumber = Convert.ToInt32(partitionObj["DiskNumber"]),
+                        Size = GeneralHelper.ConvertByteToGB(partitionObj["Size"].ToString()),
+                        OperationalStatus = HardwareHelper.GetMSFT_Partition_OperationalStatus((UInt16)partitionObj["OperationalStatus"]),
+                        Bootable = Convert.ToBoolean(partitionObj["IsBoot"])
+                    };
+
+                    //// Ne fonctionnera pas, l'index des partitions caché n'est pas dans le même ordre entre MSFT_Partition et win32_DiskPartition
+                    //var win32_DiskPartition = new ManagementObjectSearcher($"SELECT * FROM win32_DiskPartition WHERE DiskIndex={partitionObj["DiskNumber"]} AND Index={diskPartition.IndexNumber}").Get();
+                    //foreach (var win32Partition in win32_DiskPartition)
+                    //{
+                    //    diskPartition.Bootable = Convert.ToBoolean(win32Partition["Bootable"]);
+                    //    diskPartition.BootPartition = Convert.ToBoolean(win32Partition["BootPartition"]);
+                    //    diskPartition.PrimaryPartition = Convert.ToBoolean(win32Partition["PrimaryPartition"]);
+                    //    diskPartition.Type = win32Partition["Type"].ToString();
+                    //}
+
+                    diskPartitions.Add(diskPartition);
+                }
+            }
+            
+            return diskPartitions;
         }
+
 
         public List<Volume> GetVolumesinfo()
         {
-            throw new NotImplementedException();
+            List<Volume> volumes = new();
+
+            ObjectQuery query = new("SELECT * FROM Win32_LogicalDisk WHERE DriveType=3"); // Select Only Fixable Local Hard Drives at the moment (You will Need to change it if dealing with Virtual and Network disk)
+            using (ManagementObjectSearcher searcher = new(query))
+            {
+                var volumesObjects = searcher.Get();
+                foreach (ManagementObject volumeObj in volumesObjects)
+                {
+                    string logicalDiskLetter = volumeObj["DeviceId"]?.ToString() ?? null;
+                    if (logicalDiskLetter is not null)
+                    {
+                        logicalDiskLetter = logicalDiskLetter.Remove(logicalDiskLetter.Length - 1);
+                    }
+
+                    Volume volume = new()
+                    {
+                        Name = volumeObj["VolumeName"].ToString(),
+                        Size = GeneralHelper.ConvertByteToGB(volumeObj["Size"].ToString()),
+                        RemainingSpace = GeneralHelper.ConvertByteToGB(volumeObj["FreeSpace"].ToString()),
+                        Letter = Convert.ToChar(logicalDiskLetter)
+                    };
+                    volumes.Add(volume);
+                }
+            }
+
+            return volumes;
         }
 
 
         public virtual string GetCPUInfo()
         {
-            throw new NotImplementedException();
+            return "lol mdr";
         }
+
 
         public virtual string GetRAMInfo()
         {
@@ -95,7 +188,6 @@ namespace WATCHER192.Agent.Services.StrategyServices.PhysicalAndVirtual_Strategy
                             IsAdmin = isAdmin,
                             UserGroups = groups
                         };
-
                         usersList.Add(user);
                     }
                 }
@@ -104,16 +196,76 @@ namespace WATCHER192.Agent.Services.StrategyServices.PhysicalAndVirtual_Strategy
             }
         }
 
-        public virtual List<OSlog> GetLogsInfo()
+
+        /// <summary>
+        /// Get a list of WindowsLogs by their Log journal (Application, Security, Setup...) and their EventId
+        /// </summary>
+        /// <param name="eventLogs"></param>
+        /// <returns></returns>
+        public virtual List<OSlog> GetLogsInfo(List<Tuple<string, string>> eventLogs)
         {
-            throw new NotImplementedException();
+            List<OSlog> windowsEventlogs = new();
+            foreach (var eventLog in eventLogs)
+            {
+                EventLogQuery query = new(eventLog.Item1, PathType.LogName, $"*[System[(EventID={eventLog.Item2})]]");
+                using (EventLogReader reader = new EventLogReader(query))
+                {
+                    for (EventRecord eventRecord = reader.ReadEvent(); eventRecord != null; eventRecord = reader.ReadEvent())
+                    {
+                        string keyWords = string.Join(", ", eventRecord.KeywordsDisplayNames);
+                        WindowsLog log = new()
+                        {
+                            Journal = eventRecord.LogName,
+                            Source = eventRecord.ProviderName,
+                            EventId = eventRecord.Id,
+                            Level = eventRecord.LevelDisplayName,
+                            User = eventRecord.UserId?.ToString(),
+                            OPCode = eventRecord.OpcodeDisplayName,
+                            TimeCreated = eventRecord.TimeCreated,
+                            Category = eventRecord.TaskDisplayName,
+                            Computer = eventRecord.MachineName,
+                            Message = eventRecord.FormatDescription(),
+                            KeyWords = keyWords
+                        };
+                        windowsEventlogs.Add(log);
+                    }
+                }
+            }
+
+            return windowsEventlogs;
         }
+
 
         public virtual List<OSUpdate> GetUpdatesInfo()
         {
-            throw new NotImplementedException();
+            List<OSUpdate> updates = new();
+
+            var updateSession = new UpdateSession();
+            var updateSearcher = updateSession.CreateUpdateSearcher();
+            var searchResult = updateSearcher.Search("IsInstalled=0");
+
+            foreach (IUpdate5 update in searchResult.Updates)
+            {
+                WindowsUpdate newUpdate = new()
+                {
+                    Id = update.Identity.UpdateID,
+                    Title = update.Title,
+                    Description = update.Description,
+                    IsMandatory = update.IsMandatory,
+                    Type = update.Type.ToString(),
+                    IsBeta = update.IsBeta,
+                    RebootRequired = update.RebootRequired,
+                    AutoDownloadType = update.AutoDownload.ToString()
+                };
+                updates.Add(newUpdate);
+            }
+
+            return updates;
         }
 
-
+        public List<StoragePool> GetStoragePoolsInfo()
+        {
+            throw new NotImplementedException();
+        }
     }
 }

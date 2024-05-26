@@ -1,20 +1,18 @@
 ﻿// See https://aka.ms/new-console-template for more information
 
-using Lextm.SharpSnmpLib;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
+using System;
 using System.Management;
 using System.Text;
-using WATCHER192.Agent.DeviceItems;
-using WATCHER192.Agent.DeviceItems.Updates;
-using WATCHER192.Agent.Devices;
-using WATCHER192.Agent.Devices.NAS;
-using WATCHER192.Agent.Devices.ServerBay_Devices;
+using WATCHER192.Agent.Devices.DeviceConfigurations.NAS_DeviceConfigurations;
 using WATCHER192.Agent.Helpers;
-using WATCHER192.Agent.Services.StrategyServices.NAS_StrategyServices;
 using WATCHER192.Agent.Services.StrategyServices.PhysicalAndVirtual_StrategyServices;
+using WATCHER192.Shared.DeviceItems;
+using WATCHER192.Shared.DeviceItems.LogEvents;
 using WATCHER192.Shared.Notifications.NotificationConfigurations;
+using WATCHER192.Shared.Services;
 using WUApiLib;
 
 
@@ -31,6 +29,23 @@ var configuration = builder.Build();
 
 Console.WriteLine("Welcome to Watcher.192");
 
+DeviceFactory deviceFactory = new DeviceFactory();
+
+SnmpHelper snmpHelper = new SnmpHelper();
+string encoded_string = Convert.ToBase64String(Encoding.UTF8.GetBytes("Thomas2024*"));
+NAS_QNAP_Configuration nasConfig = new("P2ssw0rd!", "PASSWORD", "SNMPThomas", "192.168.1.18", 161, "http://192.168.1.18:8080", "Thomas", encoded_string, snmpHelper);
+
+string[] argsQnap = new[]{ "QNAP", "TS-431" };
+var myNASQNAP = deviceFactory.CreateDevice("myQNAP", "NAS", argsQnap, nasConfig);
+
+
+//NAS_QNAP_StrategyService nAS_QNAP_StrategyService = new(nasConfig);
+//NAS qnapNas = new("myQNAP", "NAS", "QNAP", "TS-431", nAS_QNAP_StrategyService);
+//qnapNas.StoragePools = await qnapNas.GetStoragePoolsInfo();
+
+
+
+
 
 
 
@@ -38,9 +53,46 @@ Console.WriteLine("Welcome to Watcher.192");
 
 WindowsRelated_StrategyService windowsRelated_StrategyService = new WindowsRelated_StrategyService();
 
-SnmpHelper snmpHelper = new SnmpHelper();
+var hardDrives = windowsRelated_StrategyService.GetHardDrivesInfo();
+var partitions = windowsRelated_StrategyService.GetDiskPartitionsInfo();
+var volumes = windowsRelated_StrategyService.GetVolumesinfo();
+var cpu = windowsRelated_StrategyService.GetCPUInfo();
 
 
+
+List<Tuple<string, string>> logConfig = new()
+{
+    Tuple.Create<string, string>("System", "10016"),
+    Tuple.Create<string, string>("System", "114"),
+    Tuple.Create<string, string>("Security", "5059"),
+    Tuple.Create<string, string>("Application", "16384"),
+    Tuple.Create<string, string>("Setup", "4"),
+    Tuple.Create<string, string>("Setup", "2"),
+    Tuple.Create<string, string>("Setup", "1"),
+    Tuple.Create<string, string>("Setup", "10"),
+    Tuple.Create<string, string>("Setup", "13"),
+    Tuple.Create<string, string>("Windows PowerShell", "403"),
+    //Tuple.Create<string, string>("Forwarded Events", "4")
+};
+
+
+var logs = windowsRelated_StrategyService.GetLogsInfo(logConfig);
+foreach (var item in logs)
+{
+    if (item is WindowsLog windowsLog)
+    {
+        Console.WriteLine(windowsLog.KeyWords);
+    }
+    
+}
+
+
+var updates = windowsRelated_StrategyService.GetUpdatesInfo();
+
+//SnmpHelper snmpHelper = new SnmpHelper();
+//string encoded_string = Convert.ToBase64String(Encoding.UTF8.GetBytes("Thomas2024*"));
+//NAS_QNAP_StrategyService qnapNAS_Service = new("P2ssw0rd!", "PASSWORD", "SNMPThomas", "192.168.1.18", 161, "http://192.168.1.18:8080", "Thomas", encoded_string, snmpHelper);
+//var storagePool = await qnapNAS_Service.GetStoragePoolsInfo();
 
 
 

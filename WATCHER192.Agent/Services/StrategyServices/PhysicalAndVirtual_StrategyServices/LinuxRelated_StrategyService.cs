@@ -5,10 +5,10 @@ using System.Linq;
 using System.Runtime.Versioning;
 using System.Text;
 using System.Threading.Tasks;
-using WATCHER192.Agent.DeviceItems;
-using WATCHER192.Agent.DeviceItems.Logs;
-using WATCHER192.Agent.DeviceItems.Updates;
-using WATCHER192.Agent.DeviceItems.Users;
+using WATCHER192.Shared.DeviceItems;
+using WATCHER192.Shared.DeviceItems.Logs;
+using WATCHER192.Shared.DeviceItems.Updates;
+using WATCHER192.Shared.DeviceItems.Users;
 
 namespace WATCHER192.Agent.Services.StrategyServices.PhysicalAndVirtual_StrategyServices
 {
@@ -18,6 +18,10 @@ namespace WATCHER192.Agent.Services.StrategyServices.PhysicalAndVirtual_Strategy
     [SupportedOSPlatform("linux")]
     public class LinuxRelated_StrategyService : IOSRelated_StrategyService
     {
+        public List<StoragePool> GetStoragePoolsInfo()
+        {
+            throw new NotImplementedException();
+        }
 
         public virtual List<HardDrive> GetHardDrivesInfo()
         {
@@ -56,7 +60,7 @@ namespace WATCHER192.Agent.Services.StrategyServices.PhysicalAndVirtual_Strategy
             throw new NotImplementedException();
         }
 
-        public virtual List<OSlog> GetLogsInfo()
+        public virtual List<OSlog> GetLogsInfo(List<Tuple<string, string>> eventLogs)
         {
             throw new NotImplementedException();
         }
@@ -65,7 +69,6 @@ namespace WATCHER192.Agent.Services.StrategyServices.PhysicalAndVirtual_Strategy
         {
             throw new NotImplementedException();
         }
-
 
     }
 }
