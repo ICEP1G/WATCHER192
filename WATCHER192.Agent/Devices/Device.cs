@@ -6,6 +6,8 @@ using System.Threading.Tasks;
 using WATCHER192.Agent.Devices.DeviceConfigurations;
 using WATCHER192.Agent.Devices.DeviceSnapshots;
 using WATCHER192.Shared.DeviceItems;
+using WATCHER192.Shared.Notifications;
+using WATCHER192.Shared.Notifications.NotificationConfigurations;
 
 namespace WATCHER192.Agent.Devices
 {
@@ -19,8 +21,12 @@ namespace WATCHER192.Agent.Devices
 
         public abstract string Name { get; set; }
         public abstract string DeviceType { get; set; }
-        public abstract IDeviceConfiguration DeviceConfiguration { get; set; }
-        public abstract IDeviceSnapshot DeviceSnapshot { get; set; }
+
+
+        public virtual void SetNotificationConfigurations(List<NotificationConfiguration> notificationConfigurations)
+        {
+
+        }
 
     }
 }

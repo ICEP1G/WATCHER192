@@ -33,9 +33,6 @@ namespace WATCHER192.Agent.Devices
         public string Model { get; set; }
         public List<StoragePool> StoragePools { get; set; } = new();
 
-        public override IDeviceConfiguration DeviceConfiguration { get; set; }
-        public override IDeviceSnapshot DeviceSnapshot { get; set; }
-
 
     }
 }

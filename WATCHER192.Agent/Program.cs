@@ -4,8 +4,9 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using System;
-using System.Management;
 using System.Text;
+using WATCHER192.Agent;
+using WATCHER192.Agent.Agent;
 using WATCHER192.Agent.Devices.DeviceConfigurations.NAS_DeviceConfigurations;
 using WATCHER192.Agent.Helpers;
 using WATCHER192.Agent.Services.StrategyServices.PhysicalAndVirtual_StrategyServices;
@@ -13,21 +14,94 @@ using WATCHER192.Shared.DeviceItems;
 using WATCHER192.Shared.DeviceItems.LogEvents;
 using WATCHER192.Shared.Notifications.NotificationConfigurations;
 using WATCHER192.Shared.Services;
-using WUApiLib;
+using Timer = System.Timers.Timer;
 
 
+//------------Configuration process-------------//
 var services = new ServiceCollection();
-// services.AddWhatYouWant
-//services.AddOptions<DeviceConfiguration>().BindConfiguration("devicesconfiguration");
-var serviceProvider = services.BuildServiceProvider();
 
 var builder = new ConfigurationBuilder();
 builder.AddJsonFile("appsettings.json", false, reloadOnChange: true);
-builder.AddJsonFile("devicesconfigurations.json", false, reloadOnChange: true);
 var configuration = builder.Build();
 
+// Add needed services
+services.AddSingleton<IConfiguration>(configuration);
 
-Console.WriteLine("Welcome to Watcher.192");
+// Bind all configuration file to their class equivalent
+services.AddOptions<AgentConfiguration>().BindConfiguration("AgentConfiguration");
+ServiceProvider serviceProvider = services.BuildServiceProvider();
+
+AgentConfiguration agentConfig = serviceProvider.GetRequiredService<IOptions<AgentConfiguration>>().Value;
+
+
+//------------Start the application------------//
+Console.WriteLine("Welcome to WATCHER.192");
+if (agentConfig.IsAlreadyInstalled is false)
+{
+    AgentDeviceConfiguration.StartDeviceInstallationProcess();
+}
+
+Console.WriteLine($"The agent will start after {agentConfig.StartWaitingTime} seconds if no input is detected.");
+Console.WriteLine("..............................................................");
+Console.WriteLine("Please press any key if you want to configure the agent.......");
+
+Timer timer = new Timer(agentConfig.StartWaitingTime * 1000);
+ManualResetEvent timerEvent = new(false);
+ManualResetEvent inputEvent = new(false);
+
+// Start a timer which will inform the WaitHandle when the time is elapsed
+timer.Elapsed += (sender, e) =>
+{
+    Console.WriteLine("time elapsed...");
+    timerEvent.Set();
+};
+timer.AutoReset = false;
+timer.Start();
+
+// Wait for input and report it to the WaitHandle
+Task inputTask = Task.Run(() =>
+{
+    Console.ReadKey(true);
+    Console.WriteLine("Input detected................................................");
+    inputEvent.Set();
+});
+WaitHandle.WaitAny(new[] { inputEvent, timerEvent });
+
+if (inputEvent.WaitOne(0))
+{
+    AgentDeviceConfiguration.StartDeviceConfigurationProcess();
+}
+Console.WriteLine("Starting the agent...");
+AgentDevicesOrchestrator.StartDevicesOrchestrator();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 DeviceFactory deviceFactory = new DeviceFactory();
 
@@ -36,7 +110,7 @@ string encoded_string = Convert.ToBase64String(Encoding.UTF8.GetBytes("Thomas202
 NAS_QNAP_Configuration nasConfig = new("P2ssw0rd!", "PASSWORD", "SNMPThomas", "192.168.1.18", 161, "http://192.168.1.18:8080", "Thomas", encoded_string, snmpHelper);
 
 string[] argsQnap = new[]{ "QNAP", "TS-431" };
-var myNASQNAP = deviceFactory.CreateDevice("myQNAP", "NAS", argsQnap, nasConfig);
+//var myNASQNAP = deviceFactory.CreateDevice("myQNAP", "NAS", argsQnap, nasConfig);
 
 
 //NAS_QNAP_StrategyService nAS_QNAP_StrategyService = new(nasConfig);
@@ -129,7 +203,7 @@ HealthStatus_NotificationConfiguration OK_hardDriveStateNotification = new()
     EnableApplicationNotification = true,
     EnablePushNotification = true,
     EnableEmailNotification = false,
-    NotificationType = "Warning",
+    NotificationSeverity = "Warning",
     HealthStatus = "OK"
 };
 
@@ -138,7 +212,7 @@ HealthStatus_NotificationConfiguration ERROR_hardDrivStateNotification = new()
     EnableApplicationNotification = true,
     EnablePushNotification = true,
     EnableEmailNotification = true,
-    NotificationType = "Error",
+    NotificationSeverity = "Error",
     HealthStatus = "Predictive Failure"
 };
 

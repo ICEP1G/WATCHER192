@@ -46,8 +46,42 @@ namespace WATCHER192.Agent.Devices
         public List<LogConfiguration> LogConfigurations { get; set; } = new();
         public List<OSUpdate> Updates { get; set; } = new();
 
-        public override IDeviceConfiguration DeviceConfiguration { get; set; }
-        public override IDeviceSnapshot DeviceSnapshot { get; set; }
+
+        private void SetDiskPartition()
+        {
+            DiskPartitions.Clear();
+            DiskPartitions = _strategyService.GetDiskPartitionsInfo();
+        }
+
+        private void SetVolumes()
+        {
+            Volumes.Clear();
+            Volumes = _strategyService.GetVolumesinfo();
+        }
+
+        private void SetUsers()
+        {
+            Users.Clear();
+            Users = _strategyService.GetUsersInfo();
+        }
+
+        private void SetLogs(List<Tuple<string, string>> logsFiltersInfo)
+        {
+            Logs.Clear();
+            Logs = _strategyService.GetLogsInfo(logsFiltersInfo);
+        }
+
+        private void SetUpdates()
+        {
+            Updates.Clear();
+            Updates = _strategyService.GetUpdatesInfo();
+        }
+
+
+        private void SetLogConfigurations(List<LogConfiguration> logConfigurations)
+        {
+
+        }
 
 
     }

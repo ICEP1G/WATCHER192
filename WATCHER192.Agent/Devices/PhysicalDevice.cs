@@ -40,11 +40,23 @@ namespace WATCHER192.Agent.Devices
         }
 
 
-        public List<StoragePool> StoragePools { get; set; } // Used when a StoragePool is created in the "storage space manager" in order to create RAID configuration instead of the "Disk Manager"
+        public List<StoragePool> StoragePools { get; set; } = new(); // Used when a StoragePool is created in the "storage space manager" in order to create RAID configuration instead of the "Disk Manager"
         public List<StorageGroupController> StorageGroupControllers { get; set; } = new(); // Used when RAID configuration is set for HardDrives with the "Disk Manager"
         public List<HardDrive> HardDrives { get; set; } = new();
         public List<ServerBay> LinkableServerBays { get; set; } = new();
 
+
+        private void SetHardDrives()
+        {
+            if (LinkableServerBays.Count <= 0)
+            {
+                List<HardDrive> newHardDrives = _strategyService.GetHardDrivesInfo();
+                // TODO : Implémenter la tache de comparaison avec le snapshot initial ou celui de cette instance (a définir)
+                // TODO : Modifier dans newHardDrives les disques durs qui ne sont plus détectés en changeant sa propriété booléenne IsDetected
+                HardDrives.Clear();
+                HardDrives = newHardDrives;
+            }
+        }
 
 
     }

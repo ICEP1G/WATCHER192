@@ -8,7 +8,7 @@ namespace WATCHER192.Shared.Notifications.NotificationConfigurations
 {
     public abstract class NotificationConfiguration
     {
-        public string NotificationType { get; set; }
+        public string NotificationSeverity { get; set; }
         public bool EnableApplicationNotification { get; set; }
         public bool EnablePushNotification { get; set; }
         public bool EnableEmailNotification { get; set; }

@@ -27,6 +27,7 @@ namespace WATCHER192.Shared.DeviceItems
         public bool? PrimaryPartition { get; set; }
         public string Type { get; set; }
         public string VolumeLetter { get; set; }
+        public bool IsOnline { get; set; } = true;
         public List<NotificationConfiguration> NotificationConfigurations { get; set; }
     }
 }

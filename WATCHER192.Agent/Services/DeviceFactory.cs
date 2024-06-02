@@ -11,6 +11,7 @@ using WATCHER192.Agent.Services.StrategyServices.ServerBay_StrategyServices;
 using WATCHER192.Agent.Devices.DeviceConfigurations.ServerBay_DeviceConfigurations.ServerBay_DELL_DeviceConfiguration;
 using WATCHER192.Agent.Services.StrategyServices.PhysicalAndVirtual_StrategyServices;
 using System.Runtime.Versioning;
+using WATCHER192.Agent.Exceptions;
 
 namespace WATCHER192.Shared.Services
 {
@@ -36,7 +37,7 @@ namespace WATCHER192.Shared.Services
                             }
                             break;
                         default:
-                            break;
+                            throw new DeviceNotExistingException($"This brand doesn't exist in the application : {args[0]}");
                     }
                     break;
                 case "ServerBay":
@@ -54,11 +55,11 @@ namespace WATCHER192.Shared.Services
                                     }
                                     break;
                                 default:
-                                    break;
+                                    throw new DeviceNotExistingException($"The model {args[1]} for the brand {args[0]} doesn't exist in the application");
                             }
                             break;
                         default:
-                            break;
+                            throw new DeviceNotExistingException($"This brand doesn't exist in the application : {args[0]}");
                     }
                     break;
                 case "VirtualDevice":
@@ -67,36 +68,33 @@ namespace WATCHER192.Shared.Services
                         case "Windows":
                             WindowsRelated_StrategyService windowsStrategy = new();
                             VirtualDevice virtualWindowsServer = new(deviceName, deviceType, args[0], args[1], args[2], windowsStrategy);
-                            break;
+                            return virtualWindowsServer;
                         case "Linux":
                             LinuxRelated_StrategyService linuxStrategy = new();
                             VirtualDevice virtualLinuxServer = new(deviceName, deviceType, args[0], args[1], args[2], linuxStrategy);
-                            break;
+                            return virtualLinuxServer;
                         default:
-                            break;
+                            throw new DeviceNotExistingException($"This type of OS doesn't exist in the application : {args[0]}");
                     }
-                    break;
                 case "PhysicalDevice":
                     switch (args[0]) // OperatingSystem
                     {
                         case "Windows":
                             WindowsRelated_StrategyService windowsStrategy = new();
-                            VirtualDevice virtualWindowsServer = new(deviceName, deviceType, args[0], args[1], args[2], windowsStrategy);
-                            break;
+                            PhysicalDevice physicalWindowsServer = new(deviceName, deviceType, args[0], args[1], args[2], windowsStrategy);
+                            return physicalWindowsServer;
                         case "Linux":
                             LinuxRelated_StrategyService linuxStrategy = new();
-                            VirtualDevice virtualLinuxServer = new(deviceName, deviceType, args[0], args[1], args[2], linuxStrategy);
-                            break;
+                            PhysicalDevice physicalLinuxServer = new(deviceName, deviceType, args[0], args[1], args[2], linuxStrategy);
+                            return physicalLinuxServer;
                         default:
-                            break;
+                            throw new DeviceNotExistingException($"This type of OS doesn't exist in the application : {args[0]}");
                     }
-                    break;
                 default:
                     break;
             }
+            throw new DeviceUnknownException("Impossible to find the device. Verify that all parameters and strategies were correctly configured");
 
-
-            throw new NotImplementedException();
         }
     }
 }
