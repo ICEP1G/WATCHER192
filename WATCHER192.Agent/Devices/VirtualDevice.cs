@@ -5,35 +5,36 @@ using System.Linq;
 using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
-using WATCHER192.Agent.DeviceItems;
-using WATCHER192.Agent.DeviceItems.LogEvents;
-using WATCHER192.Agent.DeviceItems.Logs;
-using WATCHER192.Agent.DeviceItems.Updates;
-using WATCHER192.Agent.DeviceItems.Users;
+using WATCHER192.Agent.Devices.DeviceConfigurations;
+using WATCHER192.Agent.Devices.DeviceSnapshots;
 using WATCHER192.Agent.Services.StrategyServices.PhysicalAndVirtual_StrategyServices;
+using WATCHER192.Shared.DeviceItems;
+using WATCHER192.Shared.DeviceItems.LogEvents;
+using WATCHER192.Shared.DeviceItems.Logs;
+using WATCHER192.Shared.DeviceItems.Updates;
+using WATCHER192.Shared.DeviceItems.Users;
 
 namespace WATCHER192.Agent.Devices
 {
     public class VirtualDevice : Device
     {
-        protected readonly IOSRelated_StrategyService _osRelatedStrategyService;
-
-        public VirtualDevice(string name, string deviceType, string operatingSystem, string distribution, IOSRelated_StrategyService osRelatedStrategyService) : base(name, deviceType)
+        protected readonly IOSRelated_StrategyService _strategyService;
+        public VirtualDevice(string name, string deviceType, string operatingSystem, string distribution, string serverOrComputer, IOSRelated_StrategyService strategyService) : base(name, deviceType)
         {
 
             OperatingSystem = operatingSystem;
             Distribution = distribution;
+            ServerOrComputer = serverOrComputer;
 
-            _osRelatedStrategyService = osRelatedStrategyService;
+            _strategyService = strategyService;
         }
 
 
         public override string Name { get; set; }
         public override string DeviceType { get; set; }
-        public override string OperatingSystem { get; set; }
-        public override string Distribution { get; set; }
-        public override string Brand { get; set; }
-        public override string Model { get; set; }
+        public string OperatingSystem { get; set; }
+        public string Distribution { get; set; }
+        public string ServerOrComputer { get; set; }
 
         public List<DiskPartition> DiskPartitions { get; set; } = new();
         public List<Volume> Volumes { get; set; } = new();
@@ -45,16 +46,43 @@ namespace WATCHER192.Agent.Devices
         public List<LogConfiguration> LogConfigurations { get; set; } = new();
         public List<OSUpdate> Updates { get; set; } = new();
 
-        public override DeviceConfiguration DeviceConfiguration { get; set; }
 
-        public async Task GetDiskPartitionsinfo() => await Task.FromResult(_osRelatedStrategyService.GetDiskPartitionsInfo());
-        public async Task GetVolumesinfo() => await Task.FromResult(_osRelatedStrategyService.GetVolumesinfo());
-        public async Task GetCPUInfo() => await Task.FromResult(_osRelatedStrategyService.GetCPUInfo());
-        public async Task GetRAMInfo() => await Task.FromResult(_osRelatedStrategyService.GetRAMInfo());
-        public async Task GetNetworkInfo() => await Task.FromResult(_osRelatedStrategyService.GetNetworkInfo());
-        public async Task GetUsersInfo() => await Task.FromResult(_osRelatedStrategyService.GetUsersInfo());
-        public async Task<List<OSlog>> GetLogsInfo() => await Task.FromResult(_osRelatedStrategyService.GetLogsInfo());
-        public async Task<List<OSUpdate>> GetUpdatesInfo() => await Task.FromResult(_osRelatedStrategyService.GetUpdatesInfo());
+        private void SetDiskPartition()
+        {
+            DiskPartitions.Clear();
+            DiskPartitions = _strategyService.GetDiskPartitionsInfo();
+        }
+
+        private void SetVolumes()
+        {
+            Volumes.Clear();
+            Volumes = _strategyService.GetVolumesinfo();
+        }
+
+        private void SetUsers()
+        {
+            Users.Clear();
+            Users = _strategyService.GetUsersInfo();
+        }
+
+        private void SetLogs(List<Tuple<string, string>> logsFiltersInfo)
+        {
+            Logs.Clear();
+            Logs = _strategyService.GetLogsInfo(logsFiltersInfo);
+        }
+
+        private void SetUpdates()
+        {
+            Updates.Clear();
+            Updates = _strategyService.GetUpdatesInfo();
+        }
+
+
+        private void SetLogConfigurations(List<LogConfiguration> logConfigurations)
+        {
+
+        }
+
 
     }
 }

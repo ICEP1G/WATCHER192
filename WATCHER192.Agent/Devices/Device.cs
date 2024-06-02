@@ -3,7 +3,11 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using WATCHER192.Agent.DeviceItems;
+using WATCHER192.Agent.Devices.DeviceConfigurations;
+using WATCHER192.Agent.Devices.DeviceSnapshots;
+using WATCHER192.Shared.DeviceItems;
+using WATCHER192.Shared.Notifications;
+using WATCHER192.Shared.Notifications.NotificationConfigurations;
 
 namespace WATCHER192.Agent.Devices
 {
@@ -17,11 +21,12 @@ namespace WATCHER192.Agent.Devices
 
         public abstract string Name { get; set; }
         public abstract string DeviceType { get; set; }
-        public abstract string OperatingSystem { get; set; }
-        public abstract string Distribution { get; set; }
-        public abstract string Brand { get; set; }
-        public abstract string Model { get; set; }
-        public abstract DeviceConfiguration DeviceConfiguration { get; set; }
+
+
+        public virtual void SetNotificationConfigurations(List<NotificationConfiguration> notificationConfigurations)
+        {
+
+        }
 
     }
 }

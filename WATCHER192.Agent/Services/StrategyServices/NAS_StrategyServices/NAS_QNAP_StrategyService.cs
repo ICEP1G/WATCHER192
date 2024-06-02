@@ -10,11 +10,11 @@ using System.Text;
 using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 using System.Xml;
-using WATCHER192.Agent.DeviceItems;
-using WATCHER192.Agent.Devices.NAS;
-using WATCHER192.Agent.Helpers;
-using WATCHER192.Agent.Services.StrategyServices.NAS_StrategyServices.NAS_ResponseObjects;
+using WATCHER192.Shared.DeviceItems;
 using WATCHER192.Shared.Helpers;
+using WATCHER192.Agent.Services.StrategyServices.NAS_StrategyServices.NAS_ResponseObjects;
+using WATCHER192.Agent.Helpers;
+using WATCHER192.Agent.Devices.DeviceConfigurations.NAS_DeviceConfigurations;
 
 namespace WATCHER192.Agent.Services.StrategyServices.NAS_StrategyServices
 {
@@ -33,29 +33,25 @@ namespace WATCHER192.Agent.Services.StrategyServices.NAS_StrategyServices
         protected readonly string _httpAddress;
         protected string _sid;
 
-        public NAS_QNAP_StrategyService(string snmpPassword, string snmpPrivPassword, string snmpcommunity, string snmpIpAddress, int snmpPort, string httpAddress, string userName, string password, SnmpHelper snmpHelper)
+        public NAS_QNAP_StrategyService(NAS_QNAP_Configuration nasConfig)
         {
-            _snmpObjectParameter = CreateSnmpObjectParameter(snmpPassword, snmpPrivPassword, snmpcommunity, snmpIpAddress, snmpPort);
-            _httpAddress = httpAddress;
-            _snmpHelper = snmpHelper;
+            _snmpObjectParameter = CreateSnmpObjectParameter(nasConfig);
+            _httpAddress = nasConfig.HttpAddress;
+            _snmpHelper = nasConfig.SnmpHelper;
 
-            LoginToQNAP(_httpAddress, userName, password);
-
-            // tests
-            var uu = GetStoragePoolsInfo();
+            LoginToQNAP(_httpAddress, nasConfig.UserName, nasConfig.Password);
         }
 
 
-        private SnmpObjectParameter CreateSnmpObjectParameter(string snmpPassword, string snmpPrivPassword, string snmpcommunity, string snmpIpAddress, int snmpPort)
+        private SnmpObjectParameter CreateSnmpObjectParameter(NAS_QNAP_Configuration nasConfig)
         {
-            
             Discovery discovery = Messenger.GetNextDiscovery(SnmpType.GetBulkRequestPdu);
-            ReportMessage report = discovery.GetResponse(10000, new IPEndPoint(IPAddress.Parse(snmpIpAddress), snmpPort));
-            var auth = new SHA1AuthenticationProvider(new OctetString(snmpPassword));
-            var priv = new DESPrivacyProvider(new OctetString(snmpPrivPassword), auth);
-            var community = new OctetString(snmpcommunity);
+            ReportMessage report = discovery.GetResponse(10000, new IPEndPoint(IPAddress.Parse(nasConfig.SnmpIpAddress), nasConfig.SnmpPort));
+            var auth = new SHA1AuthenticationProvider(new OctetString(nasConfig.SnmpPassword));
+            var priv = new DESPrivacyProvider(new OctetString(nasConfig.SnmpPrivPassword), auth);
+            var community = new OctetString(nasConfig.SnmpCommunity);
 
-            SnmpObjectParameter snmpParam = new(priv, community, snmpIpAddress, snmpPort, report);
+            SnmpObjectParameter snmpParam = new(priv, community, nasConfig.SnmpIpAddress, nasConfig.SnmpPort, report);
             return snmpParam;
         }
 
@@ -75,8 +71,8 @@ namespace WATCHER192.Agent.Services.StrategyServices.NAS_StrategyServices
                 string xmlResponse = response.Content.ReadAsStringAsync().Result;
                 XmlDocument xmlDocument = new();
                 xmlDocument.LoadXml(xmlResponse);
-                XmlNode? root = xmlDocument.DocumentElement;
-                XmlNode? node = root?.SelectSingleNode("authPassed");
+                XmlNode root = xmlDocument.DocumentElement;
+                XmlNode node = root?.SelectSingleNode("authPassed");
                 if (node?.FirstChild?.Value == "0")
                 {
                     Console.WriteLine("Wrong credentials : ");

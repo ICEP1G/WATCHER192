@@ -1,35 +1,143 @@
 ﻿// See https://aka.ms/new-console-template for more information
 
-using Lextm.SharpSnmpLib;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
-using System.Management;
+using Serilog;
+using System;
 using System.Text;
-using WATCHER192.Agent.DeviceItems;
-using WATCHER192.Agent.DeviceItems.Updates;
-using WATCHER192.Agent.Devices;
-using WATCHER192.Agent.Devices.NAS;
-using WATCHER192.Agent.Devices.ServerBay_Devices;
+using WATCHER192.Agent;
+using WATCHER192.Agent.Agent;
+using WATCHER192.Agent.Devices.DeviceConfigurations.NAS_DeviceConfigurations;
 using WATCHER192.Agent.Helpers;
-using WATCHER192.Agent.Services.StrategyServices.NAS_StrategyServices;
 using WATCHER192.Agent.Services.StrategyServices.PhysicalAndVirtual_StrategyServices;
+using WATCHER192.Shared.DeviceItems;
+using WATCHER192.Shared.DeviceItems.LogEvents;
 using WATCHER192.Shared.Notifications.NotificationConfigurations;
-using WUApiLib;
+using WATCHER192.Shared.Services;
+using Timer = System.Timers.Timer;
 
 
+//------------Configuration process-------------//
 var services = new ServiceCollection();
-// services.AddWhatYouWant
-//services.AddOptions<DeviceConfiguration>().BindConfiguration("devicesconfiguration");
-var serviceProvider = services.BuildServiceProvider();
 
 var builder = new ConfigurationBuilder();
 builder.AddJsonFile("appsettings.json", false, reloadOnChange: true);
-builder.AddJsonFile("devicesconfigurations.json", false, reloadOnChange: true);
 var configuration = builder.Build();
 
+// Create the Logger using the configuration JSON file
+Log.Logger = new LoggerConfiguration()
+    .ReadFrom.Configuration(configuration)
+    .CreateLogger();
 
-Console.WriteLine("Welcome to Watcher.192");
+// Add needed services
+services.AddSingleton<IConfiguration>(configuration);
+
+// Bind all configuration file to their class equivalent
+services.AddOptions<AgentConfiguration>().BindConfiguration("AgentConfiguration");
+ServiceProvider serviceProvider = services.BuildServiceProvider();
+
+AgentConfiguration agentConfig = serviceProvider.GetRequiredService<IOptions<AgentConfiguration>>().Value;
+
+
+//------------Start the application------------//
+Console.WriteLine("Welcome to WATCHER.192");
+try
+{
+    if (agentConfig.IsAlreadyInstalled is false)
+    {
+        AgentDeviceConfiguration.StartDeviceInstallationProcess();
+    }
+
+    Console.WriteLine($"The agent will start after {agentConfig.StartWaitingTime} seconds if no input is detected.");
+    Console.WriteLine("..............................................................");
+    Console.WriteLine("Please press any key if you want to configure the agent.......");
+
+    Timer timer = new Timer(agentConfig.StartWaitingTime * 1000);
+    ManualResetEvent timerEvent = new(false);
+    ManualResetEvent inputEvent = new(false);
+
+    // Start a timer which will inform the WaitHandle when the time is elapsed
+    timer.Elapsed += (sender, e) =>
+    {
+        Console.WriteLine("time elapsed...");
+        timerEvent.Set();
+    };
+    timer.AutoReset = false;
+    timer.Start();
+
+    // Wait for input and report it to the WaitHandle
+    Task inputTask = Task.Run(() =>
+    {
+        Console.ReadKey(true);
+        Console.WriteLine("Input detected................................................");
+        inputEvent.Set();
+    });
+    WaitHandle.WaitAny(new[] { inputEvent, timerEvent });
+
+    if (inputEvent.WaitOne(0))
+    {
+        AgentDeviceConfiguration.StartDeviceConfigurationProcess();
+    }
+    Console.WriteLine("Starting the agent...");
+    AgentDevicesOrchestrator.StartDevicesOrchestrator();
+}
+catch (Exception ex)
+{
+    Log.Fatal("The agent as encounter an error : \n", ex);
+}
+finally
+{
+    Log.Information("Agent was stopped");
+    Log.CloseAndFlush();
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+DeviceFactory deviceFactory = new DeviceFactory();
+
+SnmpHelper snmpHelper = new SnmpHelper();
+string encoded_string = Convert.ToBase64String(Encoding.UTF8.GetBytes("Thomas2024*"));
+NAS_QNAP_Configuration nasConfig = new("P2ssw0rd!", "PASSWORD", "SNMPThomas", "192.168.1.18", 161, "http://192.168.1.18:8080", "Thomas", encoded_string, snmpHelper);
+
+string[] argsQnap = new[]{ "QNAP", "TS-431" };
+//var myNASQNAP = deviceFactory.CreateDevice("myQNAP", "NAS", argsQnap, nasConfig);
+
+
+//NAS_QNAP_StrategyService nAS_QNAP_StrategyService = new(nasConfig);
+//NAS qnapNas = new("myQNAP", "NAS", "QNAP", "TS-431", nAS_QNAP_StrategyService);
+//qnapNas.StoragePools = await qnapNas.GetStoragePoolsInfo();
+
+
+
 
 
 
@@ -38,9 +146,46 @@ Console.WriteLine("Welcome to Watcher.192");
 
 WindowsRelated_StrategyService windowsRelated_StrategyService = new WindowsRelated_StrategyService();
 
-SnmpHelper snmpHelper = new SnmpHelper();
+var hardDrives = windowsRelated_StrategyService.GetHardDrivesInfo();
+var partitions = windowsRelated_StrategyService.GetDiskPartitionsInfo();
+var volumes = windowsRelated_StrategyService.GetVolumesinfo();
+var cpu = windowsRelated_StrategyService.GetCPUInfo();
 
 
+
+List<Tuple<string, string>> logConfig = new()
+{
+    Tuple.Create<string, string>("System", "10016"),
+    Tuple.Create<string, string>("System", "114"),
+    Tuple.Create<string, string>("Security", "5059"),
+    Tuple.Create<string, string>("Application", "16384"),
+    Tuple.Create<string, string>("Setup", "4"),
+    Tuple.Create<string, string>("Setup", "2"),
+    Tuple.Create<string, string>("Setup", "1"),
+    Tuple.Create<string, string>("Setup", "10"),
+    Tuple.Create<string, string>("Setup", "13"),
+    Tuple.Create<string, string>("Windows PowerShell", "403"),
+    //Tuple.Create<string, string>("Forwarded Events", "4")
+};
+
+
+var logs = windowsRelated_StrategyService.GetLogsInfo(logConfig);
+foreach (var item in logs)
+{
+    if (item is WindowsLog windowsLog)
+    {
+        Console.WriteLine(windowsLog.KeyWords);
+    }
+    
+}
+
+
+var updates = windowsRelated_StrategyService.GetUpdatesInfo();
+
+//SnmpHelper snmpHelper = new SnmpHelper();
+//string encoded_string = Convert.ToBase64String(Encoding.UTF8.GetBytes("Thomas2024*"));
+//NAS_QNAP_StrategyService qnapNAS_Service = new("P2ssw0rd!", "PASSWORD", "SNMPThomas", "192.168.1.18", 161, "http://192.168.1.18:8080", "Thomas", encoded_string, snmpHelper);
+//var storagePool = await qnapNAS_Service.GetStoragePoolsInfo();
 
 
 
@@ -77,7 +222,7 @@ HealthStatus_NotificationConfiguration OK_hardDriveStateNotification = new()
     EnableApplicationNotification = true,
     EnablePushNotification = true,
     EnableEmailNotification = false,
-    NotificationType = "Warning",
+    NotificationSeverity = "Warning",
     HealthStatus = "OK"
 };
 
@@ -86,7 +231,7 @@ HealthStatus_NotificationConfiguration ERROR_hardDrivStateNotification = new()
     EnableApplicationNotification = true,
     EnablePushNotification = true,
     EnableEmailNotification = true,
-    NotificationType = "Error",
+    NotificationSeverity = "Error",
     HealthStatus = "Predictive Failure"
 };
 
