@@ -3,6 +3,7 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
+using Serilog;
 using System;
 using System.Text;
 using WATCHER192.Agent;
@@ -24,6 +25,11 @@ var builder = new ConfigurationBuilder();
 builder.AddJsonFile("appsettings.json", false, reloadOnChange: true);
 var configuration = builder.Build();
 
+// Create the Logger using the configuration JSON file
+Log.Logger = new LoggerConfiguration()
+    .ReadFrom.Configuration(configuration)
+    .CreateLogger();
+
 // Add needed services
 services.AddSingleton<IConfiguration>(configuration);
 
@@ -36,43 +42,56 @@ AgentConfiguration agentConfig = serviceProvider.GetRequiredService<IOptions<Age
 
 //------------Start the application------------//
 Console.WriteLine("Welcome to WATCHER.192");
-if (agentConfig.IsAlreadyInstalled is false)
+try
 {
-    AgentDeviceConfiguration.StartDeviceInstallationProcess();
+    if (agentConfig.IsAlreadyInstalled is false)
+    {
+        AgentDeviceConfiguration.StartDeviceInstallationProcess();
+    }
+
+    Console.WriteLine($"The agent will start after {agentConfig.StartWaitingTime} seconds if no input is detected.");
+    Console.WriteLine("..............................................................");
+    Console.WriteLine("Please press any key if you want to configure the agent.......");
+
+    Timer timer = new Timer(agentConfig.StartWaitingTime * 1000);
+    ManualResetEvent timerEvent = new(false);
+    ManualResetEvent inputEvent = new(false);
+
+    // Start a timer which will inform the WaitHandle when the time is elapsed
+    timer.Elapsed += (sender, e) =>
+    {
+        Console.WriteLine("time elapsed...");
+        timerEvent.Set();
+    };
+    timer.AutoReset = false;
+    timer.Start();
+
+    // Wait for input and report it to the WaitHandle
+    Task inputTask = Task.Run(() =>
+    {
+        Console.ReadKey(true);
+        Console.WriteLine("Input detected................................................");
+        inputEvent.Set();
+    });
+    WaitHandle.WaitAny(new[] { inputEvent, timerEvent });
+
+    if (inputEvent.WaitOne(0))
+    {
+        AgentDeviceConfiguration.StartDeviceConfigurationProcess();
+    }
+    Console.WriteLine("Starting the agent...");
+    AgentDevicesOrchestrator.StartDevicesOrchestrator();
+}
+catch (Exception ex)
+{
+    Log.Fatal("The agent as encounter an error : \n", ex);
+}
+finally
+{
+    Log.Information("Agent was stopped");
+    Log.CloseAndFlush();
 }
 
-Console.WriteLine($"The agent will start after {agentConfig.StartWaitingTime} seconds if no input is detected.");
-Console.WriteLine("..............................................................");
-Console.WriteLine("Please press any key if you want to configure the agent.......");
-
-Timer timer = new Timer(agentConfig.StartWaitingTime * 1000);
-ManualResetEvent timerEvent = new(false);
-ManualResetEvent inputEvent = new(false);
-
-// Start a timer which will inform the WaitHandle when the time is elapsed
-timer.Elapsed += (sender, e) =>
-{
-    Console.WriteLine("time elapsed...");
-    timerEvent.Set();
-};
-timer.AutoReset = false;
-timer.Start();
-
-// Wait for input and report it to the WaitHandle
-Task inputTask = Task.Run(() =>
-{
-    Console.ReadKey(true);
-    Console.WriteLine("Input detected................................................");
-    inputEvent.Set();
-});
-WaitHandle.WaitAny(new[] { inputEvent, timerEvent });
-
-if (inputEvent.WaitOne(0))
-{
-    AgentDeviceConfiguration.StartDeviceConfigurationProcess();
-}
-Console.WriteLine("Starting the agent...");
-AgentDevicesOrchestrator.StartDevicesOrchestrator();
 
 
 
