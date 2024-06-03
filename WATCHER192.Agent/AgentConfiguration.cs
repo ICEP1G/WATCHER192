@@ -9,6 +9,6 @@ namespace WATCHER192.Agent
     public class AgentConfiguration
     {
         public bool IsAlreadyInstalled { get; set; }
-        public int StartWaitingTime { get; set; } = 10;
+        public int StartWaitingTime { get; set; }
     }
 }

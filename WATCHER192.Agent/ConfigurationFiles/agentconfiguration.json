@@ -1,0 +1,6 @@
+{
+  "AgentConfiguration": {
+    "IsAlreadyInstalled": false,
+    "StartWaitingTime": 10
+  }
+}
