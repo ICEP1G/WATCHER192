@@ -9,5 +9,6 @@ namespace WATCHER192.Data.Repositories
 {
     public interface IClientRepository : IRepository<Client>
     {
+        Task<Client> GetByName(string name);
     }
 }

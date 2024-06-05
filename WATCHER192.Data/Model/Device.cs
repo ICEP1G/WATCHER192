@@ -43,6 +43,9 @@ namespace WATCHER192.Data.Model
         public Client Client { get; set; }
         public List<Log> Logs { get; set; }
         public List<Notification> Notifications { get; set; }
+        public int? ParentDeviceId { get; set; }
+        public Device ParentDevice { get; set; }
+        public List<Device> NestedDevices { get; set; }
 
     }
 }

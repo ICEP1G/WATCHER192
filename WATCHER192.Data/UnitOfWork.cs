@@ -18,6 +18,10 @@ namespace WATCHER192.Data
         public UnitOfWork(Watcher192Context context)
         {
             _context = context;
+            ClientRepository = new ClientRepository(_context);
+            DeviceRepository = new DeviceRepository(_context);
+            LogRepository = new LogRepository(_context);
+            NotificationRepository = new NotificationRepository(_context);
         }
 
 

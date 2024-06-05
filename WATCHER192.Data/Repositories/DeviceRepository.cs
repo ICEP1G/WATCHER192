@@ -10,9 +10,11 @@ namespace WATCHER192.Data.Repositories
 {
     public class DeviceRepository : Repository<Device>, IDeviceRepository
     {
-        public DeviceRepository(DbContext context) : base(context)
+        public DeviceRepository(Watcher192Context context) : base(context)
         {
         }
+
+        public Watcher192Context _w192Context { get { return _context as Watcher192Context; } }
 
     }
 }

@@ -86,6 +86,9 @@ namespace WATCHER192.Data.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)");
 
+                    b.Property<int?>("ParentDeviceId")
+                        .HasColumnType("integer");
+
                     b.Property<string>("ServerOrComputer")
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)");
@@ -93,6 +96,8 @@ namespace WATCHER192.Data.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("ClientId");
+
+                    b.HasIndex("ParentDeviceId");
 
                     b.ToTable("Devices");
                 });
@@ -220,7 +225,13 @@ namespace WATCHER192.Data.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("WATCHER192.Data.Model.Device", "ParentDevice")
+                        .WithMany("NestedDevices")
+                        .HasForeignKey("ParentDeviceId");
+
                     b.Navigation("Client");
+
+                    b.Navigation("ParentDevice");
                 });
 
             modelBuilder.Entity("WATCHER192.Data.Model.Log", b =>
@@ -253,6 +264,8 @@ namespace WATCHER192.Data.Migrations
             modelBuilder.Entity("WATCHER192.Data.Model.Device", b =>
                 {
                     b.Navigation("Logs");
+
+                    b.Navigation("NestedDevices");
 
                     b.Navigation("Notifications");
                 });

@@ -10,7 +10,7 @@ namespace WATCHER192.Data.Repositories
 {
     public class LogRepository : Repository<Log>, ILogRepository
     {
-        public LogRepository(DbContext context) : base(context)
+        public LogRepository(Watcher192Context context) : base(context)
         {
         }
 

@@ -10,7 +10,7 @@ namespace WATCHER192.Data.Repositories
 {
     public class NotificationRepository : Repository<Notification>, INotificationRepository
     {
-        public NotificationRepository(DbContext context) : base(context)
+        public NotificationRepository(Watcher192Context context) : base(context)
         {
         }
 

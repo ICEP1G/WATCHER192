@@ -29,15 +29,22 @@ namespace WATCHER192.Shared.Services
                     switch (args[0]) // Brand
                     {
                         case "QNAP":
-                            if (deviceConfiguration is NAS_QNAP_Configuration qnapConfig)
+                            switch (args[1]) // Model
                             {
-                                NAS_QNAP_StrategyService qnapStategy = new(qnapConfig);
-                                NAS nas = new(deviceName, deviceType, args[0], args[1], qnapStategy);
-                                return nas;
+                                case "TS-431P":
+                                    if (deviceConfiguration is NAS_QNAP_Configuration qnapConfig)
+                                    {
+                                        NAS_QNAP_StrategyService qnapStategy = new(qnapConfig);
+                                        NAS nas = new(deviceName, deviceType, args[0], args[1], qnapStategy);
+                                        return nas;
+                                    }
+                                    break;
+                                default:
+                                    throw new DeviceNotExistingException($"The model {args[1]} for the brand {args[0]} doesn't exist in the application");
                             }
                             break;
                         default:
-                            throw new DeviceNotExistingException($"This brand doesn't exist in the application : {args[0]}");
+                            throw new DeviceNotExistingException($"The model {args[1]} for the brand {args[0]} doesn't exist in the application");
                     }
                     break;
                 case "ServerBay":

@@ -5,19 +5,8 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Serilog;
 using System;
-using System.Configuration;
-using System.Text;
 using System.Text.Json;
-using System.Threading.Channels;
-using WATCHER192.Agent;
 using WATCHER192.Agent.Agent;
-using WATCHER192.Agent.Devices.DeviceConfigurations.NAS_DeviceConfigurations;
-using WATCHER192.Agent.Helpers;
-using WATCHER192.Agent.Services.StrategyServices.PhysicalAndVirtual_StrategyServices;
-using WATCHER192.Shared.DeviceItems;
-using WATCHER192.Shared.DeviceItems.LogEvents;
-using WATCHER192.Shared.Notifications.NotificationConfigurations;
-using WATCHER192.Shared.Services;
 using Timer = System.Timers.Timer;
 
 namespace WATCHER192.Agent // Note: actual namespace depends on the project name.
@@ -43,7 +32,8 @@ namespace WATCHER192.Agent // Note: actual namespace depends on the project name
             return newConfiguration;
         }
 
-        static void Main(string[] args)
+
+        static async Task Main(string[] args)
         {
             //------------Configuration process-------------//
             var services = new ServiceCollection();
@@ -72,14 +62,11 @@ namespace WATCHER192.Agent // Note: actual namespace depends on the project name
             Console.WriteLine("Welcome to WATCHER.192");
             try
             {
-
-                agentConfig.StartWaitingTime = 12;
-                configuration = ChangeAgentConfigurationFile(agentConfig);
-
-
+                await Task.Delay(TimeSpan.FromSeconds(2));
                 if (agentConfig.IsAlreadyInstalled is false)
                 {
-                    AgentDeviceConfiguration.StartDeviceInstallationProcess();
+                    AgentDeviceConfiguration agentDeviceConfiguration = new(agentConfig);
+                    await agentDeviceConfiguration.StartDeviceInstallationProcess();
                 }
 
                 Console.WriteLine($"The agent will start after {agentConfig.StartWaitingTime} seconds if no input is detected.");
@@ -110,7 +97,8 @@ namespace WATCHER192.Agent // Note: actual namespace depends on the project name
 
                 if (inputEvent.WaitOne(0))
                 {
-                    AgentDeviceConfiguration.StartDeviceConfigurationProcess();
+                    AgentDeviceConfiguration agentDeviceConfiguration = new(agentConfig);
+                    agentDeviceConfiguration.StartDeviceConfigurationProcess();
                 }
                 Console.WriteLine("Starting the agent...");
                 AgentDevicesOrchestrator.StartDevicesOrchestrator();

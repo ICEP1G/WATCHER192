@@ -10,9 +10,18 @@ namespace WATCHER192.Data.Repositories
 {
     public class ClientRepository : Repository<Client>, IClientRepository
     {
-        public ClientRepository(DbContext context) : base(context)
+        public ClientRepository(Watcher192Context context) : base(context)
         {
         }
+
+        public Task<Client> GetByName(string name)
+        {
+            return _context.Set<Client>()
+                .Include(c => c.Devices)
+                .FirstOrDefaultAsync(x => x.Name == name);
+        }
+
+        public Watcher192Context _w192Context { get { return _context as Watcher192Context; } }
 
     }
 }
