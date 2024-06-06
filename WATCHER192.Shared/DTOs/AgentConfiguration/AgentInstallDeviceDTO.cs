@@ -9,11 +9,14 @@ namespace WATCHER192.Shared.DTOs.AgentConfiguration
 {
     public class AgentInstallDeviceDTO
     {
+        [Required]
         public int ClientId { get; set; }
         public int Id { get; set; }
+        [Required]
         [MaxLength(50)]
         public string Name { get; set; }
         [Required]
+        [MaxLength(50)]
         public string DeviceType { get; set; }
         [MaxLength(50)]
         public string OperatingSystem { get; set; }

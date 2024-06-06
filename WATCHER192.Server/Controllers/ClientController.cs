@@ -34,7 +34,7 @@ namespace WATCHER192.Server.Controllers
             }
             catch (Exception ex)
             {
-                _logger.LogError("Impossible to get the client from the id '{ClientId}' \n{ErrorMMessage}", id, ex.Message);
+                _logger.LogError("Impossible to get the client from the id '{clientId}' \n{errorMessage}", id, ex.Message);
                 return BadRequest();
             }
         }
@@ -54,7 +54,7 @@ namespace WATCHER192.Server.Controllers
             }
             catch (Exception ex)
             {
-                _logger.LogError("Impossible to get the client from the name '{ClientName}' provided \n{ErrorMMessage}", clientName, ex.Message);
+                _logger.LogError("Impossible to get the client from the name '{clientName}' provided \n{errorMessage}", clientName, ex.Message);
                 return BadRequest();
             }
         }
@@ -74,7 +74,7 @@ namespace WATCHER192.Server.Controllers
             }
             catch (Exception ex)
             {
-                _logger.LogError("Impossible to get the client from the name '{ClientName}' provided \n{ErrorMMessage}", clientName, ex.Message);
+                _logger.LogError("Impossible to get the client from the name '{clientName}' provided \n{errorMessage}", clientName, ex.Message);
                 return BadRequest();
             }
         }
@@ -104,7 +104,7 @@ namespace WATCHER192.Server.Controllers
             }
             catch (Exception ex)
             {
-                _logger.LogError("Impossible to get all clients from the database \n{ErrorMMessage}", ex.Message);
+                _logger.LogError("Impossible to get all clients from the database \n{errorMessage}", ex.Message);
                 return BadRequest();
             }
         }
@@ -113,6 +113,9 @@ namespace WATCHER192.Server.Controllers
         [HttpPost("Create")]
         public async Task<IActionResult> Create([FromBody] string clientName)
         {
+            if (!ModelState.IsValid)
+                return BadRequest();
+
             try
             {
                 Client client = new(clientName);
@@ -123,7 +126,7 @@ namespace WATCHER192.Server.Controllers
             }
             catch (Exception ex)
             {
-                _logger.LogError("Impossible to create the client with the name '{ClientName}' \n{ErrorMMessage}", clientName, ex.Message);
+                _logger.LogError("Impossible to create the client with the name '{clientName}' \n{errorMessage}", clientName, ex.Message);
                 return BadRequest();
             }
         }

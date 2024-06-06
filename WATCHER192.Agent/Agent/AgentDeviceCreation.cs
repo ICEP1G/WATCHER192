@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Serilog;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http.Json;
@@ -6,6 +7,7 @@ using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
 using WATCHER192.Shared.DTOs.AgentConfiguration;
+using WATCHER192.Shared.DTOs.DeviceDTOs;
 
 namespace WATCHER192.Agent.Agent
 {
@@ -22,12 +24,12 @@ namespace WATCHER192.Agent.Agent
         }
 
 
-        public async Task CreateNewDevice(int clientId)
+        public async Task CreateDeviceProcedure(int clientId)
         {
-
             bool validChoice = false;
             while (!validChoice)
             {
+                // Display the type of devices the user can install
                 Console.WriteLine("Choose the type of device you want to install :");
                 int index = 1;
                 foreach (string type in _agentConfig.DeviceType)
@@ -36,15 +38,15 @@ namespace WATCHER192.Agent.Agent
                     index++;
                 }
                 string deviceChoice = Console.ReadLine();
+
+                // Process the user choice
                 int deviceIndex;
                 if (int.TryParse(deviceChoice, out deviceIndex) && deviceIndex >= 1 && deviceIndex <= _agentConfig.DeviceType.Count)
                 {
                     string chosenDevice = _agentConfig.DeviceType[deviceIndex - 1];
                     Console.WriteLine($"You have chosen to create a {chosenDevice}");
-
-                    await CreateSpecificDevice(chosenDevice);
-
-
+                    bool isCreated = await CreateSpecificDevice(clientId, chosenDevice);
+                    validChoice = isCreated;
                 }
                 else
                 {
@@ -54,39 +56,87 @@ namespace WATCHER192.Agent.Agent
         }
 
 
-        private async Task CreateSpecificDevice(string deviceType)
+        private async Task<bool> CreateSpecificDevice(int clientId, string deviceType)
         {
             AgentInstallDeviceDTO device = new();
+            device.ClientId = clientId;
+            // Transform the Physical Server and Physical Computer to the same device type (PhysicalDevice) same for the Virtuals ones with VirtualDevice
+            if (deviceType.Contains("Physical Server"))
+            {
+                device.DeviceType = "PhysicalDevice";
+                device.ServerOrComputer = "Server";
+            }
+            else if (deviceType.Contains("Virtual Server"))
+            {
+                device.DeviceType = "VirtualDevice";
+                device.ServerOrComputer = "Server";
+            }
+            else if (deviceType.Contains("Physical Computer"))
+            {
+                device.DeviceType = "PhysicalDevice";
+                device.ServerOrComputer = "Computer";
+            }
+            else if (deviceType.Contains("Virtual Computer"))
+            {
+                device.DeviceType = "VirtualDevice";
+                device.ServerOrComputer = "Computer";
+            }
+
             switch (deviceType)
             {
                 case "NAS":
-                    string nasBrand = ChooseNASBrand();
-                    string nasModel = ChooseNASModel(nasBrand);
+                    device.DeviceType = "NAS";
+                    device.Brand = ChooseNASBrand();
+                    device.Model = ChooseNASModel(device.Brand);
                     break;
-                case "Server bay":
-                    string serverBayBrand = ChooseServerBayBrand();
-                    string serverBayModel = ChooseServerBayModel(serverBayBrand);
+                case "Server Bay":
+                    device.DeviceType = "ServerBay";
+                    device.Brand = ChooseServerBayBrand();
+                    device.Model = ChooseServerBayModel(device.Brand);
                     break;
-                default: 
+                default:
                     // PhysicalDevice or VirtualDevice (Server just like computer)
-                    string serverOrComputerOS = ChooseOperatingSystem(deviceType);
-                    string serverOrComputerDistribution = ChooseDistribution(serverOrComputerOS, deviceType);
+                    device.OperatingSystem = ChooseOperatingSystem(deviceType);
+                    device.Distribution = ChooseDistribution(device.OperatingSystem, deviceType);
                     break;
             }
-            Console.WriteLine("Enter the name of the new device :");
-            string deviceName = Console.ReadLine();
-
-
-            var response = await _httpClient.PostAsJsonAsync("api/device/Create", deviceName);
-            if (response.IsSuccessStatusCode)
+            device.Name = ChooseDeviceName();
+            
+            // It's possible to link a VirtualDevice to a PhysicalDevice (Virtual Machines)
+            if (deviceType.Contains("Virtual"))
             {
-                Console.WriteLine("New device created successfully.");
-            }
-            else
-            {
-                Console.WriteLine("Failed to create the device.");
+                Console.WriteLine("Do you want to assign this virtual device to an existing physical one ? (y/n)");
+                string userInput = Console.ReadLine();
+                if (userInput == "y")
+                {
+                    int deviceParentId = await AssignVirtualToPhysicalDevice(clientId, deviceType, device.Name);
+                    if (deviceParentId != 0)
+                    {
+                        device.ParentDeviceId = deviceParentId;
+                    }
+                }
             }
 
+            try
+            {
+                // Create the Device in database
+                var deviceCreated = await _httpClient.PostAsJsonAsync("api/database/device/Create", device);
+                if (deviceCreated.IsSuccessStatusCode) 
+                {
+                    Console.WriteLine($"The {deviceType} was successfuly created");
+                    return true;
+                }
+                else
+                {
+                    Console.WriteLine("Impossible to create a the device");
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Warning("Impossible to create a {device} \n{errorMessage}", deviceType, ex.Message);
+            }
+
+            return false;
         }
 
 
@@ -233,7 +283,7 @@ namespace WATCHER192.Agent.Agent
                 string serverAndComputerOSChoice = Console.ReadLine();
 
                 int serverAndComputerIndex;
-                if (int.TryParse(serverAndComputerOSChoice, out serverAndComputerIndex) && serverAndComputerIndex >= 1 && serverAndComputerIndex <= _agentConfig.ConfigurableDevice.NAS.Count)
+                if (int.TryParse(serverAndComputerOSChoice, out serverAndComputerIndex) && serverAndComputerIndex >= 1 && serverAndComputerIndex <= _agentConfig.ConfigurableDevice.ServerAndComputer.Count)
                 {
                     osChoosed = _agentConfig.ConfigurableDevice.ServerAndComputer.FirstOrDefault(sc => sc.OperatingSystem == (_agentConfig.ConfigurableDevice.ServerAndComputer[serverAndComputerIndex - 1].OperatingSystem)).OperatingSystem;
                     Console.WriteLine($"You have choose the brand : {osChoosed}");
@@ -261,10 +311,10 @@ namespace WATCHER192.Agent.Agent
                     Console.WriteLine($"{index}. {distribution}");
                     index++;
                 }
-                string serverBayModelChoice = Console.ReadLine();
+                string serverAndComputerDistributionChoice = Console.ReadLine();
 
                 int serverAndComputerIndex;
-                if (int.TryParse(serverBayModelChoice, out serverAndComputerIndex) && serverAndComputerIndex >= 1 && serverAndComputerIndex <= serverAndComputer.Distributions.Count)
+                if (int.TryParse(serverAndComputerDistributionChoice, out serverAndComputerIndex) && serverAndComputerIndex >= 1 && serverAndComputerIndex <= serverAndComputer.Distributions.Count)
                 {
                     distributionChoosed = serverAndComputer.Distributions[serverAndComputerIndex - 1];
                     Console.WriteLine($"You have choose the distribution : {distributionChoosed}");
@@ -278,6 +328,71 @@ namespace WATCHER192.Agent.Agent
             return distributionChoosed;
         }
 
+        private string ChooseDeviceName()
+        {
+            string currentMachineName = Environment.MachineName;
+            Console.WriteLine($"Enter the name of the device you want to install ({currentMachineName} -> press enter):");
+            string deviceName = Console.ReadLine();
+            if (string.IsNullOrWhiteSpace(deviceName))
+            {
+                deviceName = currentMachineName;
+                Console.WriteLine("Using the default device name: " + deviceName);
+            }
+            else
+            {
+                Console.WriteLine("Using the provided device name: " + deviceName);
+            }
+            return deviceName;
+        }
+
+        private async Task<int> AssignVirtualToPhysicalDevice(int clientId, string deviceType, string deviceName)
+        {
+            var physicalDevices = await _httpClient.GetFromJsonAsync<List<AgentInstallDeviceDTO>>($"api/database/device/GetAllPhysicalbyClientAgentConfig/{clientId}");
+            if (physicalDevices is not null)
+            {
+                bool validChoice = false;
+                while (!validChoice)
+                {
+                    // Get if the devices to display are Server or Computer
+                    string serverOrComputer = deviceType == "Virtual Server" ? "Server" : "Computer";
+                    var devicesByType = physicalDevices.Where(d => d.ServerOrComputer == serverOrComputer).ToList();
+                    Console.WriteLine($"Select the physical {serverOrComputer} that you want to link the new {deviceType}: (default machine name: \"{deviceName}\" -> press enter)");
+
+                    // Display the differents devices
+                    int index = 1;
+                    foreach (AgentInstallDeviceDTO physicalDevice in devicesByType)
+                    {
+                        Console.WriteLine($"{index}. {physicalDevice.Name}");
+                        index++;
+                    }
+                    Console.WriteLine($"I don't want to link this {deviceType} to a physical {serverOrComputer} (press x)");
+                    string deviceChoice = Console.ReadLine();
+
+                    // Process the user choice
+                    int deviceIndex;
+                    if (int.TryParse(deviceChoice, out deviceIndex) && deviceIndex >= 1 && deviceIndex <= devicesByType.Count())
+                    {
+                        AgentInstallDeviceDTO chosenDevice = devicesByType[deviceIndex - 1];
+                        Console.WriteLine($"You have chosen to link the new {deviceType} '{deviceName}' to the {chosenDevice.DeviceType} '{chosenDevice.Name}' (y/n)");
+                        string userInput = Console.ReadLine();
+                        if (userInput == "y")
+                        {
+                            return chosenDevice.Id;
+                        }
+                    }
+                    else if (deviceChoice.ToLower() == "x")
+                    {
+                        Console.WriteLine($"The new {deviceType} will not be linked to a physical {serverOrComputer}");
+                        return 0;
+                    }
+                    else
+                    {
+                        Console.WriteLine("Invalid choice. Please try again.");
+                    }
+                }
+            }
+            return 0;
+        }
 
 
 

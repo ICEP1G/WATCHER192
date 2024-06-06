@@ -6,6 +6,7 @@ using Microsoft.Extensions.Options;
 using Serilog;
 using System;
 using System.Text.Json;
+using System.Timers;
 using WATCHER192.Agent.Agent;
 using Timer = System.Timers.Timer;
 
@@ -78,7 +79,7 @@ namespace WATCHER192.Agent // Note: actual namespace depends on the project name
                 ManualResetEvent inputEvent = new(false);
 
                 // Start a timer which will inform the WaitHandle when the time is elapsed
-                timer.Elapsed += (sender, e) =>
+                timer.Elapsed += (sender, elapsedEventArgs) =>
                 {
                     Console.WriteLine("time elapsed...");
                     timerEvent.Set();

@@ -9,7 +9,7 @@ using WATCHER192.Shared.DTOs.AgentConfiguration;
 namespace WATCHER192.Server.Controllers
 {
     [ApiController]
-    [Route("api/devicefromdatabase")]
+    [Route("api/database/device")]
     public class DeviceController : ControllerBase
     {
         private readonly IUnitOfWork _unitOfWork;
@@ -35,7 +35,7 @@ namespace WATCHER192.Server.Controllers
             }
             catch (Exception ex)
             {
-                _logger.LogError("Impossible to get the device from the id '{DeviceId}' \n{ErrorMMessage}", id, ex.Message);
+                _logger.LogError("Impossible to get the device from the id '{deviceId}' \n{errorMessage}", id, ex.Message);
                 return BadRequest();
             }
         }
@@ -50,7 +50,7 @@ namespace WATCHER192.Server.Controllers
                 {
                     return NotFound();
                 }
-                List<AgentInstallDeviceDTO> deviceAgentDtos = new();
+                List<AgentInstallDeviceDTO> deviceAgentDTOs = new();
                 foreach (Device device in devices)
                 {
                     AgentInstallDeviceDTO deviceDTO = new()
@@ -62,34 +62,83 @@ namespace WATCHER192.Server.Controllers
                         ServerOrComputer = device.ServerOrComputer,
                         ParentDeviceId = device.ParentDeviceId
                     };
-                    deviceAgentDtos.Add(deviceDTO);
+                    deviceAgentDTOs.Add(deviceDTO);
                 }
-                return Ok(deviceAgentDtos);
+                return Ok(deviceAgentDTOs);
             }
             catch (Exception ex)
             {
-                _logger.LogError("Impossible to get all devices for the clientId '{clientId}' \n{ErrorMMessage}", clientId, ex.Message);
+                _logger.LogError("Impossible to get all devices for the clientId '{clientId}' \n{errorMessage}", clientId, ex.Message);
                 return BadRequest();
             }
         }
 
-        //[HttpPost("Create")]
-        //public async Task<IActionResult> Create([FromBody] Device newDevice)
-        //{
-        //    try
-        //    {
-        //        _unitOfWork.DeviceRepository.Add(newDevice);
 
-        //        // Return the list of the client to the agent in order to choose which one it will bind the device
-        //        Device device = await _unitOfWork.DeviceRepository.Get();
-        //        return Ok(device);
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        _logger.LogError("Impossible to create the client with the name '{ClientName}' \n{ErrorMMessage}", clientName, ex.Message);
-        //        return BadRequest();
-        //    }
-        //}
+        [HttpGet("GetAllPhysicalbyClientAgentConfig/{clientId}")]
+        public async Task<IActionResult> GetAllPhysicalByClient(int clientId)
+        {
+            try
+            {
+                List<Device> devices = await Task.FromResult(_unitOfWork.DeviceRepository.Find(d => d.ClientId == clientId && d.DeviceType.Contains("Physical")));
+                if (devices is null)
+                {
+                    return NotFound();
+                }
+                List<AgentInstallDeviceDTO> deviceAgentDTOs = new();
+                foreach (Device device in devices)
+                {
+                    AgentInstallDeviceDTO deviceDTO = new()
+                    {
+                        ClientId = device.ClientId,
+                        Id = device.Id,
+                        Name = device.Name,
+                        DeviceType = device.DeviceType,
+                        ServerOrComputer = device.ServerOrComputer,
+                        ParentDeviceId = device.ParentDeviceId
+                    };
+                    deviceAgentDTOs.Add(deviceDTO);
+                }
+                return Ok(deviceAgentDTOs);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("Impossible to get all devices for the clientId '{clientId}' \n{errorMessage}", clientId, ex.Message);
+                return BadRequest();
+            }
+        }
+
+        [HttpPost("Create")]
+        public async Task<IActionResult> Create([FromBody] AgentInstallDeviceDTO newDevice)
+        {
+            if (!ModelState.IsValid)
+                return BadRequest();
+
+            try
+            {
+                Device device = new(newDevice.Name, newDevice.DeviceType, newDevice.ClientId)
+                {
+                    Brand = newDevice.Brand,
+                    Model = newDevice.Model,
+                    OperatingSystem = newDevice.OperatingSystem,
+                    Distribution = newDevice.Distribution,
+                    ServerOrComputer = newDevice.ServerOrComputer,
+                    ParentDeviceId = newDevice.ParentDeviceId,
+                };
+                _unitOfWork.DeviceRepository.Add(device);
+                int isAdded = await _unitOfWork.Complete();
+                if (isAdded == 0)
+                {
+                    return BadRequest();
+                }
+
+                return Ok();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("Impossible to create the device with the name '{ClientName}' \n{errorMessage}", newDevice.Name, ex.Message);
+                return BadRequest();
+            }
+        }
 
     }
 }

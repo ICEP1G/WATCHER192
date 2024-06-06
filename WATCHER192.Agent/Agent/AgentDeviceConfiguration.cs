@@ -61,7 +61,7 @@ namespace WATCHER192.Agent.Agent
 
                                     using(var agentDeviceCreation = new AgentDeviceCreation(_agentConfig))
                                     {
-                                        await agentDeviceCreation.CreateNewDevice(clientChoosed.Id);
+                                        await agentDeviceCreation.CreateDeviceProcedure(clientChoosed.Id);
                                     }
 
                                     
@@ -96,8 +96,8 @@ namespace WATCHER192.Agent.Agent
                     else
                     {
                         Console.WriteLine($"Request failed with status code {clientResponse.StatusCode}. Do you want to retry? (y/n)");
-                        ConsoleKeyInfo userInput = Console.ReadKey();
-                        shouldRetry = userInput.KeyChar == 'y';
+                        string userInput = Console.ReadLine();
+                        shouldRetry = userInput == "y";
                     }
                 }
                 catch (Exception ex)
