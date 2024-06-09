@@ -34,8 +34,8 @@ namespace WATCHER192.Agent.Agent
 
         public async Task CreateDeviceProcedure(int clientId)
         {
-            bool validChoice = false;
-            while (!validChoice)
+            bool isCreating = true;
+            while (isCreating)
             {
                 // Display the type of devices the user can install
                 Console.WriteLine("Choose the type of device you want to install :");
@@ -67,21 +67,26 @@ namespace WATCHER192.Agent.Agent
                         {
                             try
                             {
+                                // Get the first retrieval of monitored information
                                 await RetrieveAllMonitoredElementFromTheFirstTime(device);
-                                await Console.Out.WriteLineAsync("Date retrieved");
+                                Console.WriteLine("Monitored data retrieved");
+
+                                // Store the retrieved informations in a json file in order to create a snapshot of the device
+                                CreateDeviceSnapShot(device);
+                                isCreating = false;
+                            }
+                            catch (DeviceSnapshotNotExistingException ex)
+                            {
+                                Log.Error("{deviceType} {deviceName} was created but impossible to retrieve the snapshot. The file is missing : \n", device.DeviceType, device.Name, ex.Message);
+                                Console.WriteLine("Impossible to retrieve the snapshot of the device. the file is missing. Check the 'DeviceSnapshotFiles' folder");
                             }
                             catch (Exception ex)
                             {
-                                Log.Error("The agent as encounter an error during the retrieval of monitored informations from the new device : \n", ex);
+                                Log.Error("The agent as encounter an error during the retrieval of monitored informations from the new device : \n", ex.Message);
                                 Console.WriteLine("The agent as encounter an error during the retrieval of monitored informations from the new device");
                             }
-                            
                         }
-
-
                     }
-
-                    //validChoice = isCreated;
                 }
                 else
                 {
@@ -521,6 +526,7 @@ namespace WATCHER192.Agent.Agent
         /// <returns></returns>
         private async Task<Device> RetrieveAllMonitoredElementFromTheFirstTime(Device device)
         {
+            Console.WriteLine("Retrieving all monitored informations (please wait)...");
             await device.SetOnlyNecessaryMonitoredInformations();
             return device;
         }
@@ -534,16 +540,17 @@ namespace WATCHER192.Agent.Agent
         /// <param name="deviceConfig"></param>
         private void CreateDeviceSnapShot(Device device)
         {
+            Console.WriteLine("Creating the snapshot of the device (please wait)...");
 
             var jsonOption = new JsonSerializerSettings { Formatting = Formatting.Indented };
             string filePath = Directory.GetCurrentDirectory() + $"\\DevicesSnapshotFiles\\{device.DeviceType}_{device.Name}_snapshot.json";
             File.WriteAllText(filePath, JsonConvert.SerializeObject(device, jsonOption));
 
-
-
-            //// Create a dictionary with the class name and the object in order to get the name of the class when serializing the json
-            //var jsonObject = new Dictionary<string, Device> { { "LocalAgentConfiguration", newDevice } };
-
+            if (!File.Exists(filePath))
+            {
+                throw new DeviceSnapshotNotExistingException("No snapshot file found in the directory");
+            }
+            Console.WriteLine("Device snapshot created successfuly");
         }
 
 

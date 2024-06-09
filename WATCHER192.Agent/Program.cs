@@ -49,7 +49,6 @@ namespace WATCHER192.Agent // Note: actual namespace depends on the project name
 
             // Add needed services
             services.AddSingleton<IConfiguration>(configuration);
-            services.AddSingleton<DeviceFactory>();
 
             // Bind all configuration file to their class equivalent
             services.Configure<AgentConfiguration>(configuration.GetSection("AgentConfiguration"));
@@ -138,7 +137,7 @@ namespace WATCHER192.Agent // Note: actual namespace depends on the project name
                 // Start a timer which will inform the WaitHandle when the time is elapsed
                 timer.Elapsed += (sender, elapsedEventArgs) =>
                 {
-                    Console.WriteLine("time elapsed...");
+                    //Console.WriteLine("time elapsed...");
                     timerEvent.Set();
                 };
                 timer.AutoReset = false;

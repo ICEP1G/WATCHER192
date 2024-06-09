@@ -110,7 +110,7 @@ namespace WATCHER192.Agent.Services
                     Console.WriteLine("Please enter the username");
                     qnapConfig.UserName = Console.ReadLine();
                     Console.WriteLine("Please enter the password");
-                    qnapConfig.Password = Console.ReadLine();
+                    qnapConfig.Password = Convert.ToBase64String(Encoding.UTF8.GetBytes(Console.ReadLine()));
 
                     // Check that all fields are filled, if not display the issue to the user
                     var context = new ValidationContext(qnapConfig, serviceProvider: null, items: null);

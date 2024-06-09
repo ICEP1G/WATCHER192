@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Newtonsoft.Json;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -40,9 +41,13 @@ namespace WATCHER192.Agent.Devices
         }
 
 
-        public List<StoragePool> StoragePools { get; set; } = new(); // Used when a StoragePool is created in the "storage space manager" in order to create RAID configuration instead of the "Disk Manager"
-        public List<StorageGroupController> StorageGroupControllers { get; set; } = new(); // Used when RAID configuration is set for HardDrives with the "Disk Manager"
+        [JsonProperty(Order = 7)]
         public List<HardDrive> HardDrives { get; set; } = new();
+        [JsonProperty(Order = 16)]
+        public List<StoragePool> StoragePools { get; set; } = new(); // Used when a StoragePool is created in the "storage space manager" in order to create RAID configuration instead of the "Disk Manager"
+        [JsonProperty(Order = 17)]
+        public List<StorageGroupController> StorageGroupControllers { get; set; } = new(); // Used when RAID configuration is set for HardDrives with the "Disk Manager"
+        [JsonProperty(Order = 18)]
         public List<ServerBay> LinkableServerBays { get; set; } = new();
 
 

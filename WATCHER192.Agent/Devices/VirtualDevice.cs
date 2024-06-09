@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Newtonsoft.Json;
+using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
@@ -29,20 +30,34 @@ namespace WATCHER192.Agent.Devices
         }
 
 
+        [JsonProperty(Order = 1)]
         public override int Id { get; set; }
+        [JsonProperty(Order = 2)]
         public override string Name { get; set; }
+        [JsonProperty(Order = 3)]
         public override string DeviceType { get; set; }
+        [JsonProperty(Order = 4)]
         public string OperatingSystem { get; set; }
+        [JsonProperty(Order = 5)]
         public string Distribution { get; set; }
+        [JsonProperty(Order = 6)]
         public string ServerOrComputer { get; set; }
 
+        [JsonProperty(Order = 8)]
         public List<DiskPartition> DiskPartitions { get; set; } = new();
+        [JsonProperty(Order = 9)]
         public List<Volume> Volumes { get; set; } = new();
+        [JsonProperty(Order = 10)]
         public CPU CPU { get; set; }
+        [JsonProperty(Order = 11)]
         public RAM RAM { get; set; }
+        [JsonProperty(Order = 12)]
         public Network Network { get; set; }
+        [JsonProperty(Order = 13)]
         public List<OSUser> Users { get; set; } = new();
+        [JsonProperty(Order = 14)]
         public List<OSLogConfiguration> LogConfigurations { get; set; } = new();
+        [JsonProperty(Order = 15)]
         public List<OSUpdate> Updates { get; set; } = new();
 
 
