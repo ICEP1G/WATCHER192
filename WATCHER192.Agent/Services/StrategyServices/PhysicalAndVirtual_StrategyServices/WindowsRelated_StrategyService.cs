@@ -243,12 +243,9 @@ namespace WATCHER192.Agent.Services.StrategyServices.PhysicalAndVirtual_Strategy
             }
             if (windowsEventlogs is not null || windowsEventlogs.Count > 0)
             {
-                // save to database
-                
-                HttpClient httpClient = new();
-                httpClient.BaseAddress = new Uri(_agentConfig.ConnectionStrings.apiConnection);
-
-
+                // todo : save to database
+                //HttpClient httpClient = new();
+                //httpClient.BaseAddress = new Uri(_agentConfig.ConnectionStrings.apiConnection);
 
             }
             return windowsEventlogs;

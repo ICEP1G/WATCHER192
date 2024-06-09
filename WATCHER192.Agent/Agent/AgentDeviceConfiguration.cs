@@ -25,6 +25,11 @@ namespace WATCHER192.Agent.Agent
             _httpClient.BaseAddress = new Uri(_agentConfig.ConnectionStrings.apiConnection);
         }
 
+
+        /// <summary>
+        /// Main procedure where the user need to communicate with the agent in choose if he want to add a client or a device
+        /// </summary>
+        /// <returns></returns>
         public async Task StartDeviceInstallationProcess()
         {
             Console.WriteLine("Installation process launched.................................");
@@ -111,7 +116,7 @@ namespace WATCHER192.Agent.Agent
                 }
                 catch (Exception ex)
                 {
-                    Log.Error(ex, "An error occurred during the installation process");
+                    Log.Error("An error occurred during the installation process : \n {errorStackTrace}", ex.StackTrace);
                     Console.WriteLine("An error occurred during the installation process. Press 'y' to retry or any other key to stop the installation process.");
                     ConsoleKeyInfo userInput = Console.ReadKey();
                     shouldRetry = userInput.KeyChar == 'y';
@@ -121,6 +126,11 @@ namespace WATCHER192.Agent.Agent
 
         }
 
+
+        /// <summary>
+        /// Create the client in the database
+        /// </summary>
+        /// <returns></returns>
         private async Task<bool> CreateNewClient()
         {
             Console.WriteLine("Enter the name of the new client :");
@@ -129,9 +139,6 @@ namespace WATCHER192.Agent.Agent
 
             return response.IsSuccessStatusCode;
         }
-
-
-
 
 
 

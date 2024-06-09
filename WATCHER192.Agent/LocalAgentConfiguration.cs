@@ -12,5 +12,6 @@ namespace WATCHER192.Agent
     {
         public bool IsAlreadyInstalled { get; set; }
         public int StartWaitingTime { get; set; }
+        public int retrievalInfosInterval { get; set; }
     }
 }

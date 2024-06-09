@@ -1,7 +1,10 @@
 ﻿using Microsoft.AspNetCore.SignalR;
 using Microsoft.AspNetCore.SignalR.Client;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
+using Serilog;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -10,20 +13,54 @@ using System.Threading.Tasks;
 
 namespace WATCHER192.Agent.Agent
 {
-    public class AgentDevicesOrchestrator
+    public class AgentDevicesOrchestrator : IHostedService
     {
         private readonly AgentConfiguration _agentConfig;
-        public AgentDevicesOrchestrator(AgentConfiguration optionsAgentConfig)
+        private readonly LocalAgentConfiguration _localAgentConfig;
+        private readonly IServiceScopeFactory _serviceScopeFactory;
+
+        private readonly PeriodicTimer _periodicTimer;
+
+        public AgentDevicesOrchestrator(AgentConfiguration optionsAgentConfig, LocalAgentConfiguration localAgentConfig, IServiceScopeFactory serviceScopeFactory)
         {
             _agentConfig = optionsAgentConfig;
+            _localAgentConfig = localAgentConfig;
+            _serviceScopeFactory = serviceScopeFactory;
+
+            _periodicTimer = new(TimeSpan.FromSeconds(_localAgentConfig.retrievalInfosInterval));
         }
+
+
+        /// <summary>
+        /// Start a periodic task every 15sec (default) to monitore all devices registered in the agent
+        /// </summary>
+        /// <param name="cancellationToken"></param>
+        /// <returns></returns>
+        public async Task StartAsync(CancellationToken cancellationToken)
+        {
+            try
+            {
+                while (await _periodicTimer.WaitForNextTickAsync(cancellationToken) && !cancellationToken.IsCancellationRequested)
+                {
+                    await StartDevicesOrchestrator();
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Fatal("Impossible to execute the devices monitoring task : \n {errorStackTrace}", ex.StackTrace);
+                Console.WriteLine("Impossible to execute the devices monitoring task");
+                throw;
+            }
+        }
+
 
         public async Task StartDevicesOrchestrator()
         {
+            Console.WriteLine(DateTime.Now.ToString() + " start");
             // Create a signalR connection to communicate with the API
             var hubConnection = new HubConnectionBuilder()
-                .WithUrl(_agentConfig.ConnectionStrings.apiConnection + "agentHub")
-                .Build();
+               .WithUrl(_agentConfig.ConnectionStrings.apiConnection + "agentHub")
+               .Build();
 
             hubConnection.On<string>("ReceiveMessage", (message) =>
             {
@@ -31,11 +68,19 @@ namespace WATCHER192.Agent.Agent
             });
 
             await hubConnection.StartAsync();
-            await hubConnection.InvokeAsync("SendMessage", "Hello from the console application!");
+            await hubConnection.InvokeAsync("SendMessage", "Hello from the console application!" + DateTime.Now.ToString());
+
+            Console.WriteLine(DateTime.Now.ToString() + " end");
+
+
+        }
 
 
 
 
+        public Task StopAsync(CancellationToken cancellationToken)
+        {
+            throw new NotImplementedException();
         }
 
     }

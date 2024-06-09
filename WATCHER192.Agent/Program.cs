@@ -2,10 +2,12 @@
 
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
 using Serilog;
 using System;
+using System.Configuration;
 using System.Text.Json;
 using System.Timers;
 using WATCHER192.Agent.Agent;
@@ -38,61 +40,82 @@ namespace WATCHER192.Agent // Note: actual namespace depends on the project name
             return newConfiguration;
         }
 
-        public static ServiceProvider GetConfiguration()
+        //public static ServiceProvider GetConfiguration()
+        //{
+        //    var services = new ServiceCollection();
+        //    var builder = new ConfigurationBuilder()
+        //        .SetBasePath(AppContext.BaseDirectory)
+        //        .AddJsonFile("appsettings.json", false)
+        //        .AddJsonFile("localagentconfiguration.json", false);
+        //    var configuration = builder.Build();
+
+        //    // Add needed services
+        //    services.AddSingleton<IConfiguration>(configuration);
+        //    services.AddHostedService<AgentDevicesOrchestrator>();
+
+        //    // Bind all configuration file to their class equivalent
+        //    services.Configure<AgentConfiguration>(configuration.GetSection("AgentConfiguration"));
+        //    services.Configure<LocalAgentConfiguration>(configuration.GetSection("LocalAgentConfiguration"));
+        //    ServiceProvider serviceProvider = services.BuildServiceProvider();
+
+        //    // Create the Logger using the configuration JSON file
+        //    Log.Logger = new LoggerConfiguration()
+        //        .ReadFrom.Configuration(configuration)
+        //        .CreateLogger();
+
+        //    return serviceProvider;
+        //}
+
+        public static IHostBuilder CreateHostBuilder(string[] args) =>
+            Host.CreateDefaultBuilder(args)
+                .ConfigureAppConfiguration((hostingContext, configuration) =>
+                {
+                    configuration.Sources.Clear();
+                    var env = hostingContext.HostingEnvironment;
+
+                    configuration.SetBasePath(AppContext.BaseDirectory)
+                                .AddJsonFile("appsettings.json", optional: true, reloadOnChange: true)
+                                .AddJsonFile("localagentconfiguration.json", optional: true, reloadOnChange: true)
+                                .AddEnvironmentVariables();
+
+                    if (args != null)
+                    {
+                        configuration.AddCommandLine(args);
+                    }
+                })
+                .ConfigureServices((hostContext, services) =>
+                {
+                    // Register the AgentDevicesOrchestrator service
+                    services.AddHostedService<AgentDevicesOrchestrator>();
+
+                    // Bind all configuration file to their class equivalent
+                    services.Configure<AgentConfiguration>(hostContext.Configuration.GetSection("AgentConfiguration"));
+                    services.Configure<LocalAgentConfiguration>(hostContext.Configuration.GetSection("LocalAgentConfiguration"));
+
+                    // Register the AgentConfiguration and LocalAgentConfiguration services
+                    services.AddSingleton(hostContext.Configuration.GetSection("AgentConfiguration").Get<AgentConfiguration>());
+                    services.AddSingleton(hostContext.Configuration.GetSection("LocalAgentConfiguration").Get<LocalAgentConfiguration>());
+
+
+                    // Create the Logger using the configuration JSON file
+                    Log.Logger = new LoggerConfiguration()
+                        .ReadFrom.Configuration(hostContext.Configuration)
+                        .CreateLogger();
+                });
+
+
+        public static async Task Main(string[] args)
         {
-            var services = new ServiceCollection();
-            var builder = new ConfigurationBuilder()
-                .SetBasePath(AppContext.BaseDirectory)
-                .AddJsonFile("appsettings.json", false)
-                .AddJsonFile("localagentconfiguration.json", false);
-            var configuration = builder.Build();
+            var host = CreateHostBuilder(args).Build();
+            
 
-            // Add needed services
-            services.AddSingleton<IConfiguration>(configuration);
+            AgentConfiguration agentConfig = host.Services.GetRequiredService<IOptions<AgentConfiguration>>().Value;
+            LocalAgentConfiguration localAgentConfig = host.Services.GetRequiredService<IOptionsMonitor<LocalAgentConfiguration>>().CurrentValue;
 
-            // Bind all configuration file to their class equivalent
-            services.Configure<AgentConfiguration>(configuration.GetSection("AgentConfiguration"));
-            services.Configure<LocalAgentConfiguration>(configuration.GetSection("LocalAgentConfiguration"));
-            ServiceProvider serviceProvider = services.BuildServiceProvider();
-
-            // Create the Logger using the configuration JSON file
-            Log.Logger = new LoggerConfiguration()
-                .ReadFrom.Configuration(configuration)
-                .CreateLogger();
-
-            return serviceProvider;
-        }
-
-
-        static async Task Main(string[] args)
-        {
-            //------------Configuration process-------------//
-            //var services = new ServiceCollection();
-            //var builder = new ConfigurationBuilder()
-            //    .SetBasePath(AppContext.BaseDirectory)
-            //    .AddJsonFile("appsettings.json", false)
-            //    .AddJsonFile("localagentconfiguration.json", false);
-            //var configuration = builder.Build();
-
-            //// Add needed services
-            //services.AddSingleton<IConfiguration>(configuration);
-
-            //// Bind all configuration file to their class equivalent
-            //services.AddOptions<AgentConfiguration>().Bind(configuration.GetSection("AgentConfiguration"));
-            //services.Configure<LocalAgentConfiguration>(configuration.GetSection("LocalAgentConfiguration"));
-            //ServiceProvider serviceProvider = services.BuildServiceProvider();
-            //AgentConfiguration agentConfig = serviceProvider.GetRequiredService<IOptions<AgentConfiguration>>().Value;
-            //LocalAgentConfiguration localAgentConfig = serviceProvider.GetRequiredService<IOptionsMonitor<LocalAgentConfiguration>>().CurrentValue;
-
-            //// Create the Logger using the configuration JSON file
-            //Log.Logger = new LoggerConfiguration()
-            //    .ReadFrom.Configuration(configuration)
-            //    .CreateLogger();
-            var configServiceProvider = GetConfiguration();
-
-            AgentConfiguration agentConfig = configServiceProvider.GetRequiredService<IOptions<AgentConfiguration>>().Value;
-            LocalAgentConfiguration localAgentConfig = configServiceProvider.GetRequiredService<IOptionsMonitor<LocalAgentConfiguration>>().CurrentValue;
-
+            // Get the configuration and services needed
+            //var configServiceProvider = GetConfiguration();
+            //AgentConfiguration agentConfig = configServiceProvider.GetRequiredService<IOptions<AgentConfiguration>>().Value;
+            //LocalAgentConfiguration localAgentConfig = configServiceProvider.GetRequiredService<IOptionsMonitor<LocalAgentConfiguration>>().CurrentValue;
 
 
             //------------Start the application------------//
@@ -155,41 +178,59 @@ namespace WATCHER192.Agent // Note: actual namespace depends on the project name
                 // If an input is detected it will display the configuration menu
                 if (inputEvent.WaitOne(0))
                 {
-                    AgentDeviceConfiguration agentDeviceConfiguration = new(agentConfig);
-
-                    Console.WriteLine("What do you want to do ?");
-                    Console.WriteLine("1. Add a new device");
-                    Console.WriteLine("2. Configure an existing device");
-                    Console.WriteLine("3. Start the agent");
-                    string userInput = Console.ReadLine();
-                    if (userInput == "1")
+                    bool isChoosing = true;
+                    while (isChoosing)
                     {
-                        // Create a new device
-                        bool newDeviceNeeded = true;
-                        while (true)
+                        Console.WriteLine("What do you want to do ?");
+                        Console.WriteLine("1. Add a new device");
+                        Console.WriteLine("2. Configure an existing device");
+                        Console.WriteLine("3. Start the agent");
+                        Console.WriteLine("4. Stop the agent");
+                        string userInput = Console.ReadLine();
+                        if (userInput == "1")
                         {
-                            await agentDeviceConfiguration.StartDeviceInstallationProcess();
+                            // Add a client or a new device
+                            bool newDeviceNeeded = true;
+                            while (newDeviceNeeded)
+                            {
+                                AgentDeviceConfiguration agentDeviceConfiguration = new(agentConfig);
+                                await agentDeviceConfiguration.StartDeviceInstallationProcess();
 
-                            Console.WriteLine("Do you want to add another device ? (y/n)");
-                            string createAnotherInput = Console.ReadLine();
-                            newDeviceNeeded = createAnotherInput == "y" ? true : false;
+                                newDeviceNeeded = false;
+                            }
                         }
-                        
-                    }
-                    else if (userInput == "2")
-                    {
-                        agentDeviceConfiguration.StartDeviceConfigurationProcess();
+                        else if (userInput == "2")
+                        {
+                            // Update the configuration of a monitored device
+                            AgentDeviceConfiguration agentDeviceConfiguration = new(agentConfig);
+                            agentDeviceConfiguration.StartDeviceConfigurationProcess();
+                        }
+                        else if (userInput == "3")
+                        {
+                            isChoosing = false;
+                            break;
+                        }
+                        else
+                        {
+                            isChoosing = false;
+                            Console.WriteLine("The agent is stopping...");
+                            Environment.Exit(0);
+                        }
                     }
                 }
 
                 // Start the monitoring of all the devices monitored by the agent on this device
                 Console.WriteLine("Starting the agent...");
-                AgentDevicesOrchestrator devicesOrchestrator = new(agentConfig);
-                await devicesOrchestrator.StartDevicesOrchestrator();
+                host.RunAsync();
+                AgentDevicesOrchestrator devicesOrchestrator = new(agentConfig, localAgentConfig, host.Services.GetRequiredService<IServiceScopeFactory>());
+
+                CancellationToken cancellationToken = new();
+                await devicesOrchestrator.StartAsync(cancellationToken);
+
             }
             catch (Exception ex)
             {
-                Log.Fatal("The agent as encounter an error : \n", ex);
+                Log.Fatal("The agent as encounter an error : \n {errorStackTrace}", ex.StackTrace);
             }
             finally
             {

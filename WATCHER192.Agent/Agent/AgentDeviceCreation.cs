@@ -32,6 +32,11 @@ namespace WATCHER192.Agent.Agent
         }
 
 
+        /// <summary>
+        /// Main procedure where the user need to communicate with the agent in order to create a new device
+        /// </summary>
+        /// <param name="clientId"></param>
+        /// <returns></returns>
         public async Task CreateDeviceProcedure(int clientId)
         {
             bool isCreating = true;
@@ -77,12 +82,12 @@ namespace WATCHER192.Agent.Agent
                             }
                             catch (DeviceSnapshotNotExistingException ex)
                             {
-                                Log.Error("{deviceType} {deviceName} was created but impossible to retrieve the snapshot. The file is missing : \n", device.DeviceType, device.Name, ex.Message);
+                                Log.Error("{deviceType} {deviceName} was created but impossible to retrieve the snapshot. The file is missing : \n {errorStackTrace}", device.DeviceType, device.Name, ex.StackTrace);
                                 Console.WriteLine("Impossible to retrieve the snapshot of the device. the file is missing. Check the 'DeviceSnapshotFiles' folder");
                             }
                             catch (Exception ex)
                             {
-                                Log.Error("The agent as encounter an error during the retrieval of monitored informations from the new device : \n", ex.Message);
+                                Log.Error("The agent as encounter an error during the retrieval of monitored informations from the new device : \n {errorStackTrace}", ex.StackTrace);
                                 Console.WriteLine("The agent as encounter an error during the retrieval of monitored informations from the new device");
                             }
                         }
@@ -182,7 +187,7 @@ namespace WATCHER192.Agent.Agent
             }
             catch (Exception ex)
             {
-                Log.Warning("Impossible to create a {device} \n{errorMessage}", deviceType, ex.Message);
+                Log.Warning("Impossible to create a {device} \n {stackTrace}", deviceType, ex.StackTrace);
             }
 
             return new AgentInstallDeviceDTO();
@@ -507,12 +512,12 @@ namespace WATCHER192.Agent.Agent
             }
             catch (Exception ex) when (ex is DeviceNotExistingException || ex is DeviceUnknownException)
             {
-                Log.Error(ex.Message + "\n", ex);
+                Log.Error(ex.Message);
                 Console.WriteLine(ex.Message);
             }
             catch (Exception ex)
             {
-                Log.Error("The agent as encounter an error when creating a new device : \n", ex);
+                Log.Error("The agent as encounter an error when creating a new device : \n {errorStackTrace}", ex.StackTrace);
                 Console.WriteLine("The agent as encounter an error when creating a new device");
             }
             return null;

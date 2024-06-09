@@ -1,7 +1,8 @@
 {
   "LocalAgentConfiguration": {
     "IsAlreadyInstalled": false,
-    "StartWaitingTime": 12
+    "StartWaitingTime": 12,
+    "retrievalInfosInterval": 15
   },
 
 
