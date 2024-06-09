@@ -4,6 +4,8 @@ using WATCHER192.Data.Repositories;
 using WATCHER192.Data;
 using WATCHER192.Data.Model;
 using WATCHER192.Shared.DTOs.AgentConfiguration;
+using Microsoft.AspNetCore.SignalR;
+using WATCHER192.Server.Hubs;
 
 
 namespace WATCHER192.Server.Controllers
@@ -115,6 +117,7 @@ namespace WATCHER192.Server.Controllers
 
             try
             {
+                // Create the device in the database
                 Device device = new(newDevice.Name, newDevice.DeviceType, newDevice.ClientId)
                 {
                     Brand = newDevice.Brand,
@@ -131,7 +134,22 @@ namespace WATCHER192.Server.Controllers
                     return BadRequest();
                 }
 
-                return Ok();
+                // Return the DataTransferObject 
+                AgentInstallDeviceDTO deviceCreated = new()
+                {
+                    Id = device.Id,
+                    Name = device.Name,
+                    DeviceType = device.DeviceType,
+                    Brand = device.Brand,
+                    Model = device.Model,
+                    OperatingSystem = device.OperatingSystem,
+                    Distribution = device.Distribution,
+                    ServerOrComputer = device.ServerOrComputer,
+                    ParentDeviceId = device.ParentDeviceId,
+                    ClientId = device.ClientId
+                };
+
+                return Ok(deviceCreated);
             }
             catch (Exception ex)
             {

@@ -1,13 +1,21 @@
-﻿using Serilog;
+﻿using Newtonsoft.Json;
+using Serilog;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http.Json;
 using System.Reflection;
 using System.Text;
+using System.Text.Json;
 using System.Threading.Tasks;
+using WATCHER192.Agent.Devices;
+using WATCHER192.Agent.Devices.DeviceConfigurations;
+using WATCHER192.Agent.Exceptions;
+using WATCHER192.Agent.Services;
 using WATCHER192.Shared.DTOs.AgentConfiguration;
 using WATCHER192.Shared.DTOs.DeviceDTOs;
+using WATCHER192.Shared.Services;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace WATCHER192.Agent.Agent
 {
@@ -45,8 +53,35 @@ namespace WATCHER192.Agent.Agent
                 {
                     string chosenDevice = _agentConfig.DeviceType[deviceIndex - 1];
                     Console.WriteLine($"You have chosen to create a {chosenDevice}");
-                    bool isCreated = await CreateSpecificDevice(clientId, chosenDevice);
-                    validChoice = isCreated;
+                    AgentInstallDeviceDTO deviceFromDatabase = await CreateSpecificDeviceInDatabase(clientId, chosenDevice);
+                    if (deviceFromDatabase is not null)
+                    {
+                        Console.WriteLine($"The {deviceFromDatabase.DeviceType} was successfuly created");
+
+                        // Get additionnal informations for the device like NAS or ServerBay (connection infos, protocol used...)
+                        IDeviceConfiguration deviceConfig = CreateDeviceConfiguration(deviceFromDatabase);
+
+                        // Create the real device (on the agent) which will be monitored
+                        Device device = CreateDevice(deviceFromDatabase, deviceConfig);
+                        if (device is not null)
+                        {
+                            try
+                            {
+                                await RetrieveAllMonitoredElementFromTheFirstTime(device);
+                                await Console.Out.WriteLineAsync("Date retrieved");
+                            }
+                            catch (Exception ex)
+                            {
+                                Log.Error("The agent as encounter an error during the retrieval of monitored informations from the new device : \n", ex);
+                                Console.WriteLine("The agent as encounter an error during the retrieval of monitored informations from the new device");
+                            }
+                            
+                        }
+
+
+                    }
+
+                    //validChoice = isCreated;
                 }
                 else
                 {
@@ -56,7 +91,13 @@ namespace WATCHER192.Agent.Agent
         }
 
 
-        private async Task<bool> CreateSpecificDevice(int clientId, string deviceType)
+        /// <summary>
+        /// Allow to create a device by asking the user some informations. If successful the device will be registered in the database
+        /// </summary>
+        /// <param name="clientId"></param>
+        /// <param name="deviceType"></param>
+        /// <returns></returns>
+        private async Task<AgentInstallDeviceDTO> CreateSpecificDeviceInDatabase(int clientId, string deviceType)
         {
             AgentInstallDeviceDTO device = new();
             device.ClientId = clientId;
@@ -123,12 +164,15 @@ namespace WATCHER192.Agent.Agent
                 var deviceCreated = await _httpClient.PostAsJsonAsync("api/database/device/Create", device);
                 if (deviceCreated.IsSuccessStatusCode) 
                 {
-                    Console.WriteLine($"The {deviceType} was successfuly created");
-                    return true;
+                    AgentInstallDeviceDTO newCreatedDevice = await deviceCreated.Content.ReadFromJsonAsync<AgentInstallDeviceDTO>();
+                    if (newCreatedDevice is not null)
+                    {
+                        return newCreatedDevice;
+                    }
                 }
                 else
                 {
-                    Console.WriteLine("Impossible to create a the device");
+                    Console.WriteLine("Device was created in database but impossible to retrieve it");
                 }
             }
             catch (Exception ex)
@@ -136,7 +180,7 @@ namespace WATCHER192.Agent.Agent
                 Log.Warning("Impossible to create a {device} \n{errorMessage}", deviceType, ex.Message);
             }
 
-            return false;
+            return new AgentInstallDeviceDTO();
         }
 
 
@@ -147,6 +191,7 @@ namespace WATCHER192.Agent.Agent
             bool validChoice = false;
             while (!validChoice)
             {
+                // Display the possible NAS brands
                 int index = 1;
                 Console.WriteLine("Choose a NAS brand between these choices :");
                 foreach (NASAvailable nas in _agentConfig.ConfigurableDevice.NAS)
@@ -156,6 +201,7 @@ namespace WATCHER192.Agent.Agent
                 }
                 string nasBrandChoice = Console.ReadLine();
 
+                // Process the user choice
                 int nasIndex;
                 if (int.TryParse(nasBrandChoice, out nasIndex) && nasIndex >= 1 && nasIndex <= _agentConfig.ConfigurableDevice.NAS.Count)
                 {
@@ -178,6 +224,7 @@ namespace WATCHER192.Agent.Agent
             bool validChoice = false;
             while (!validChoice)
             {
+                // Display the possible NAS models
                 int index = 1;
                 Console.WriteLine("Choose a NAS model between these choices :");
                 foreach (string model in nas.Models)
@@ -187,6 +234,7 @@ namespace WATCHER192.Agent.Agent
                 }
                 string nasModelChoice = Console.ReadLine();
 
+                // Porcess the user choice
                 int nasIndex;
                 if (int.TryParse(nasModelChoice, out nasIndex) && nasIndex >= 1 && nasIndex <= nas.Models.Count)
                 {
@@ -210,6 +258,7 @@ namespace WATCHER192.Agent.Agent
             bool validChoice = false;
             while (!validChoice)
             {
+                // Display the possible server bays brands
                 int index = 1;
                 Console.WriteLine("Choose a ServerBay brand between these choices :");
                 foreach (ServerBayAvailable serverBay in _agentConfig.ConfigurableDevice.ServerBay)
@@ -219,6 +268,7 @@ namespace WATCHER192.Agent.Agent
                 }
                 string serverBayBrandChoice = Console.ReadLine();
 
+                // Process the user choice
                 int serverBayIndex;
                 if (int.TryParse(serverBayBrandChoice, out serverBayIndex) && serverBayIndex >= 1 && serverBayIndex <= _agentConfig.ConfigurableDevice.NAS.Count)
                 {
@@ -241,6 +291,7 @@ namespace WATCHER192.Agent.Agent
             bool validChoice = false;
             while (!validChoice)
             {
+                // Display the possible server bays models
                 int index = 1;
                 Console.WriteLine("Choose a ServerBay model between these choices :");
                 foreach (string model in serverBay.Models)
@@ -250,6 +301,7 @@ namespace WATCHER192.Agent.Agent
                 }
                 string serverBayModelChoice = Console.ReadLine();
 
+                // Process the user choice
                 int serverBayIndex;
                 if (int.TryParse(serverBayModelChoice, out serverBayIndex) && serverBayIndex >= 1 && serverBayIndex <= serverBay.Models.Count)
                 {
@@ -273,6 +325,7 @@ namespace WATCHER192.Agent.Agent
             bool validChoice = false;
             while (!validChoice)
             {
+                // Display the possible physical and virtual devices operating systems
                 int index = 1;
                 Console.WriteLine($"Choose a {deviceType} operating system between these choices :");
                 foreach (ServerAndComputerAvailable serverAndComputer in _agentConfig.ConfigurableDevice.ServerAndComputer)
@@ -282,6 +335,7 @@ namespace WATCHER192.Agent.Agent
                 }
                 string serverAndComputerOSChoice = Console.ReadLine();
 
+                // Process the user choice
                 int serverAndComputerIndex;
                 if (int.TryParse(serverAndComputerOSChoice, out serverAndComputerIndex) && serverAndComputerIndex >= 1 && serverAndComputerIndex <= _agentConfig.ConfigurableDevice.ServerAndComputer.Count)
                 {
@@ -304,6 +358,7 @@ namespace WATCHER192.Agent.Agent
             bool validChoice = false;
             while (!validChoice)
             {
+                // Display the possible physical and virtual devices distributions
                 int index = 1;
                 Console.WriteLine($"Choose a {deviceType} distribution between these choices :");
                 foreach (string distribution in serverAndComputer.Distributions)
@@ -313,6 +368,7 @@ namespace WATCHER192.Agent.Agent
                 }
                 string serverAndComputerDistributionChoice = Console.ReadLine();
 
+                // Process the user choice
                 int serverAndComputerIndex;
                 if (int.TryParse(serverAndComputerDistributionChoice, out serverAndComputerIndex) && serverAndComputerIndex >= 1 && serverAndComputerIndex <= serverAndComputer.Distributions.Count)
                 {
@@ -328,6 +384,8 @@ namespace WATCHER192.Agent.Agent
             return distributionChoosed;
         }
 
+
+        //--------------------Other methods-------------------//
         private string ChooseDeviceName()
         {
             string currentMachineName = Environment.MachineName;
@@ -335,6 +393,7 @@ namespace WATCHER192.Agent.Agent
             string deviceName = Console.ReadLine();
             if (string.IsNullOrWhiteSpace(deviceName))
             {
+                // Get the default machine name if the user choose to press enter
                 deviceName = currentMachineName;
                 Console.WriteLine("Using the default device name: " + deviceName);
             }
@@ -345,6 +404,15 @@ namespace WATCHER192.Agent.Agent
             return deviceName;
         }
 
+
+        /// <summary>
+        /// Virtual devices (server as computer) can be nested in physical devices in order to be correctly seen on the user interfaces.
+        /// This method will assign a virtual device to a physical one.
+        /// </summary>
+        /// <param name="clientId"></param>
+        /// <param name="deviceType"></param>
+        /// <param name="deviceName"></param>
+        /// <returns></returns>
         private async Task<int> AssignVirtualToPhysicalDevice(int clientId, string deviceType, string deviceName)
         {
             var physicalDevices = await _httpClient.GetFromJsonAsync<List<AgentInstallDeviceDTO>>($"api/database/device/GetAllPhysicalbyClientAgentConfig/{clientId}");
@@ -393,6 +461,91 @@ namespace WATCHER192.Agent.Agent
             }
             return 0;
         }
+
+
+        /// <summary>
+        /// Specific devices like NAS or ServerBay need more informations in order to be monitored (Like SNMP or HTTP credentials).
+        /// This method communicate with the user in order to retrieve thoses informations which will be send to the device configuration.
+        /// </summary>
+        /// <param name="deviceDTO"></param>
+        /// <returns></returns>
+        /// <exception cref="DeviceConfigurationNotExistingException"></exception>
+        private IDeviceConfiguration CreateDeviceConfiguration(AgentInstallDeviceDTO deviceDTO)
+        {
+            DevicesConfigurationService deviceConfigurationService = new();
+
+            IDeviceConfiguration deviceConfig = deviceConfigurationService.CreateDeviceConfiguration(deviceDTO);
+            if ((deviceDTO.DeviceType == "NAS" || deviceDTO.DeviceType == "ServerBay") && deviceConfig is null)
+            {
+                throw new DeviceConfigurationNotExistingException($"No configuration found for the {deviceDTO.DeviceType} {deviceDTO.Brand} {deviceDTO.Model} named {deviceDTO.Name}");
+            }
+            Console.WriteLine("Device configuration was correctly done");
+
+            return deviceConfig;
+        }
+
+
+        /// <summary>
+        /// Create the device to be monitored with it's own configuration
+        /// </summary>
+        /// <param name="deviceDTO"></param>
+        /// <param name="deviceConfig"></param>
+        /// <returns></returns>
+        private Device CreateDevice(AgentInstallDeviceDTO deviceDTO, IDeviceConfiguration deviceConfig)
+        {
+            DeviceFactory deviceFactory = new(_agentConfig);
+            try
+            {
+                Device newDevice = deviceFactory.CreateDevice(deviceDTO, deviceConfig);
+                if (newDevice is not null)
+                    return newDevice;
+            }
+            catch (Exception ex) when (ex is DeviceNotExistingException || ex is DeviceUnknownException)
+            {
+                Log.Error(ex.Message + "\n", ex);
+                Console.WriteLine(ex.Message);
+            }
+            catch (Exception ex)
+            {
+                Log.Error("The agent as encounter an error when creating a new device : \n", ex);
+                Console.WriteLine("The agent as encounter an error when creating a new device");
+            }
+            return null;
+        }
+
+
+        /// <summary>
+        /// Get the first retrieval of monitored information in order to be stored within the Device Object
+        /// </summary>
+        /// <param name="device"></param>
+        /// <returns></returns>
+        private async Task<Device> RetrieveAllMonitoredElementFromTheFirstTime(Device device)
+        {
+            await device.SetOnlyNecessaryMonitoredInformations();
+            return device;
+        }
+
+
+        /// <summary>
+        /// In order to retrieve the state of the device when it was shut down we need to store a snapshot of it in a configuration file.
+        /// This method create a snapshot of the device and store it in a configuration file
+        /// </summary>
+        /// <param name="deviceDTO"></param>
+        /// <param name="deviceConfig"></param>
+        private void CreateDeviceSnapShot(Device device)
+        {
+
+            var jsonOption = new JsonSerializerSettings { Formatting = Formatting.Indented };
+            string filePath = Directory.GetCurrentDirectory() + $"\\DevicesSnapshotFiles\\{device.DeviceType}_{device.Name}_snapshot.json";
+            File.WriteAllText(filePath, JsonConvert.SerializeObject(device, jsonOption));
+
+
+
+            //// Create a dictionary with the class name and the object in order to get the name of the class when serializing the json
+            //var jsonObject = new Dictionary<string, Device> { { "LocalAgentConfiguration", newDevice } };
+
+        }
+
 
 
 

@@ -20,7 +20,7 @@ namespace WATCHER192.Agent.Devices
         /// <param name="operatingSystem"></param>
         /// <param name="distribution"></param>
         /// <param name="osStrategyService"></param>
-        public PhysicalDevice(string name, string deviceType, string operatingSystem, string distribution, string serverOrComputer, IOSRelated_StrategyService osStrategyService) : base(name, deviceType, operatingSystem, distribution, serverOrComputer, osStrategyService)
+        public PhysicalDevice(int id,string name, string deviceType, string operatingSystem, string distribution, string serverOrComputer, IOSRelated_StrategyService osStrategyService) : base(id, name, deviceType, operatingSystem, distribution, serverOrComputer, osStrategyService)
         {
         }
 
@@ -33,7 +33,7 @@ namespace WATCHER192.Agent.Devices
         /// <param name="distribution"></param>
         /// <param name="osStrategyService"></param>
         /// <param name="linkableServerBays"></param>
-        public PhysicalDevice(string name, string deviceType, string operatingSystem, string distribution, string serverOrComputer, IOSRelated_StrategyService osStrategyService, List<ServerBay> linkableServerBays, bool getSpecificInfoFromOSToo) : base(name, deviceType, operatingSystem, distribution, serverOrComputer, osStrategyService)
+        public PhysicalDevice(int id, string name, string deviceType, string operatingSystem, string distribution, string serverOrComputer, IOSRelated_StrategyService osStrategyService, List<ServerBay> linkableServerBays, bool getSpecificInfoFromOSToo) : base(id, name, deviceType, operatingSystem, distribution, serverOrComputer, osStrategyService)
         {
             LinkableServerBays = linkableServerBays;
             _getSpecificInfoFromOSToo = getSpecificInfoFromOSToo;
@@ -46,15 +46,30 @@ namespace WATCHER192.Agent.Devices
         public List<ServerBay> LinkableServerBays { get; set; } = new();
 
 
+        public override async Task SetOnlyNecessaryMonitoredInformations()
+        {
+            var harddriveTask = Task.Run(() => { SetHardDrives(); });
+            await Task.WhenAll(base.SetAllMonitoredInformations(), harddriveTask);
+        }
+
+
+        public override async Task SetAllMonitoredInformations()
+        {
+            var harddriveTask = Task.Run(() => { SetHardDrives(); });
+            await Task.WhenAll(base.SetAllMonitoredInformations(), harddriveTask);
+        }
+
+
         private void SetHardDrives()
         {
             if (LinkableServerBays.Count <= 0)
             {
-                List<HardDrive> newHardDrives = _strategyService.GetHardDrivesInfo();
-                // TODO : Implémenter la tache de comparaison avec le snapshot initial ou celui de cette instance (a définir)
-                // TODO : Modifier dans newHardDrives les disques durs qui ne sont plus détectés en changeant sa propriété booléenne IsDetected
-                HardDrives.Clear();
-                HardDrives = newHardDrives;
+                HardDrives = _strategyService.GetHardDrivesInfo();
+                //List<HardDrive> newHardDrives = _strategyService.GetHardDrivesInfo();
+                //// TODO : Implémenter la tache de comparaison avec le snapshot initial ou celui de cette instance (a définir)
+                //// TODO : Modifier dans newHardDrives les disques durs qui ne sont plus détectés en changeant sa propriété booléenne IsDetected
+                //HardDrives.Clear();
+                //HardDrives = newHardDrives;
             }
         }
 

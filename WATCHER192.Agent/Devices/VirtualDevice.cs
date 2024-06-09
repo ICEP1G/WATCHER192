@@ -6,7 +6,6 @@ using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
 using WATCHER192.Agent.Devices.DeviceConfigurations;
-using WATCHER192.Agent.Devices.DeviceSnapshots;
 using WATCHER192.Agent.Services.StrategyServices.PhysicalAndVirtual_StrategyServices;
 using WATCHER192.Shared.DeviceItems;
 using WATCHER192.Shared.DeviceItems.LogEvents;
@@ -19,7 +18,7 @@ namespace WATCHER192.Agent.Devices
     public class VirtualDevice : Device
     {
         protected readonly IOSRelated_StrategyService _strategyService;
-        public VirtualDevice(string name, string deviceType, string operatingSystem, string distribution, string serverOrComputer, IOSRelated_StrategyService strategyService) : base(name, deviceType)
+        public VirtualDevice(int id, string name, string deviceType, string operatingSystem, string distribution, string serverOrComputer, IOSRelated_StrategyService strategyService) : base(id, name, deviceType)
         {
 
             OperatingSystem = operatingSystem;
@@ -30,6 +29,7 @@ namespace WATCHER192.Agent.Devices
         }
 
 
+        public override int Id { get; set; }
         public override string Name { get; set; }
         public override string DeviceType { get; set; }
         public string OperatingSystem { get; set; }
@@ -42,44 +42,71 @@ namespace WATCHER192.Agent.Devices
         public RAM RAM { get; set; }
         public Network Network { get; set; }
         public List<OSUser> Users { get; set; } = new();
-        public List<OSlog> Logs { get; set; } = new();
-        public List<LogConfiguration> LogConfigurations { get; set; } = new();
+        public List<OSLogConfiguration> LogConfigurations { get; set; } = new();
         public List<OSUpdate> Updates { get; set; } = new();
 
 
-        private void SetDiskPartition()
+        public override async Task SetOnlyNecessaryMonitoredInformations()
+        {
+            var partitionsTask = Task.Run(() => { SetDiskPartition(); });
+            var volumesTask = Task.Run(() => { SetVolumes(); });
+
+            await Task.WhenAll(partitionsTask, volumesTask);
+        }
+
+
+        public override async Task SetAllMonitoredInformations()
+        {
+            var partitionsTask =    Task.Run(() => { SetDiskPartition(); });
+            var volumesTask =       Task.Run(() => { SetVolumes(); });
+            var usersTask =         Task.Run(() => { SetUsers(); });
+            var updateTask =        Task.Run(() => { SetUpdates(); });
+
+            await Task.WhenAll(partitionsTask, volumesTask, usersTask, updateTask);
+        }
+
+
+        protected void SetDiskPartition()
         {
             DiskPartitions.Clear();
             DiskPartitions = _strategyService.GetDiskPartitionsInfo();
         }
 
-        private void SetVolumes()
+        protected void SetVolumes()
         {
             Volumes.Clear();
             Volumes = _strategyService.GetVolumesinfo();
         }
 
-        private void SetUsers()
+        protected void SetUsers()
         {
             Users.Clear();
             Users = _strategyService.GetUsersInfo();
         }
 
-        private void SetLogs(List<Tuple<string, string>> logsFiltersInfo)
-        {
-            Logs.Clear();
-            Logs = _strategyService.GetLogsInfo(logsFiltersInfo);
-        }
-
-        private void SetUpdates()
+        protected void SetUpdates()
         {
             Updates.Clear();
             Updates = _strategyService.GetUpdatesInfo();
         }
 
 
-        private void SetLogConfigurations(List<LogConfiguration> logConfigurations)
+        protected void SetLogConfigurations(List<OSLogConfiguration> logConfigurations)
         {
+
+        }
+
+        /// <summary>
+        /// This method doesn't assign logs to the device, instead it's retrieve all configured log monitored from the user and send it to the database
+        /// </summary>
+        /// <param name="logsFiltersInfo"></param>
+        protected void GetMonitoredLogs(List<OSLogConfiguration> logsConfiguration)
+        {
+            List<OSlog> logs = _strategyService.GetLogsInfo(logsConfiguration);
+            if (logs is not null || logs.Count > 0)
+            {
+
+            }
 
         }
 

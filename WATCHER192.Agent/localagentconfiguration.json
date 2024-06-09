@@ -1,6 +1,8 @@
 {
-
-
+  "LocalAgentConfiguration": {
+    "IsAlreadyInstalled": false,
+    "StartWaitingTime": 12
+  },
 
 
 

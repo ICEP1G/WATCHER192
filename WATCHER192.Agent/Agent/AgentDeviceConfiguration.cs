@@ -27,18 +27,20 @@ namespace WATCHER192.Agent.Agent
 
         public async Task StartDeviceInstallationProcess()
         {
+            Console.WriteLine("Installation process launched.................................");
             bool shouldRetry = true;
             while (shouldRetry)
             {
                 try
                 {
-                    Console.WriteLine("Installation process launched.................................");
                     HttpResponseMessage clientResponse = await _httpClient.GetAsync("api/client/getall");
                     if (clientResponse.IsSuccessStatusCode)
                     {
+                        // Check if there is at least one client in the database
                         List<AgentInstallClientDTO> clients = await clientResponse.Content.ReadFromJsonAsync<List<AgentInstallClientDTO>>();
                         if (clients.Count > 0)
                         {
+                            // Display the list of client to choose
                             Console.WriteLine("Clients found in the database:");
                             int index = 0;
                             foreach (var client in clients)
@@ -46,34 +48,40 @@ namespace WATCHER192.Agent.Agent
                                 Console.WriteLine($"{index + 1}. {client.Name}");
                                 index++;
                             }
-                            Console.WriteLine("Add a new client (press a)");
 
+                            Console.WriteLine("Add a new client (press a)");
                             bool validChoice = false;
                             while (!validChoice)
                             {
                                 Console.WriteLine("Please choose a client or add a new one:");
                                 string choice = Console.ReadLine();
+
                                 int clientIndex;
                                 if (int.TryParse(choice, out clientIndex) && clientIndex >= 1 && clientIndex <= clients.Count)
                                 {
                                     AgentInstallClientDTO clientChoosed = clients.FirstOrDefault(c => c.Name == (clients[clientIndex - 1].Name));
                                     Console.WriteLine($"You have choose the client : {clientChoosed.Name}");
 
-                                    using(var agentDeviceCreation = new AgentDeviceCreation(_agentConfig))
+                                    // Create a device for the selected client
+                                    bool addNewDevice = true;
+                                    while (addNewDevice)
                                     {
-                                        await agentDeviceCreation.CreateDeviceProcedure(clientChoosed.Id);
-                                    }
+                                        using (var agentDeviceCreation = new AgentDeviceCreation(_agentConfig))
+                                        {
+                                            await agentDeviceCreation.CreateDeviceProcedure(clientChoosed.Id);
+                                        }
 
-                                    
+                                        Console.WriteLine("Do you want to add another device ? (y/n)");
+                                        string userInput = Console.ReadLine();
+                                        addNewDevice = userInput == "y" ? true : false;
+                                    }
                                     validChoice = true;
                                 }
                                 else if (choice.ToLower() == "a")
                                 {
+                                    // Create a new client if user wanted to
                                     bool clientCreated = await CreateNewClient();
-                                    if (clientCreated)
-                                        Console.WriteLine("New client created successfully.");
-                                    else
-                                        Console.WriteLine("Failed to create new client.");
+                                    Console.WriteLine(clientCreated is true ? "New client created successfully." : "Failed to create new client.");
                                     validChoice = true;
                                 }
                                 else
@@ -84,20 +92,21 @@ namespace WATCHER192.Agent.Agent
                         }
                         else
                         {
+                            // Create a new client if no one is found in the database
                             Console.WriteLine("No clients found in the database.");
                             bool clientCreated = await CreateNewClient();
-                            if (clientCreated)
-                                Console.WriteLine("New client created successfully.");
-                            else
-                                Console.WriteLine("Failed to create new client.");
+                            Console.WriteLine(clientCreated is true ? "New client created successfully." : "Failed to create new client.");
                         }
-                        shouldRetry = false;
+
+                        Console.WriteLine("Do you want to add a new device or a new client ? (y/n)");
+                        string userClientInput = Console.ReadLine();
+                        shouldRetry = userClientInput == "y" ? true : false;
                     }
                     else
                     {
                         Console.WriteLine($"Request failed with status code {clientResponse.StatusCode}. Do you want to retry? (y/n)");
                         string userInput = Console.ReadLine();
-                        shouldRetry = userInput == "y";
+                        shouldRetry = userInput == "y" ? true : false;
                     }
                 }
                 catch (Exception ex)
@@ -107,7 +116,9 @@ namespace WATCHER192.Agent.Agent
                     ConsoleKeyInfo userInput = Console.ReadKey();
                     shouldRetry = userInput.KeyChar == 'y';
                 }
+
             }
+
         }
 
         private async Task<bool> CreateNewClient()
@@ -115,6 +126,7 @@ namespace WATCHER192.Agent.Agent
             Console.WriteLine("Enter the name of the new client :");
             string clientName = Console.ReadLine();
             var response = await _httpClient.PostAsJsonAsync("api/client/Create", clientName);
+
             return response.IsSuccessStatusCode;
         }
 

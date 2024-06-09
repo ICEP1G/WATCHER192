@@ -37,7 +37,7 @@ namespace WATCHER192.Agent.Services.StrategyServices.NAS_StrategyServices
         {
             _snmpObjectParameter = CreateSnmpObjectParameter(nasConfig);
             _httpAddress = nasConfig.HttpAddress;
-            _snmpHelper = nasConfig.SnmpHelper;
+            _snmpHelper = new SnmpHelper();
 
             LoginToQNAP(_httpAddress, nasConfig.UserName, nasConfig.Password);
         }
@@ -250,32 +250,32 @@ namespace WATCHER192.Agent.Services.StrategyServices.NAS_StrategyServices
         /// [UNUSED] Get All the StorageGroupController (RAID Configuration) from the NAS
         /// </summary>
         /// <returns></returns>
-        public virtual List<StorageGroupController> GetStorageGroupControllersInfo()
-        {
-            List<Variable> raidResult = _snmpHelper.SnmpBulkRequest(_snmpObjectParameter, RAIDS_OID);
+        //public virtual List<StorageGroupController> GetStorageGroupControllersInfo()
+        //{
+        //    List<Variable> raidResult = _snmpHelper.SnmpBulkRequest(_snmpObjectParameter, RAIDS_OID);
 
-            // We need to search for the total number of raid in order to delimit the next loop
-            int raidCount = raidResult
-                .Where(r => r.Id.ToString().StartsWith("1.3.6.1.4.1.24681.1.4.1.1.1.2.1.2.1.1."))
-                .Select(r => int.Parse(r.Id.ToString().Split('.')[^1]))
-                .Distinct()
-                .Count();
+        //    // We need to search for the total number of raid in order to delimit the next loop
+        //    int raidCount = raidResult
+        //        .Where(r => r.Id.ToString().StartsWith("1.3.6.1.4.1.24681.1.4.1.1.1.2.1.2.1.1."))
+        //        .Select(r => int.Parse(r.Id.ToString().Split('.')[^1]))
+        //        .Distinct()
+        //        .Count();
 
-            List<StorageGroupController> storageGroupControllers = new();
-            for (int i = 1; i <= raidCount; i++)
-            {
-                StorageGroupController storageGroup = new()
-                {
+        //    List<StorageGroupController> storageGroupControllers = new();
+        //    for (int i = 1; i <= raidCount; i++)
+        //    {
+        //        StorageGroupController storageGroup = new()
+        //        {
 
-                    Id = int.TryParse(raidResult.FirstOrDefault(r => r.Id.ToString() == $"1.3.6.1.4.1.24681.1.4.1.1.1.2.2.2.1.2.{i}").Data.ToString(), out int id) ? id : default,
-                    RAIDLevel = int.TryParse(raidResult.FirstOrDefault(r => r.Id.ToString() == $"1.3.6.1.4.1.24681.1.4.1.1.1.2.2.2.1.4.{i}").Data.ToString(), out int level) ? level : default,
-                    HealthStatus = raidResult.FirstOrDefault(r => r.Id.ToString() == $"1.3.6.1.4.1.24681.1.4.1.1.1.2.2.2.1.5.{i}").Data.ToString()
-                };
-                storageGroupControllers.Add(storageGroup);
-            }
+        //            Id = int.TryParse(raidResult.FirstOrDefault(r => r.Id.ToString() == $"1.3.6.1.4.1.24681.1.4.1.1.1.2.2.2.1.2.{i}").Data.ToString(), out int id) ? id : default,
+        //            RAIDLevel = int.TryParse(raidResult.FirstOrDefault(r => r.Id.ToString() == $"1.3.6.1.4.1.24681.1.4.1.1.1.2.2.2.1.4.{i}").Data.ToString(), out int level) ? level : default,
+        //            HealthStatus = raidResult.FirstOrDefault(r => r.Id.ToString() == $"1.3.6.1.4.1.24681.1.4.1.1.1.2.2.2.1.5.{i}").Data.ToString()
+        //        };
+        //        storageGroupControllers.Add(storageGroup);
+        //    }
 
-            return storageGroupControllers;
-        }
+        //    return storageGroupControllers;
+        //}
 
 
         private string GetHardDriveStatus(int numberStatus)

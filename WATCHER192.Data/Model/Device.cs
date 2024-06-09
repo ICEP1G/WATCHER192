@@ -30,11 +30,11 @@ namespace WATCHER192.Data.Model
         [MaxLength(50)]
         public string Distribution { get; set; }
         [MaxLength(50)]
+        public string ServerOrComputer { get; set; }
+        [MaxLength(50)]
         public string Brand { get; set; }
         [MaxLength(50)]
         public string Model { get; set; }
-        [MaxLength(50)]
-        public string ServerOrComputer { get; set; }
         [Required]
         public DateTime CreationDate { get; set; }
 

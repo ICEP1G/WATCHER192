@@ -1,4 +1,7 @@
-﻿using Microsoft.Extensions.Options;
+﻿using Microsoft.AspNetCore.SignalR;
+using Microsoft.AspNetCore.SignalR.Client;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Options;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -7,14 +10,30 @@ using System.Threading.Tasks;
 
 namespace WATCHER192.Agent.Agent
 {
-    public static class AgentDevicesOrchestrator
+    public class AgentDevicesOrchestrator
     {
-        private static IOptionsMonitor<AgentConfiguration> _optionsAgentConfig;
-
-        public static void StartDevicesOrchestrator()
+        private readonly AgentConfiguration _agentConfig;
+        public AgentDevicesOrchestrator(AgentConfiguration optionsAgentConfig)
         {
-            // Get the configuration from the static IOptionsMonitor object
-            //AgentConfiguration agentConfig = _optionsAgentConfig.CurrentValue;
+            _agentConfig = optionsAgentConfig;
+        }
+
+        public async Task StartDevicesOrchestrator()
+        {
+            // Create a signalR connection to communicate with the API
+            var hubConnection = new HubConnectionBuilder()
+                .WithUrl(_agentConfig.ConnectionStrings.apiConnection + "agentHub")
+                .Build();
+
+            hubConnection.On<string>("ReceiveMessage", (message) =>
+            {
+                Console.WriteLine(message);
+            });
+
+            await hubConnection.StartAsync();
+            await hubConnection.InvokeAsync("SendMessage", "Hello from the console application!");
+
+
 
 
         }

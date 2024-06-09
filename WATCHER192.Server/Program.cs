@@ -2,6 +2,8 @@ using Microsoft.EntityFrameworkCore;
 using Serilog;
 using WATCHER192.Data;
 using WATCHER192.Data.Repositories;
+using WATCHER192.Server.Hubs;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory.Database;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -31,6 +33,10 @@ builder.Services.AddCors(options =>
 
 builder.Services.AddControllersWithViews();
 builder.Services.AddRazorPages();
+
+// Using SignalR for instant communication within the agent and the clients app
+builder.Services.AddSignalR();
+
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
@@ -64,6 +70,11 @@ app.UseAuthorization();
 
 app.MapRazorPages();
 app.MapControllers();
+
+// Adding SignalR Hub to communicate with the agent and the client apps
+app.MapHub<AgentHub>("/agentHub");
+app.MapHub<ClientHub>("/clientHub");
+
 app.MapFallbackToFile("index.html");
 
 app.Run();

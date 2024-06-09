@@ -35,7 +35,7 @@ namespace WATCHER192.Shared.DTOs.DeviceDTOs
         public Network Network { get; set; }
         public List<OSUser> Users { get; set; } = new();
         public List<OSlog> Logs { get; set; } = new();
-        public List<LogConfiguration> LogConfigurations { get; set; } = new();
+        public List<OSLogConfiguration> LogConfigurations { get; set; } = new();
         public List<OSUpdate> Updates { get; set; } = new();
 
 

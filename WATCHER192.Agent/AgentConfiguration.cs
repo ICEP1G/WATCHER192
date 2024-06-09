@@ -9,8 +9,6 @@ namespace WATCHER192.Agent
 {
     public class AgentConfiguration
     {
-        public bool IsAlreadyInstalled { get; set; }
-        public int StartWaitingTime { get; set; } = 10;
         public ConnectionStrings ConnectionStrings { get; set; }
         public List<string> DeviceType { get; set; }
         public ConfigurableDevice ConfigurableDevice { get; set; }

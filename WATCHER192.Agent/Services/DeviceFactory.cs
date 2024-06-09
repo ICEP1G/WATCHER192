@@ -12,90 +12,96 @@ using WATCHER192.Agent.Devices.DeviceConfigurations.ServerBay_DeviceConfiguratio
 using WATCHER192.Agent.Services.StrategyServices.PhysicalAndVirtual_StrategyServices;
 using System.Runtime.Versioning;
 using WATCHER192.Agent.Exceptions;
+using WATCHER192.Shared.DTOs.AgentConfiguration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
+using WATCHER192.Agent;
 
 namespace WATCHER192.Shared.Services
 {
     public class DeviceFactory
     {
-        public DeviceFactory()
+        private readonly AgentConfiguration _agentConfiguration;
+        public DeviceFactory(AgentConfiguration agentConfiguration)
         {
+            _agentConfiguration = agentConfiguration;
         }
 
-        public Device CreateDevice(string deviceName, string deviceType, string[] args, IDeviceConfiguration deviceConfiguration, List<ServerBay> linkableServerBays = null, bool getSpecificInfoFromOSToo = false)
+        public Device CreateDevice(AgentInstallDeviceDTO deviceToInstall, IDeviceConfiguration deviceConfiguration = null, List<ServerBay> linkableServerBays = null, bool getSpecificInfoFromOSToo = false)
         {
-            switch (deviceType)
+            switch (deviceToInstall.DeviceType)
             {
                 case "NAS":
-                    switch (args[0]) // Brand
+                    switch (deviceToInstall.Brand) // Brand
                     {
                         case "QNAP":
-                            switch (args[1]) // Model
+                            switch (deviceToInstall.Model) // Model
                             {
                                 case "TS-431P":
                                     if (deviceConfiguration is NAS_QNAP_Configuration qnapConfig)
                                     {
                                         NAS_QNAP_StrategyService qnapStategy = new(qnapConfig);
-                                        NAS nas = new(deviceName, deviceType, args[0], args[1], qnapStategy);
+                                        NAS nas = new(deviceToInstall.Id, deviceToInstall.Name, deviceToInstall.DeviceType, deviceToInstall.Brand, deviceToInstall.Model, qnapConfig, qnapStategy);
                                         return nas;
                                     }
                                     break;
                                 default:
-                                    throw new DeviceNotExistingException($"The model {args[1]} for the brand {args[0]} doesn't exist in the application");
+                                    throw new DeviceNotExistingException($"The model {deviceToInstall.Model} for the brand {deviceToInstall.Brand} doesn't exist in the application");
                             }
                             break;
                         default:
-                            throw new DeviceNotExistingException($"The model {args[1]} for the brand {args[0]} doesn't exist in the application");
+                            throw new DeviceNotExistingException($"The model {deviceToInstall.Model} for the brand {deviceToInstall.Brand} doesn't exist in the application");
                     }
                     break;
                 case "ServerBay":
-                    switch (args[0]) // Brand
+                    switch (deviceToInstall.Brand) // Brand
                     {
                         case "DELL":
-                            switch (args[1]) // Model
+                            switch (deviceToInstall.Model) // Model
                             {
-                                case "iDRAC":
+                                case "iDRAC 9":
                                     if (deviceConfiguration is ServerBay_DELL_iDRAC_Configuration dellIdracConfig)
                                     {
                                         ServerBay_DELL_iDRAC_StrategyService dellIdracStrategy = new(dellIdracConfig);
-                                        ServerBay serverBay = new(deviceName, deviceType, args[0], args[1], dellIdracStrategy);
+                                        ServerBay serverBay = new(deviceToInstall.Id, deviceToInstall.Name, deviceToInstall.DeviceType, deviceToInstall.Brand, deviceToInstall.Model, dellIdracConfig, dellIdracStrategy);
                                         return serverBay;
                                     }
                                     break;
                                 default:
-                                    throw new DeviceNotExistingException($"The model {args[1]} for the brand {args[0]} doesn't exist in the application");
+                                    throw new DeviceNotExistingException($"The model {deviceToInstall.Model} for the brand {deviceToInstall.Brand} doesn't exist in the application");
                             }
                             break;
                         default:
-                            throw new DeviceNotExistingException($"This brand doesn't exist in the application : {args[0]}");
+                            throw new DeviceNotExistingException($"This brand doesn't exist in the application : {deviceToInstall.Brand}");
                     }
                     break;
                 case "VirtualDevice":
-                    switch (args[0]) // OperatingSystem
+                    switch (deviceToInstall.OperatingSystem) // OperatingSystem
                     {
                         case "Windows":
-                            WindowsRelated_StrategyService windowsStrategy = new();
-                            VirtualDevice virtualWindowsServer = new(deviceName, deviceType, args[0], args[1], args[2], windowsStrategy);
+                            WindowsRelated_StrategyService windowsStrategy = new(_agentConfiguration);
+                            VirtualDevice virtualWindowsServer = new(deviceToInstall.Id, deviceToInstall.Name, deviceToInstall.DeviceType, deviceToInstall.OperatingSystem, deviceToInstall.Distribution, deviceToInstall.ServerOrComputer, windowsStrategy);
                             return virtualWindowsServer;
                         case "Linux":
                             LinuxRelated_StrategyService linuxStrategy = new();
-                            VirtualDevice virtualLinuxServer = new(deviceName, deviceType, args[0], args[1], args[2], linuxStrategy);
+                            VirtualDevice virtualLinuxServer = new(deviceToInstall.Id, deviceToInstall.Name, deviceToInstall.DeviceType, deviceToInstall.OperatingSystem, deviceToInstall.Distribution, deviceToInstall.ServerOrComputer, linuxStrategy);
                             return virtualLinuxServer;
                         default:
-                            throw new DeviceNotExistingException($"This type of OS doesn't exist in the application : {args[0]}");
+                            throw new DeviceNotExistingException($"This type of OS doesn't exist in the application : {deviceToInstall.OperatingSystem}");
                     }
                 case "PhysicalDevice":
-                    switch (args[0]) // OperatingSystem
+                    switch (deviceToInstall.OperatingSystem) // OperatingSystem
                     {
                         case "Windows":
-                            WindowsRelated_StrategyService windowsStrategy = new();
-                            PhysicalDevice physicalWindowsServer = new(deviceName, deviceType, args[0], args[1], args[2], windowsStrategy);
+                            WindowsRelated_StrategyService windowsStrategy = new(_agentConfiguration);
+                            PhysicalDevice physicalWindowsServer = new(deviceToInstall.Id, deviceToInstall.Name, deviceToInstall.DeviceType, deviceToInstall.OperatingSystem, deviceToInstall.Distribution, deviceToInstall.ServerOrComputer, windowsStrategy);
                             return physicalWindowsServer;
                         case "Linux":
                             LinuxRelated_StrategyService linuxStrategy = new();
-                            PhysicalDevice physicalLinuxServer = new(deviceName, deviceType, args[0], args[1], args[2], linuxStrategy);
+                            PhysicalDevice physicalLinuxServer = new(deviceToInstall.Id, deviceToInstall.Name, deviceToInstall.DeviceType, deviceToInstall.OperatingSystem, deviceToInstall.Distribution, deviceToInstall.ServerOrComputer, linuxStrategy);
                             return physicalLinuxServer;
                         default:
-                            throw new DeviceNotExistingException($"This type of OS doesn't exist in the application : {args[0]}");
+                            throw new DeviceNotExistingException($"This type of OS doesn't exist in the application : {deviceToInstall.OperatingSystem}");
                     }
                 default:
                     break;

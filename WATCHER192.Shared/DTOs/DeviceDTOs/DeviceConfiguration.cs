@@ -15,7 +15,7 @@ namespace WATCHER192.Shared.DTOs.DeviceDTOs
         public List<HardDrive> HardDrives { get; set; }
         public List<DiskPartition> DiskPartitions { get; set; }
         public List<Volume> Volumes { get; set; }
-        public List<LogConfiguration> LogConfiguration { get; set; }
+        public List<OSLogConfiguration> LogConfiguration { get; set; }
 
     }
 }

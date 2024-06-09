@@ -9,4 +9,5 @@ namespace WATCHER192.Shared.DeviceItems
     public class CPU
     {
     }
+
 }

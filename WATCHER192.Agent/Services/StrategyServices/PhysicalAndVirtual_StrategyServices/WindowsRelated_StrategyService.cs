@@ -1,19 +1,25 @@
-﻿using System;
+﻿using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
+using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Diagnostics.Eventing.Reader;
 using System.Linq;
 using System.Management;
+using System.Net.Http;
 using System.Runtime.Versioning;
 using System.Text;
 using System.Threading.Tasks;
+using WATCHER192.Agent.Devices.DeviceConfigurations.ServerBay_DeviceConfigurations.ServerBay_DELL_DeviceConfiguration;
 using WATCHER192.Agent.Helpers;
 using WATCHER192.Shared.DeviceItems;
 using WATCHER192.Shared.DeviceItems.LogEvents;
 using WATCHER192.Shared.DeviceItems.Logs;
 using WATCHER192.Shared.DeviceItems.Updates;
 using WATCHER192.Shared.DeviceItems.Users;
+using WATCHER192.Shared.DTOs.DeviceDTOs;
 using WATCHER192.Shared.Helpers;
 using WUApiLib;
 
@@ -26,10 +32,11 @@ namespace WATCHER192.Agent.Services.StrategyServices.PhysicalAndVirtual_Strategy
     public class WindowsRelated_StrategyService : IOSRelated_StrategyService
     {
         protected readonly ManagementScope MSFT_SCOPE = new(@"\\.\root\microsoft\windows\storage");
+        private readonly AgentConfiguration _agentConfig;
 
-        public WindowsRelated_StrategyService()
+        public WindowsRelated_StrategyService(AgentConfiguration agentConfiguration)
         {
-            
+            _agentConfig = agentConfiguration;
         }
 
 
@@ -202,36 +209,48 @@ namespace WATCHER192.Agent.Services.StrategyServices.PhysicalAndVirtual_Strategy
         /// </summary>
         /// <param name="eventLogs"></param>
         /// <returns></returns>
-        public virtual List<OSlog> GetLogsInfo(List<Tuple<string, string>> eventLogs)
+        public virtual List<OSlog> GetLogsInfo(List<OSLogConfiguration> logConfigurations)
         {
             List<OSlog> windowsEventlogs = new();
-            foreach (var eventLog in eventLogs)
+            foreach (var eventLog in logConfigurations)
             {
-                EventLogQuery query = new(eventLog.Item1, PathType.LogName, $"*[System[(EventID={eventLog.Item2})]]");
-                using (EventLogReader reader = new EventLogReader(query))
+                if (eventLog is WindowsLogConfiguration windowsLogConfig)
                 {
-                    for (EventRecord eventRecord = reader.ReadEvent(); eventRecord != null; eventRecord = reader.ReadEvent())
+                    EventLogQuery query = new(windowsLogConfig.WindowsJournalName, PathType.LogName, $"*[System[(EventID={windowsLogConfig.WindowsEventId})]]");
+                    using (EventLogReader reader = new EventLogReader(query))
                     {
-                        string keyWords = string.Join(", ", eventRecord.KeywordsDisplayNames);
-                        WindowsLog log = new()
+                        for (EventRecord eventRecord = reader.ReadEvent(); eventRecord != null; eventRecord = reader.ReadEvent())
                         {
-                            Journal = eventRecord.LogName,
-                            Source = eventRecord.ProviderName,
-                            EventId = eventRecord.Id,
-                            Level = eventRecord.LevelDisplayName,
-                            User = eventRecord.UserId?.ToString(),
-                            OPCode = eventRecord.OpcodeDisplayName,
-                            TimeCreated = eventRecord.TimeCreated,
-                            Category = eventRecord.TaskDisplayName,
-                            Computer = eventRecord.MachineName,
-                            Message = eventRecord.FormatDescription(),
-                            KeyWords = keyWords
-                        };
-                        windowsEventlogs.Add(log);
+                            string keyWords = string.Join(", ", eventRecord.KeywordsDisplayNames);
+                            WindowsLog log = new()
+                            {
+                                Journal = eventRecord.LogName,
+                                Source = eventRecord.ProviderName,
+                                EventId = eventRecord.Id,
+                                Level = eventRecord.LevelDisplayName,
+                                User = eventRecord.UserId?.ToString(),
+                                OPCode = eventRecord.OpcodeDisplayName,
+                                TimeCreated = eventRecord.TimeCreated,
+                                Category = eventRecord.TaskDisplayName,
+                                Computer = eventRecord.MachineName,
+                                Message = eventRecord.FormatDescription(),
+                                KeyWords = keyWords
+                            };
+                            windowsEventlogs.Add(log);
+                        }
                     }
-                }
+                } 
             }
+            if (windowsEventlogs is not null || windowsEventlogs.Count > 0)
+            {
+                // save to database
+                
+                HttpClient httpClient = new();
+                httpClient.BaseAddress = new Uri(_agentConfig.ConnectionStrings.apiConnection);
 
+
+
+            }
             return windowsEventlogs;
         }
 

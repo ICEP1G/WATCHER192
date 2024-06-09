@@ -3,58 +3,96 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
+using Newtonsoft.Json;
 using Serilog;
 using System;
 using System.Text.Json;
 using System.Timers;
 using WATCHER192.Agent.Agent;
+using WATCHER192.Shared.Services;
 using Timer = System.Timers.Timer;
 
 namespace WATCHER192.Agent // Note: actual namespace depends on the project name.
 {
-    public class Program
+    public static class Program
     {
         /// <summary>
         /// Change the agent configuration file when the configuration is updated
         /// </summary>
         /// <param name="agentConfig"></param>
         /// <returns></returns>
-        public static IConfigurationRoot ChangeAgentConfigurationFile(AgentConfiguration agentConfig)
+        public static IConfigurationRoot ChangeLocalAgentConfigurationFile(LocalAgentConfiguration localAgentConfig)
         {
+            // Create a dictionary with the class name and the object in order to get the name of the class when serializing the json
+            var jsonObject = new Dictionary<string, LocalAgentConfiguration> { { "LocalAgentConfiguration", localAgentConfig } };
+
             // Write the new value in the config file
-            var jsonOption = new JsonSerializerOptions { WriteIndented = true };
-            File.WriteAllText("appsettings.json", JsonSerializer.Serialize(agentConfig, jsonOption));
+            var jsonOption = new JsonSerializerSettings { Formatting = Formatting.Indented };
+            File.WriteAllText("localagentconfiguration.json", JsonConvert.SerializeObject(jsonObject, jsonOption));
 
             // Create the new configuration
             var configBuilder = new ConfigurationBuilder();
-            configBuilder.AddJsonFile("appsettings.json", false);
+            configBuilder.AddJsonFile("localagentconfiguration.json", false);
             var newConfiguration = configBuilder.Build();
 
             return newConfiguration;
+        }
+
+        public static ServiceProvider GetConfiguration()
+        {
+            var services = new ServiceCollection();
+            var builder = new ConfigurationBuilder()
+                .SetBasePath(AppContext.BaseDirectory)
+                .AddJsonFile("appsettings.json", false)
+                .AddJsonFile("localagentconfiguration.json", false);
+            var configuration = builder.Build();
+
+            // Add needed services
+            services.AddSingleton<IConfiguration>(configuration);
+            services.AddSingleton<DeviceFactory>();
+
+            // Bind all configuration file to their class equivalent
+            services.Configure<AgentConfiguration>(configuration.GetSection("AgentConfiguration"));
+            services.Configure<LocalAgentConfiguration>(configuration.GetSection("LocalAgentConfiguration"));
+            ServiceProvider serviceProvider = services.BuildServiceProvider();
+
+            // Create the Logger using the configuration JSON file
+            Log.Logger = new LoggerConfiguration()
+                .ReadFrom.Configuration(configuration)
+                .CreateLogger();
+
+            return serviceProvider;
         }
 
 
         static async Task Main(string[] args)
         {
             //------------Configuration process-------------//
-            var services = new ServiceCollection();
-            var builder = new ConfigurationBuilder();
-            builder.AddJsonFile("appsettings.json", false);
-                //.AddJsonFile("ConfigurationFiles\\agentconfiguration.json", false);
-            var configuration = builder.Build();
+            //var services = new ServiceCollection();
+            //var builder = new ConfigurationBuilder()
+            //    .SetBasePath(AppContext.BaseDirectory)
+            //    .AddJsonFile("appsettings.json", false)
+            //    .AddJsonFile("localagentconfiguration.json", false);
+            //var configuration = builder.Build();
 
-            // Add needed services
-            services.AddSingleton<IConfiguration>(configuration);
+            //// Add needed services
+            //services.AddSingleton<IConfiguration>(configuration);
 
-            // Bind all configuration file to their class equivalent
-            services.AddOptions<AgentConfiguration>().Bind(configuration.GetSection("AgentConfiguration"));
-            ServiceProvider serviceProvider = services.BuildServiceProvider();
-            AgentConfiguration agentConfig = serviceProvider.GetRequiredService<IOptionsMonitor<AgentConfiguration>>().CurrentValue;
+            //// Bind all configuration file to their class equivalent
+            //services.AddOptions<AgentConfiguration>().Bind(configuration.GetSection("AgentConfiguration"));
+            //services.Configure<LocalAgentConfiguration>(configuration.GetSection("LocalAgentConfiguration"));
+            //ServiceProvider serviceProvider = services.BuildServiceProvider();
+            //AgentConfiguration agentConfig = serviceProvider.GetRequiredService<IOptions<AgentConfiguration>>().Value;
+            //LocalAgentConfiguration localAgentConfig = serviceProvider.GetRequiredService<IOptionsMonitor<LocalAgentConfiguration>>().CurrentValue;
 
-            // Create the Logger using the configuration JSON file
-            Log.Logger = new LoggerConfiguration()
-                .ReadFrom.Configuration(configuration)
-                .CreateLogger();
+            //// Create the Logger using the configuration JSON file
+            //Log.Logger = new LoggerConfiguration()
+            //    .ReadFrom.Configuration(configuration)
+            //    .CreateLogger();
+            var configServiceProvider = GetConfiguration();
+
+            AgentConfiguration agentConfig = configServiceProvider.GetRequiredService<IOptions<AgentConfiguration>>().Value;
+            LocalAgentConfiguration localAgentConfig = configServiceProvider.GetRequiredService<IOptionsMonitor<LocalAgentConfiguration>>().CurrentValue;
 
 
 
@@ -64,17 +102,36 @@ namespace WATCHER192.Agent // Note: actual namespace depends on the project name
             try
             {
                 await Task.Delay(TimeSpan.FromSeconds(2));
-                if (agentConfig.IsAlreadyInstalled is false)
+                // Add a device if this is the first time the agent is launched on the device
+                if (localAgentConfig.IsAlreadyInstalled is false)
                 {
                     AgentDeviceConfiguration agentDeviceConfiguration = new(agentConfig);
                     await agentDeviceConfiguration.StartDeviceInstallationProcess();
+
+                    // After the first time the agent is launch we need to modify the local config file by indicating that the agent was already installed
+                    localAgentConfig.IsAlreadyInstalled = true;
+                    ChangeLocalAgentConfigurationFile(localAgentConfig);
+
+                    Console.WriteLine("What do you want to do ?");
+                    Console.WriteLine("1. Add a new device");
+                    Console.WriteLine("2. Configure an existing device");
+                    Console.WriteLine("3. Start the agent");
+                    string userInput = Console.ReadLine();
+                    if (userInput == "1")
+                    {
+                        await agentDeviceConfiguration.StartDeviceInstallationProcess();
+                    }
+                    else if (userInput == "2")
+                    {
+                        agentDeviceConfiguration.StartDeviceConfigurationProcess();
+                    }
                 }
 
-                Console.WriteLine($"The agent will start after {agentConfig.StartWaitingTime} seconds if no input is detected.");
+                Console.WriteLine($"The agent will start after {localAgentConfig.StartWaitingTime} seconds if no input is detected.");
                 Console.WriteLine("..............................................................");
                 Console.WriteLine("Please press any key if you want to configure the agent.......");
 
-                Timer timer = new Timer(agentConfig.StartWaitingTime * 1000);
+                Timer timer = new Timer(localAgentConfig.StartWaitingTime * 1000);
                 ManualResetEvent timerEvent = new(false);
                 ManualResetEvent inputEvent = new(false);
 
@@ -96,13 +153,40 @@ namespace WATCHER192.Agent // Note: actual namespace depends on the project name
                 });
                 WaitHandle.WaitAny(new[] { inputEvent, timerEvent });
 
+                // If an input is detected it will display the configuration menu
                 if (inputEvent.WaitOne(0))
                 {
                     AgentDeviceConfiguration agentDeviceConfiguration = new(agentConfig);
-                    agentDeviceConfiguration.StartDeviceConfigurationProcess();
+
+                    Console.WriteLine("What do you want to do ?");
+                    Console.WriteLine("1. Add a new device");
+                    Console.WriteLine("2. Configure an existing device");
+                    Console.WriteLine("3. Start the agent");
+                    string userInput = Console.ReadLine();
+                    if (userInput == "1")
+                    {
+                        // Create a new device
+                        bool newDeviceNeeded = true;
+                        while (true)
+                        {
+                            await agentDeviceConfiguration.StartDeviceInstallationProcess();
+
+                            Console.WriteLine("Do you want to add another device ? (y/n)");
+                            string createAnotherInput = Console.ReadLine();
+                            newDeviceNeeded = createAnotherInput == "y" ? true : false;
+                        }
+                        
+                    }
+                    else if (userInput == "2")
+                    {
+                        agentDeviceConfiguration.StartDeviceConfigurationProcess();
+                    }
                 }
+
+                // Start the monitoring of all the devices monitored by the agent on this device
                 Console.WriteLine("Starting the agent...");
-                AgentDevicesOrchestrator.StartDevicesOrchestrator();
+                AgentDevicesOrchestrator devicesOrchestrator = new(agentConfig);
+                await devicesOrchestrator.StartDevicesOrchestrator();
             }
             catch (Exception ex)
             {

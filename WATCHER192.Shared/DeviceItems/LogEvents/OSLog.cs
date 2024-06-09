@@ -6,7 +6,11 @@ using System.Threading.Tasks;
 
 namespace WATCHER192.Shared.DeviceItems.Logs
 {
+    /// <summary>
+    /// A real log representation from an operating system (Windows, Linux...)
+    /// </summary>
     public abstract class OSlog
     {
     }
+
 }
