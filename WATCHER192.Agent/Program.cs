@@ -1,16 +1,20 @@
 ﻿// See https://aka.ms/new-console-template for more information
 
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using Serilog;
 using System;
 using System.Configuration;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Timers;
 using WATCHER192.Agent.Agent;
+using WATCHER192.Agent.Devices;
 using WATCHER192.Shared.Services;
 using Timer = System.Timers.Timer;
 
@@ -39,6 +43,25 @@ namespace WATCHER192.Agent // Note: actual namespace depends on the project name
 
             return newConfiguration;
         }
+
+
+        public static IConfigurationRoot ReloadConfigurationToGetAllAgentDevices(LocalAgentConfiguration localAgentConfig)
+        {
+            DirectoryInfo deviceSnapshotDirectory = new(AppContext.BaseDirectory + "DeviceSnapshotFiles");
+            FileInfo[] deviceConfigFiles = deviceSnapshotDirectory.GetFiles();
+
+            ConfigurationBuilder configBuilder = new();
+            foreach (FileInfo deviceConfigFile in deviceConfigFiles)
+            {
+                configBuilder.AddJsonFile($"{deviceConfigFile.Name}", false);
+            }
+
+            IConfigurationRoot newConfiguration = configBuilder.Build();
+
+            return newConfiguration;
+        }
+
+
 
         //public static ServiceProvider GetConfiguration()
         //{
@@ -82,6 +105,7 @@ namespace WATCHER192.Agent // Note: actual namespace depends on the project name
                     {
                         configuration.AddCommandLine(args);
                     }
+
                 })
                 .ConfigureServices((hostContext, services) =>
                 {
@@ -96,11 +120,34 @@ namespace WATCHER192.Agent // Note: actual namespace depends on the project name
                     services.AddSingleton(hostContext.Configuration.GetSection("AgentConfiguration").Get<AgentConfiguration>());
                     services.AddSingleton(hostContext.Configuration.GetSection("LocalAgentConfiguration").Get<LocalAgentConfiguration>());
 
-
                     // Create the Logger using the configuration JSON file
                     Log.Logger = new LoggerConfiguration()
                         .ReadFrom.Configuration(hostContext.Configuration)
                         .CreateLogger();
+
+
+                    //----------------------Retrieving all the devices registered by the agent---------------------//
+                    //---------------------------------------------------------------------------------------------//
+                    // Get all the devices snapshot from their configuration files
+                    DirectoryInfo deviceSnapshotDirectory = new(AppContext.BaseDirectory + "DevicesSnapshotFiles");
+                    FileInfo[] deviceConfigFiles = deviceSnapshotDirectory.GetFiles();
+
+                    // Instanciate the DeviceFactory service directly from the host
+                    DeviceFactory deviceFactory = new(hostContext.Configuration.GetSection("AgentConfiguration").Get<AgentConfiguration>());
+
+                    List<Device> devices = new();
+                    // Loop on each device snapshot file in order to create and retrieve the proper devices reconstructed from the DeviceFactory
+                    foreach (FileInfo deviceConfigFile in deviceConfigFiles)
+                    {
+                        dynamic jsonObject = JsonConvert.DeserializeObject(File.ReadAllText(deviceConfigFile.FullName));
+                        Device device = deviceFactory.InstanciateDevice(jsonObject);
+
+                        devices.Add(device);
+                    }
+
+                    // Register the List<Device> object as a singleton service
+                    services.AddSingleton(devices);
+
                 });
 
 
@@ -138,6 +185,7 @@ namespace WATCHER192.Agent // Note: actual namespace depends on the project name
                     Console.WriteLine("1. Add a new device");
                     Console.WriteLine("2. Configure an existing device");
                     Console.WriteLine("3. Start the agent");
+                    Console.WriteLine("4. Stop the agent");
                     string userInput = Console.ReadLine();
                     if (userInput == "1")
                     {
@@ -146,6 +194,14 @@ namespace WATCHER192.Agent // Note: actual namespace depends on the project name
                     else if (userInput == "2")
                     {
                         agentDeviceConfiguration.StartDeviceConfigurationProcess();
+                    }
+                    else if (userInput == "3")
+                    {
+                    }
+                    else
+                    {
+                        Console.WriteLine("The agent is stopping...");
+                        Environment.Exit(0);
                     }
                 }
 
@@ -221,7 +277,8 @@ namespace WATCHER192.Agent // Note: actual namespace depends on the project name
 
                 // Start the monitoring of all the devices monitored by the agent on this device
                 Console.WriteLine("Starting the agent...");
-                host.RunAsync();
+
+                await host.RunAsync();
                 AgentDevicesOrchestrator devicesOrchestrator = new(agentConfig, localAgentConfig, host.Services.GetRequiredService<IServiceScopeFactory>());
 
                 CancellationToken cancellationToken = new();
@@ -239,6 +296,15 @@ namespace WATCHER192.Agent // Note: actual namespace depends on the project name
             }
 
         }
+
+
+
+        //public static List<Device> GetAllDevicesFromTheAgent()
+        //{
+
+        //}
+
+
     }
 }
 
@@ -277,7 +343,7 @@ namespace WATCHER192.Agent // Note: actual namespace depends on the project name
 
 //SnmpHelper snmpHelper = new SnmpHelper();
 //string encoded_string = Convert.ToBase64String(Encoding.UTF8.GetBytes("Thomas2024*"));
-//NAS_QNAP_Configuration nasConfig = new("P2ssw0rd!", "PASSWORD", "SNMPThomas", "192.168.1.18", 161, "http://192.168.1.18:8080", "Thomas", encoded_string, snmpHelper);
+//NAS_QNAP_Configuration nasConfig = new("P2ssw0rd!", "PASSWORD", "SNMPThomas", "169.254.10.97", 161, "http://169.254.10.97:8080", "Thomas", encoded_string, snmpHelper);
 
 //string[] argsQnap = new[]{ "QNAP", "TS-431" };
 //var myNASQNAP = deviceFactory.CreateDevice("myQNAP", "NAS", argsQnap, nasConfig);

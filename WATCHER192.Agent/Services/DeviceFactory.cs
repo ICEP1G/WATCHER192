@@ -16,6 +16,10 @@ using WATCHER192.Shared.DTOs.AgentConfiguration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using WATCHER192.Agent;
+using System.Text.Json.Nodes;
+using Newtonsoft.Json.Linq;
+using WATCHER192.Shared.DTOs.DeviceDTOs;
+using Newtonsoft.Json;
 
 namespace WATCHER192.Shared.Services
 {
@@ -107,6 +111,100 @@ namespace WATCHER192.Shared.Services
                     break;
             }
             throw new DeviceUnknownException("Impossible to find the device. Verify that all parameters and strategies were correctly configured");
+
+        }
+
+        public Device InstanciateDevice(JObject jsonDevice)
+        {
+            jsonDevice.TryGetValue("Id", out JToken idToken);
+            jsonDevice.TryGetValue("Name", out JToken nameToken);
+            jsonDevice.TryGetValue("DeviceType", out JToken deviceTypeToken);
+            jsonDevice.TryGetValue("Brand", out JToken brandToken);
+            jsonDevice.TryGetValue("Model", out JToken modelToken);
+            jsonDevice.TryGetValue("OperatingSystem", out JToken operatingSystemToken);
+            jsonDevice.TryGetValue("Distribution", out JToken distributionToken);
+            jsonDevice.TryGetValue("ServerOrComputer", out JToken serverOrComputerToken);
+
+            int id = idToken.Value<int>();
+            string name = nameToken.Value<string>();
+            string deviceType = deviceTypeToken.Value<string>();
+            string brand = brandToken?.Value<string>();
+            string model = modelToken?.Value<string>();
+            string operatingSystem = operatingSystemToken?.Value<string>();
+            string distribution = distributionToken?.Value<string>();
+            string serverOrComputer = serverOrComputerToken?.Value<string>();
+
+            switch (deviceType)
+            {
+                case "NAS":
+                    switch (brand) // Brand
+                    {
+                        case "QNAP":
+                            switch (model) // Model
+                            {
+                                case "TS-431P":
+                                    NAS_QNAP_Configuration qnapConfig = jsonDevice["NAS_QNAP_Configuration"].ToObject<NAS_QNAP_Configuration>();
+                                    NAS_QNAP_StrategyService qnapStategy = new(qnapConfig);
+                                    NAS nas = new(id, name, deviceType, brand, model, qnapConfig, qnapStategy);
+                                    return nas;
+                                default:
+                                    throw new DeviceNotExistingException($"The model {model} for the brand {brand} doesn't exist in the application");
+                            }
+                            break;
+                        default:
+                            throw new DeviceNotExistingException($"The model {model} for the brand {brand} doesn't exist in the application");
+                    }
+                    break;
+                case "ServerBay":
+                    switch (brand) // Brand
+                    {
+                        case "DELL":
+                            switch (model) // Model
+                            {
+                                case "iDRAC 9":
+                                    ServerBay_DELL_iDRAC_Configuration idracConfig = jsonDevice["ServerBay_DELL_iDRAC_Configuration"].ToObject<ServerBay_DELL_iDRAC_Configuration>();
+                                    ServerBay_DELL_iDRAC_StrategyService idracStategy = new(idracConfig);
+                                    ServerBay serverBay = new(id, name, deviceType, brand, model, idracConfig, idracStategy);
+                                    return serverBay;
+                                default:
+                                    throw new DeviceNotExistingException($"The model {model} for the brand {brand} doesn't exist in the application");
+                            }
+                            break;
+                        default:
+                            throw new DeviceNotExistingException($"The model {model} for the brand {brand} doesn't exist in the application");
+                    }
+                    break;
+                case "VirtualDevice":
+                    switch (operatingSystem) // OperatingSystem
+                    {
+                        case "Windows":
+                            WindowsRelated_StrategyService windowsStrategy = new(_agentConfiguration);
+                            VirtualDevice virtualWindowsServer = JsonConvert.DeserializeObject<VirtualDevice>(jsonDevice.ToString());
+                            return virtualWindowsServer;
+                        case "Linux":
+                            LinuxRelated_StrategyService linuxStrategy = new();
+                            VirtualDevice virtualLinuxServer = JsonConvert.DeserializeObject<VirtualDevice>(jsonDevice.ToString());
+                            return virtualLinuxServer;
+                        default:
+                            throw new DeviceNotExistingException($"This type of OS doesn't exist in the application : {operatingSystem}");
+                    }
+                case "PhysicalDevice":
+                    switch (operatingSystem) // OperatingSystem
+                    {
+                        case "Windows":
+                            WindowsRelated_StrategyService windowsStrategy = new(_agentConfiguration);
+                            PhysicalDevice physicalWindowsServer = JsonConvert.DeserializeObject<PhysicalDevice>(jsonDevice.ToString());
+                            return physicalWindowsServer;
+                        case "Linux":
+                            LinuxRelated_StrategyService linuxStrategy = new();
+                            PhysicalDevice physicalLinuxServer = JsonConvert.DeserializeObject<PhysicalDevice>(jsonDevice.ToString());
+                            return physicalLinuxServer;
+                        default:
+                            throw new DeviceNotExistingException($"This type of OS doesn't exist in the application : {operatingSystem}");
+                    }
+                default:
+                    throw new DeviceUnknownException("Impossible to find the device. Verify that all parameters and strategies were correctly configured");
+            }
 
         }
     }

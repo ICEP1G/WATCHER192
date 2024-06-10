@@ -8,6 +8,7 @@ namespace WATCHER192.Shared.DeviceItems.Updates
 {
     public class LinuxUpdate : OSUpdate
     {
+        public string OSType { get; init; } = "Linux";
         public string PackageName { get; set; }
         public string Version { get; set; }
         public string Size { get; set; }

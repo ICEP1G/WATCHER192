@@ -3,16 +3,6 @@
     "IsAlreadyInstalled": false,
     "StartWaitingTime": 12,
     "retrievalInfosInterval": 15
-  },
+  }
 
-
-
-  "exclude": [
-    "**/bin",
-    "**/bower_components",
-    "**/jspm_packages",
-    "**/node_modules",
-    "**/obj",
-    "**/platforms"
-  ]
 }

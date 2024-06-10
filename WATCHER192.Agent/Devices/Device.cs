@@ -12,6 +12,10 @@ namespace WATCHER192.Agent.Devices
 {
     public abstract class Device
     {
+        public Device()
+        {
+        }
+
         public Device(int id, string name, string deviceType)
         {
             Id = id;

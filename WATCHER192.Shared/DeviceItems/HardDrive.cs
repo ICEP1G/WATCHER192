@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -28,6 +29,9 @@ namespace WATCHER192.Shared.DeviceItems
         public string Temperature { get; set; }
         public bool IsOnline { get; set; } = true;
         public List<NotificationConfiguration> NotificationConfigurations { get; set; }
+
+
+
     }
 
 }

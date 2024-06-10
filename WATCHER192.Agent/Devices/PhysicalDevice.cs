@@ -13,6 +13,10 @@ namespace WATCHER192.Agent.Devices
     {
         private readonly bool _getSpecificInfoFromOSToo = false;
 
+        public PhysicalDevice()
+        {
+        }
+
         /// <summary>
         /// Instanciate the PhysicalDevice by choosing the correct service depending of the operating system of the device
         /// </summary>

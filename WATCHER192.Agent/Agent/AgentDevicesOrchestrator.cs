@@ -40,9 +40,23 @@ namespace WATCHER192.Agent.Agent
         {
             try
             {
+                // Create a signalR connection to communicate with the API
+                var hubConnection = new HubConnectionBuilder()
+                   .WithUrl(_agentConfig.ConnectionStrings.apiConnection + "agentHub")
+                   .Build();
+
+                hubConnection.On<string>("ReceiveMessage", (message) =>
+                {
+                    Console.WriteLine(message);
+                });
+
+                await hubConnection.StartAsync();
+                
+
+
                 while (await _periodicTimer.WaitForNextTickAsync(cancellationToken) && !cancellationToken.IsCancellationRequested)
                 {
-                    await StartDevicesOrchestrator();
+                    await StartDevicesOrchestrator(hubConnection);
                 }
             }
             catch (Exception ex)
@@ -54,23 +68,11 @@ namespace WATCHER192.Agent.Agent
         }
 
 
-        public async Task StartDevicesOrchestrator()
+        public async Task StartDevicesOrchestrator(HubConnection hubConnection)
         {
-            Console.WriteLine(DateTime.Now.ToString() + " start");
-            // Create a signalR connection to communicate with the API
-            var hubConnection = new HubConnectionBuilder()
-               .WithUrl(_agentConfig.ConnectionStrings.apiConnection + "agentHub")
-               .Build();
-
-            hubConnection.On<string>("ReceiveMessage", (message) =>
-            {
-                Console.WriteLine(message);
-            });
-
-            await hubConnection.StartAsync();
-            await hubConnection.InvokeAsync("SendMessage", "Hello from the console application!" + DateTime.Now.ToString());
-
-            Console.WriteLine(DateTime.Now.ToString() + " end");
+            Console.WriteLine(DateTime.Now.ToString() + " | start sending the message");
+            hubConnection.InvokeAsync("SendMessage", "Hello from the console application!" + DateTime.Now.ToString());
+            Console.WriteLine(DateTime.Now.ToString() + " | message was send end");
 
 
         }

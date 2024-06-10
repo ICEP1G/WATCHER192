@@ -9,6 +9,7 @@ namespace WATCHER192.Shared.DeviceItems.LogEvents
 {
     public class WindowsLog : OSlog
     {
+        public string OSType { get; init; } = "Windows";
         public string Journal { get; set; }
         public string Source { get; set; }
         public int EventId { get; set; }
