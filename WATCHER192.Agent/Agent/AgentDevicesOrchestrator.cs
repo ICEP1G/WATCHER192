@@ -10,6 +10,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using WATCHER192.Agent.Devices;
 
 namespace WATCHER192.Agent.Agent
 {
@@ -18,16 +19,18 @@ namespace WATCHER192.Agent.Agent
         private readonly AgentConfiguration _agentConfig;
         private readonly LocalAgentConfiguration _localAgentConfig;
         private readonly IServiceScopeFactory _serviceScopeFactory;
+        private readonly DevicesSnapshots _deviceSnapshots;
 
         private readonly PeriodicTimer _periodicTimer;
 
-        public AgentDevicesOrchestrator(AgentConfiguration optionsAgentConfig, LocalAgentConfiguration localAgentConfig, IServiceScopeFactory serviceScopeFactory)
+        public AgentDevicesOrchestrator(AgentConfiguration optionsAgentConfig, LocalAgentConfiguration localAgentConfig, IServiceScopeFactory serviceScopeFactory, DevicesSnapshots deviceSnapshots)
         {
             _agentConfig = optionsAgentConfig;
             _localAgentConfig = localAgentConfig;
             _serviceScopeFactory = serviceScopeFactory;
 
             _periodicTimer = new(TimeSpan.FromSeconds(_localAgentConfig.retrievalInfosInterval));
+            _deviceSnapshots = deviceSnapshots;
         }
 
 
@@ -74,6 +77,13 @@ namespace WATCHER192.Agent.Agent
             hubConnection.InvokeAsync("SendMessage", "Hello from the console application!" + DateTime.Now.ToString());
             Console.WriteLine(DateTime.Now.ToString() + " | message was send end");
 
+            foreach (Device device in _deviceSnapshots.DeviceSnapshotList)
+            {
+                if (device is PhysicalDevice myPhysical)
+                {
+                    await myPhysical.SetOnlyNecessaryMonitoredInformations();
+                }
+            }
 
         }
 

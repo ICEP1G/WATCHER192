@@ -31,7 +31,6 @@ namespace WATCHER192.Shared.DeviceItems
         public List<NotificationConfiguration> NotificationConfigurations { get; set; }
 
 
-
     }
 
 }

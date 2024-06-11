@@ -145,19 +145,25 @@ namespace WATCHER192.Agent // Note: actual namespace depends on the project name
                         devices.Add(device);
                     }
 
-                    // Register the List<Device> object as a singleton service
-                    services.AddSingleton(devices);
+                    services.AddSingleton(new DevicesSnapshots { DeviceSnapshotList = devices });
+                    services.AddOptions<DevicesSnapshots>()
+                        .Configure<IOptionsMonitor<DevicesSnapshots>>((settings, options) =>
+                        {
+                            settings.DeviceSnapshotList = options.CurrentValue.DeviceSnapshotList;
+                        });
 
                 });
 
 
         public static async Task Main(string[] args)
         {
-            var host = CreateHostBuilder(args).Build();
+            // Instanciate the whole application by injecting the configurations and all the services needed
+            IHost host = CreateHostBuilder(args).Build();
             
 
             AgentConfiguration agentConfig = host.Services.GetRequiredService<IOptions<AgentConfiguration>>().Value;
             LocalAgentConfiguration localAgentConfig = host.Services.GetRequiredService<IOptionsMonitor<LocalAgentConfiguration>>().CurrentValue;
+            DevicesSnapshots devicesSnapshots = host.Services.GetRequiredService<DevicesSnapshots>();
 
             // Get the configuration and services needed
             //var configServiceProvider = GetConfiguration();
@@ -279,7 +285,7 @@ namespace WATCHER192.Agent // Note: actual namespace depends on the project name
                 Console.WriteLine("Starting the agent...");
 
                 await host.RunAsync();
-                AgentDevicesOrchestrator devicesOrchestrator = new(agentConfig, localAgentConfig, host.Services.GetRequiredService<IServiceScopeFactory>());
+                AgentDevicesOrchestrator devicesOrchestrator = new(agentConfig, localAgentConfig, host.Services.GetRequiredService<IServiceScopeFactory>(), devicesSnapshots);
 
                 CancellationToken cancellationToken = new();
                 await devicesOrchestrator.StartAsync(cancellationToken);

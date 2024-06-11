@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using WATCHER192.Agent.Services;
 using WATCHER192.Agent.Services.StrategyServices.PhysicalAndVirtual_StrategyServices;
 using WATCHER192.Shared.DeviceItems;
 
@@ -73,7 +74,10 @@ namespace WATCHER192.Agent.Devices
         {
             if (LinkableServerBays.Count <= 0)
             {
-                HardDrives = _strategyService.GetHardDrivesInfo();
+                List<HardDrive> retrievedHardDrives = _strategyService.GetHardDrivesInfo();
+                DeviceCompareService.CompareHardDrive(retrievedHardDrives, HardDrives);
+                //HardDrives = _strategyService.GetHardDrivesInfo();
+
                 //List<HardDrive> newHardDrives = _strategyService.GetHardDrivesInfo();
                 //// TODO : Implémenter la tache de comparaison avec le snapshot initial ou celui de cette instance (a définir)
                 //// TODO : Modifier dans newHardDrives les disques durs qui ne sont plus détectés en changeant sa propriété booléenne IsDetected

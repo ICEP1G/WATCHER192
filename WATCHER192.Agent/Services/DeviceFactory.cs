@@ -146,6 +146,7 @@ namespace WATCHER192.Shared.Services
                                     NAS_QNAP_Configuration qnapConfig = jsonDevice["NAS_QNAP_Configuration"].ToObject<NAS_QNAP_Configuration>();
                                     NAS_QNAP_StrategyService qnapStategy = new(qnapConfig);
                                     NAS nas = new(id, name, deviceType, brand, model, qnapConfig, qnapStategy);
+                                    nas.StrategyService = qnapStategy;
                                     return nas;
                                 default:
                                     throw new DeviceNotExistingException($"The model {model} for the brand {brand} doesn't exist in the application");
@@ -180,10 +181,12 @@ namespace WATCHER192.Shared.Services
                         case "Windows":
                             WindowsRelated_StrategyService windowsStrategy = new(_agentConfiguration);
                             VirtualDevice virtualWindowsServer = JsonConvert.DeserializeObject<VirtualDevice>(jsonDevice.ToString());
+                            virtualWindowsServer.StrategyService = windowsStrategy;
                             return virtualWindowsServer;
                         case "Linux":
                             LinuxRelated_StrategyService linuxStrategy = new();
                             VirtualDevice virtualLinuxServer = JsonConvert.DeserializeObject<VirtualDevice>(jsonDevice.ToString());
+                            virtualLinuxServer.StrategyService = linuxStrategy;
                             return virtualLinuxServer;
                         default:
                             throw new DeviceNotExistingException($"This type of OS doesn't exist in the application : {operatingSystem}");
@@ -194,10 +197,12 @@ namespace WATCHER192.Shared.Services
                         case "Windows":
                             WindowsRelated_StrategyService windowsStrategy = new(_agentConfiguration);
                             PhysicalDevice physicalWindowsServer = JsonConvert.DeserializeObject<PhysicalDevice>(jsonDevice.ToString());
+                            physicalWindowsServer.StrategyService = windowsStrategy;
                             return physicalWindowsServer;
                         case "Linux":
                             LinuxRelated_StrategyService linuxStrategy = new();
                             PhysicalDevice physicalLinuxServer = JsonConvert.DeserializeObject<PhysicalDevice>(jsonDevice.ToString());
+                            physicalLinuxServer.StrategyService = linuxStrategy;
                             return physicalLinuxServer;
                         default:
                             throw new DeviceNotExistingException($"This type of OS doesn't exist in the application : {operatingSystem}");

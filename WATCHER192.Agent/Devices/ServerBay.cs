@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Text;
 using System.Threading.Tasks;
 using WATCHER192.Agent.Devices.DeviceConfigurations;
+using WATCHER192.Agent.Services.StrategyServices.NAS_StrategyServices;
 using WATCHER192.Agent.Services.StrategyServices.ServerBay_StrategyServices;
 using WATCHER192.Shared.DeviceItems;
 
@@ -14,7 +15,12 @@ namespace WATCHER192.Agent.Devices
     /// </summary>
     public class ServerBay : Device
     {
-        protected readonly IServerBay_StrategyService _strategyService;
+        protected IServerBay_StrategyService _strategyService;
+        public IServerBay_StrategyService StrategyService
+        {
+            get { return _strategyService; }
+            set { _strategyService = value; }
+        }
 
         public ServerBay(int id, string name, string deviceType, string brand, string model, IDeviceConfiguration deviceConfiguration, IServerBay_StrategyService strategyService) : base(id, name, deviceType)
         {

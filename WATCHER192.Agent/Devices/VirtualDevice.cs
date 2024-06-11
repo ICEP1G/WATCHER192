@@ -18,7 +18,12 @@ namespace WATCHER192.Agent.Devices
 {
     public class VirtualDevice : Device
     {
-        protected readonly IOSRelated_StrategyService _strategyService;
+        protected IOSRelated_StrategyService _strategyService;
+        public IOSRelated_StrategyService StrategyService
+        {
+            get { return _strategyService; }
+            set { _strategyService = value; }
+        }
 
         public VirtualDevice()
         {

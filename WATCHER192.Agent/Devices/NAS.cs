@@ -5,6 +5,7 @@ using System.Text;
 using System.Threading.Tasks;
 using WATCHER192.Agent.Devices.DeviceConfigurations;
 using WATCHER192.Agent.Services.StrategyServices.NAS_StrategyServices;
+using WATCHER192.Agent.Services.StrategyServices.PhysicalAndVirtual_StrategyServices;
 using WATCHER192.Shared.DeviceItems;
 
 namespace WATCHER192.Agent.Devices
@@ -14,7 +15,12 @@ namespace WATCHER192.Agent.Devices
     /// </summary>
     public class NAS : Device
     {
-        protected readonly INAS_StrategyService _strategyService;
+        protected  INAS_StrategyService _strategyService;
+        public INAS_StrategyService StrategyService
+        {
+            get { return _strategyService; }
+            set { _strategyService = value; }
+        }
 
         public NAS(int id, string name, string deviceType, string brand, string model, IDeviceConfiguration deviceConfiguration,  INAS_StrategyService strategyService) : base(id, name, deviceType)
         {
