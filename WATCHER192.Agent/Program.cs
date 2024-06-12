@@ -1,20 +1,14 @@
-﻿// See https://aka.ms/new-console-template for more information
-
-using Microsoft.AspNetCore.Http.HttpResults;
+﻿using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
 using Serilog;
 using System;
 using System.Configuration;
-using System.IO;
-using System.Text.Json;
-using System.Text.Json.Nodes;
-using System.Timers;
 using WATCHER192.Agent.Agent;
+using WATCHER192.Agent.Configuration;
 using WATCHER192.Agent.Devices;
 using WATCHER192.Shared.Services;
 using Timer = System.Timers.Timer;
@@ -63,7 +57,6 @@ namespace WATCHER192.Agent // Note: actual namespace depends on the project name
         }
 
 
-
         //public static ServiceProvider GetConfiguration()
         //{
         //    var services = new ServiceCollection();
@@ -89,6 +82,7 @@ namespace WATCHER192.Agent // Note: actual namespace depends on the project name
 
         //    return serviceProvider;
         //}
+
 
         public static IHostBuilder CreateHostBuilder(string[] args) =>
             Host.CreateDefaultBuilder(args)
@@ -166,15 +160,10 @@ namespace WATCHER192.Agent // Note: actual namespace depends on the project name
             // Instanciate the whole application by injecting the configurations and all the services needed
             IHost host = CreateHostBuilder(args).Build();
             
-
+            // Get all configuration object which will exist during the lifetime of the application
             AgentConfiguration agentConfig = host.Services.GetRequiredService<IOptions<AgentConfiguration>>().Value;
             LocalAgentConfiguration localAgentConfig = host.Services.GetRequiredService<IOptionsMonitor<LocalAgentConfiguration>>().CurrentValue;
             DevicesSnapshots devicesSnapshots = host.Services.GetRequiredService<DevicesSnapshots>();
-
-            // Get the configuration and services needed
-            //var configServiceProvider = GetConfiguration();
-            //AgentConfiguration agentConfig = configServiceProvider.GetRequiredService<IOptions<AgentConfiguration>>().Value;
-            //LocalAgentConfiguration localAgentConfig = configServiceProvider.GetRequiredService<IOptionsMonitor<LocalAgentConfiguration>>().CurrentValue;
 
 
             //------------Start the application------------//
@@ -182,7 +171,6 @@ namespace WATCHER192.Agent // Note: actual namespace depends on the project name
             Console.WriteLine("Welcome to WATCHER.192");
             try
             {
-                await Task.Delay(TimeSpan.FromSeconds(2));
                 // Add a device if this is the first time the agent is launched on the device
                 if (localAgentConfig.IsAlreadyInstalled is false)
                 {

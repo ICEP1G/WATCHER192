@@ -68,12 +68,14 @@ namespace WATCHER192.Agent.Devices
         public List<OSUpdate> Updates { get; set; } = new();
 
 
-        public override async Task SetOnlyNecessaryMonitoredInformations()
+        public override async Task SetSnapShotMonitoredInformations()
         {
-            var partitionsTask = Task.Run(() => { SetDiskPartition(); });
-            var volumesTask = Task.Run(() => { SetVolumes(); });
-
+            Task<List<DiskPartition>> partitionsTask = Task.Run(() => { return StrategyService.GetDiskPartitionsInfo(); });
+            Task<List<Volume>> volumesTask = Task.Run(() => { return StrategyService.GetVolumesinfo();  });
             await Task.WhenAll(partitionsTask, volumesTask);
+
+            DiskPartitions = partitionsTask.Result;
+            Volumes = volumesTask.Result;
         }
 
 

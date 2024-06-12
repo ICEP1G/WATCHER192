@@ -56,10 +56,12 @@ namespace WATCHER192.Agent.Devices
         public List<ServerBay> LinkableServerBays { get; set; } = new();
 
 
-        public override async Task SetOnlyNecessaryMonitoredInformations()
+        public override async Task SetSnapShotMonitoredInformations()
         {
-            var harddriveTask = Task.Run(() => { SetHardDrives(); });
-            await Task.WhenAll(base.SetAllMonitoredInformations(), harddriveTask);
+            Task<List<HardDrive>> hardDriveTask = Task.Run(() => { return StrategyService.GetHardDrivesInfo(); });
+            await Task.WhenAll(base.SetSnapShotMonitoredInformations(), hardDriveTask);
+
+            HardDrives = hardDriveTask.Result;
         }
 
 
@@ -77,12 +79,6 @@ namespace WATCHER192.Agent.Devices
                 List<HardDrive> retrievedHardDrives = StrategyService.GetHardDrivesInfo();
                 HardDrives = DeviceCompareService.CompareHardDrives(HardDrives, retrievedHardDrives, DeviceType);
 
-
-                //List<HardDrive> newHardDrives = _strategyService.GetHardDrivesInfo();
-                //// TODO : Implémenter la tache de comparaison avec le snapshot initial ou celui de cette instance (a définir)
-                //// TODO : Modifier dans newHardDrives les disques durs qui ne sont plus détectés en changeant sa propriété booléenne IsDetected
-                //HardDrives.Clear();
-                //HardDrives = newHardDrives;
             }
         }
 

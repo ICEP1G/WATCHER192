@@ -28,7 +28,7 @@ namespace WATCHER192.Shared.DeviceItems
         public string HealthStatus { get; set; }
         public string Temperature { get; set; }
         public bool IsOnline { get; set; } = true;
-        public List<NotificationConfiguration> NotificationConfigurations { get; set; }
+        public List<NotificationConfiguration> NotificationConfigurations { get; set; } = new();
 
 
     }

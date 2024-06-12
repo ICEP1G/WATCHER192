@@ -47,7 +47,7 @@ namespace WATCHER192.Agent.Devices
         public IDeviceConfiguration DeviceConfiguration { get; set; }
 
 
-        public override async Task SetOnlyNecessaryMonitoredInformations()
+        public override async Task SetSnapShotMonitoredInformations()
         {
             await SetStoragePoolsInfo();
         }

@@ -18,7 +18,7 @@ namespace WATCHER192.Shared.DeviceItems
         public int RAIDDiskCount { get; set; }
         public int[] RAIDCorrespondingDiskList { get; set; }
         public string HealthStatus { get; set; }
-        public List<NotificationConfiguration> NotificationConfigurations { get; set; }
+        public List<NotificationConfiguration> NotificationConfigurations { get; set; } = new();
 
     }
 }

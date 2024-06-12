@@ -15,11 +15,11 @@ using WATCHER192.Agent.Exceptions;
 using WATCHER192.Shared.DTOs.AgentConfiguration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
-using WATCHER192.Agent;
 using System.Text.Json.Nodes;
 using Newtonsoft.Json.Linq;
 using WATCHER192.Shared.DTOs.DeviceDTOs;
 using Newtonsoft.Json;
+using WATCHER192.Agent.Configuration;
 
 namespace WATCHER192.Shared.Services
 {

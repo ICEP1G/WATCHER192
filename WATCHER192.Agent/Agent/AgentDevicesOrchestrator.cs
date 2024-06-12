@@ -10,6 +10,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using WATCHER192.Agent.Configuration;
 using WATCHER192.Agent.Devices;
 
 namespace WATCHER192.Agent.Agent
@@ -82,7 +83,7 @@ namespace WATCHER192.Agent.Agent
             {
                 if (device is PhysicalDevice myPhysical)
                 {
-                    await myPhysical.SetOnlyNecessaryMonitoredInformations();
+                    await myPhysical.SetAllMonitoredInformations();
                 }
             }
 

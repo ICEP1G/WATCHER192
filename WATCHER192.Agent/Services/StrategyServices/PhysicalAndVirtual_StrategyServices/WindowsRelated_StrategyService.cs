@@ -12,6 +12,7 @@ using System.Net.Http;
 using System.Runtime.Versioning;
 using System.Text;
 using System.Threading.Tasks;
+using WATCHER192.Agent.Configuration;
 using WATCHER192.Agent.Devices.DeviceConfigurations.ServerBay_DeviceConfigurations.ServerBay_DELL_DeviceConfiguration;
 using WATCHER192.Agent.Helpers;
 using WATCHER192.Shared.DeviceItems;

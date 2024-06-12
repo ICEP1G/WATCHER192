@@ -5,7 +5,7 @@ using System.Text;
 using System.Threading.Tasks;
 using WATCHER192.Agent.Devices;
 
-namespace WATCHER192.Agent
+namespace WATCHER192.Agent.Configuration
 {
     public class DevicesSnapshots
     {

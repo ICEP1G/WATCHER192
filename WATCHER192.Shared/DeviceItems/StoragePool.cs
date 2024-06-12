@@ -21,6 +21,6 @@ namespace WATCHER192.Shared.DeviceItems
         public RAIDController RAIDController { get; set; }
         public List<HardDrive> HardDrives { get; set; }
         public List<Volume> Volumes { get; set; }
-        public List<NotificationConfiguration> NotificationConfiguration { get; set; }
+        public List<NotificationConfiguration> NotificationConfiguration { get; set; } = new();
     }
 }
