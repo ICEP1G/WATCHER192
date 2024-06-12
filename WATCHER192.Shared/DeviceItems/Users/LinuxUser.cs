@@ -8,6 +8,6 @@ namespace WATCHER192.Shared.DeviceItems.Users
 {
     public class LinuxUser : OSUser
     {
-        public string OSType { get; set; }
+        public override string OSType { get; init; } = "Linux";
     }
 }

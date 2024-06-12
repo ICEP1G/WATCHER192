@@ -14,6 +14,7 @@ namespace WATCHER192.Agent.Devices.DeviceConfigurations.NAS_DeviceConfigurations
         {
         }
 
+        public string DeviceDescription { get; set; } = "NAS_QNAP";
         [Required]
         public string SnmpIpAddress { get; set; }
         [Required]

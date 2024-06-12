@@ -15,11 +15,11 @@ namespace WATCHER192.Agent.Devices
     /// </summary>
     public class ServerBay : Device
     {
-        protected IServerBay_StrategyService _strategyService;
-        public IServerBay_StrategyService StrategyService
+        [JsonIgnore]
+        public IServerBay_StrategyService StrategyService;
+
+        public ServerBay()
         {
-            get { return _strategyService; }
-            set { _strategyService = value; }
         }
 
         public ServerBay(int id, string name, string deviceType, string brand, string model, IDeviceConfiguration deviceConfiguration, IServerBay_StrategyService strategyService) : base(id, name, deviceType)
@@ -28,7 +28,7 @@ namespace WATCHER192.Agent.Devices
             Model = model;
             DeviceConfiguration = deviceConfiguration;
 
-            _strategyService = strategyService;
+            StrategyService = strategyService;
         }
 
         [JsonProperty(Order = 1)]

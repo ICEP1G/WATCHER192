@@ -10,7 +10,7 @@ namespace WATCHER192.Shared.DeviceItems
     /// <summary>
     /// Allow to manage informations about the RAID strategy configured on a storage pool or elsewhere (MSFT_StoragePool is the class used by the Storage Management and WMI classes on Windows)
     /// </summary>
-    public class StorageGroupController
+    public class RAIDController
     {
         public int Id { get; set; }
         public string Name { get; set; }

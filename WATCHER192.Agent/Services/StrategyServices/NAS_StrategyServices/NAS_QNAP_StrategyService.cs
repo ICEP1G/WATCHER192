@@ -43,6 +43,11 @@ namespace WATCHER192.Agent.Services.StrategyServices.NAS_StrategyServices
         }
 
 
+        /// <summary>
+        /// Create the configuration object which will be passed in each SNMP request
+        /// </summary>
+        /// <param name="nasConfig"></param>
+        /// <returns></returns>
         private SnmpObjectParameter CreateSnmpObjectParameter(NAS_QNAP_Configuration nasConfig)
         {
             Discovery discovery = Messenger.GetNextDiscovery(SnmpType.GetBulkRequestPdu);
@@ -55,6 +60,13 @@ namespace WATCHER192.Agent.Services.StrategyServices.NAS_StrategyServices
             return snmpParam;
         }
 
+
+        /// <summary>
+        /// Login into the Qnap API by http protocol and parse the XML response to retrieve the SID (session ID) in order to use it as a token
+        /// </summary>
+        /// <param name="httpAddress"></param>
+        /// <param name="username"></param>
+        /// <param name="password"></param>
         public virtual void LoginToQNAP(string httpAddress, string username, string password)
         {
             string url = $"{httpAddress}/cgi-bin/authLogin.cgi?user={username}&pwd={password}";
@@ -105,6 +117,7 @@ namespace WATCHER192.Agent.Services.StrategyServices.NAS_StrategyServices
                 .Distinct()
                 .Count();
 
+            // Retrieve all the storage pools from the NAS
             List<StoragePool> storagePools = new();
             for (int i = 1; i <= poolCount; i++)
             {
@@ -114,7 +127,7 @@ namespace WATCHER192.Agent.Services.StrategyServices.NAS_StrategyServices
                     Index = int.TryParse(poolResult.FirstOrDefault(r => r.Id.ToString() == $"1.3.6.1.4.1.24681.1.4.1.1.1.2.2.2.1.1.{i}").Data.ToString(), out int index) ? index : default,
                     Size = GeneralHelper.ConvertByteToGB(poolResult.FirstOrDefault(r => r.Id.ToString() == $"1.3.6.1.4.1.24681.1.4.1.1.1.2.2.2.1.3.{i}").Data.ToString()),
                     RemainingSpace = GeneralHelper.ConvertByteToGB(poolResult.FirstOrDefault(r => r.Id.ToString() == $"1.3.6.1.4.1.24681.1.4.1.1.1.2.2.2.1.4.{i}").Data.ToString()),
-                    HealthStatus = (int.TryParse(poolResult.FirstOrDefault(r => r.Id.ToString() == $"1.3.6.1.4.1.24681.1.4.1.1.1.2.2.2.1.4.{i}").Data.ToString(), out int status) ? status : default) >= 0 ? "Healthy" : "Degraded",
+                    //HealthStatus = (int.TryParse(poolResult.FirstOrDefault(r => r.Id.ToString() == $"1.3.6.1.4.1.24681.1.4.1.1.1.2.2.2.1.4.{i}").Data.ToString(), out int status) ? status : default) >= 0 ? "Healthy" : "Degraded",
                 };
                 storagePools.Add(pool);
             }
@@ -128,7 +141,7 @@ namespace WATCHER192.Agent.Services.StrategyServices.NAS_StrategyServices
             foreach (StoragePool storagePool in storagePools)
             {
                 List<Volume> volumes = new();
-
+                // Retrieve the volume from the request
                 var volumesConfigs = volumesConfigurations.Where(vc => vc.pool_id == storagePool.Id).ToList();
                 foreach (var volumeConfig in volumesConfigs)
                 {
@@ -137,25 +150,31 @@ namespace WATCHER192.Agent.Services.StrategyServices.NAS_StrategyServices
                         Name = volumeConfig.volume_name,
                         Size = volumeConfig.capacity,
                         RemainingSpace = volumeConfig.free_size,
-                        HealthStatus = volumeConfig.volume_status >= 0 ? "healthy" : "in degraded mode",
+                        HealthStatus = GetVolumeHealthStatus(volumeConfig.volume_status)
                     };
                     volumes.Add(volume);
 
-                    // There is only one RAID StorageGroupController possible by pool so we need a condition in order to filter doublons
-                    if (storagePool.StorageGroupController is null)
+                    // There is only one RAIDController possible by pool so we need a condition in order to filter doublons
+                    if (storagePool.RAIDController is null)
                     {
                         int[] diskList = volumeConfig.raid_disk_list.Split(' ').Select(int.Parse).ToArray();
-                        StorageGroupController storageGroupController = new()
+                        RAIDController storageGroupController = new()
                         {
                             RAIDLevel = volumeConfig.raid_level,
                             RAIDDiskCount = volumeConfig.raid_disk_cnt,
                             RAIDCorrespondingDiskList = diskList
                         };
-                        storagePool.StorageGroupController = storageGroupController;
+                        storagePool.RAIDController = storageGroupController;
+                    }
+
+                    // There is only one StoragePool possible by volumeConfig so we need a condition in order to filter doublons
+                    if (storagePool.HealthStatus is null)
+                    {
+                        storagePool.HealthStatus = GetStoragePoolHealthStatus(volumeConfig.pool_status);
                     }
                 }
                 // Link the HardDrives from the whole NAS to it's corresponding pool
-                storagePool.HardDrives = hardDrives.Where(hd => storagePool.StorageGroupController.RAIDCorrespondingDiskList.Contains(hd.IndexNumber)).ToList();
+                storagePool.HardDrives = hardDrives.Where(hd => storagePool.RAIDController.RAIDCorrespondingDiskList.Contains(hd.IndexNumber)).ToList();
                 storagePool.Volumes = volumes;
             }
 
@@ -191,7 +210,7 @@ namespace WATCHER192.Agent.Services.StrategyServices.NAS_StrategyServices
                         Temperature = result.FirstOrDefault(r => r.Id.ToString() == $"1.3.6.1.4.1.24681.1.3.11.1.3.{i}").Data.ToString(),
                         Model = result.FirstOrDefault(r => r.Id.ToString() == $"1.3.6.1.4.1.24681.1.3.11.1.5.{i}").Data.ToString(),
                         Size = GeneralHelper.ConvertByteToGB(result.FirstOrDefault(r => r.Id.ToString() == $"1.3.6.1.4.1.24681.1.3.11.1.6.{i}").Data.ToString()),
-                        HealthStatus = result.FirstOrDefault(r => r.Id.ToString() == $"1.3.6.1.4.1.24681.1.3.11.1.7.{i}").Data.ToString(),
+                        HealthStatus = GetHardDriveHealthStatus(result.FirstOrDefault(r => r.Id.ToString() == $"1.3.6.1.4.1.24681.1.3.11.1.7.{i}").Data.ToString())
                     };
                     hardDrives.Add(hardDrive);
                 }
@@ -238,6 +257,45 @@ namespace WATCHER192.Agent.Services.StrategyServices.NAS_StrategyServices
             }
         }
 
+        private string GetHardDriveHealthStatus(string originalNASHealthStatus)
+        {
+            string w192HealthStatus = originalNASHealthStatus switch
+            {
+                "good" => "good",
+                "warning" => "warning",
+                "abnormal" => "predictive failure",
+                "error" => "failed",
+                _ => "unknown"
+            };
+            return w192HealthStatus;
+        }
+
+        private string GetVolumeHealthStatus(int numberStatus)
+        {
+            string resultStatus = numberStatus switch
+            {
+                0 => "good",
+                -2 => "failed",
+                -7 => "degraded",
+                _ => "unknown"
+            };
+            return resultStatus;
+        }
+
+        private string GetStoragePoolHealthStatus(int numberStatus)
+        {
+            switch (numberStatus)
+            {
+                case 0:
+                    return "good";
+                case -1:
+                    return "degraded";
+                case <= -3:
+                    return "failed";
+                default:
+                    return "unknown";
+            }
+        }
 
 
 
@@ -291,50 +349,67 @@ namespace WATCHER192.Agent.Services.StrategyServices.NAS_StrategyServices
             return resultStatus;
         }
 
+
         private string GetHardDriveSMARTInfoStatus(int numberStatus)
         {
             string resultStatus = numberStatus switch
             {
                 0 => "good",
                 1 => "warning",
-                2 => "abnormal",
-                -1 => "error",
+                2 => "predictive failure",
+                -1 => "failed",
                 _ => "unknown"
             };
             return resultStatus;
         }
 
+
+
+
         // Was used to get the volumeName when using SNMP (Obsolete since we get all the infos we want from HTTP API)
-        private string GetVolumeName(string volumeDescription)
-        {
-            string cleanedString = volumeDescription.Trim('[', ']');
-            string[] splittedString = cleanedString.Split(',');
+        //private string GetVolumeName(string volumeDescription)
+        //{
+        //    string cleanedString = volumeDescription.Trim('[', ']');
+        //    string[] splittedString = cleanedString.Split(',');
 
-            string volume = splittedString.FirstOrDefault(p => p.StartsWith("Volume "))?.Replace("Volume ", string.Empty);
-            string pool = splittedString.FirstOrDefault(p => p.StartsWith(" Pool "))?.Replace("Pool ", string.Empty).Trim();
+        //    string volume = splittedString.FirstOrDefault(p => p.StartsWith("Volume "))?.Replace("Volume ", string.Empty);
+        //    string pool = splittedString.FirstOrDefault(p => p.StartsWith(" Pool "))?.Replace("Pool ", string.Empty).Trim();
 
-            return volume;
-        }
+        //    return volume;
+        //}
 
-        private string GetStoragePoolStatus(int numberStatus)
-        {
-            string resultStatus = numberStatus switch
-            {
-                0 => "ready",
-                1 => "ENABLE_QTIER",
-                2 => "SED_LOCKING",
-                3 => "SED_UNLOCKING",
-                -1 => "Warning",
-                -2 => "Not ready",
-                -3 => "Error",
-                -4 => "Removing",
-                -5 => "Detaching",
-                -6 => "SED_LOCKED",
-                -9 => "rwError",
-                _ => "Unknown"
-            };
-            return resultStatus;
-        }
+        //private string GetHardDriveSMARTInfoStatus(int numberStatus)
+        //{
+        //    string resultStatus = numberStatus switch
+        //    {
+        //        0 => "good",
+        //        1 => "warning",
+        //        2 => "abnormal",
+        //        -1 => "error",
+        //        _ => "unknown"
+        //    };
+        //    return resultStatus;
+        //}
+
+        //private string GetStoragePoolStatus(int numberStatus)
+        //{
+        //    string resultStatus = numberStatus switch
+        //    {
+        //        0 => "ready",
+        //        1 => "ENABLE_QTIER",
+        //        2 => "SED_LOCKING",
+        //        3 => "SED_UNLOCKING",
+        //        -1 => "Warning",
+        //        -2 => "Not ready",
+        //        -3 => "Error",
+        //        -4 => "Removing",
+        //        -5 => "Detaching",
+        //        -6 => "SED_LOCKED",
+        //        -9 => "rwError",
+        //        _ => "Unknown"
+        //    };
+        //    return resultStatus;
+        //}
 
         // StoragePoolStatus :
         // Ready AND Degraded

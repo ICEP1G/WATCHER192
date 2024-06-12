@@ -10,6 +10,7 @@ using Newtonsoft.Json.Linq;
 using Serilog;
 using System;
 using System.Configuration;
+using System.IO;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Timers;
@@ -130,6 +131,11 @@ namespace WATCHER192.Agent // Note: actual namespace depends on the project name
                     //---------------------------------------------------------------------------------------------//
                     // Get all the devices snapshot from their configuration files
                     DirectoryInfo deviceSnapshotDirectory = new(AppContext.BaseDirectory + "DevicesSnapshotFiles");
+                    if (!deviceSnapshotDirectory.Exists)
+                    {
+                        Directory.CreateDirectory(deviceSnapshotDirectory.FullName);
+                    }
+
                     FileInfo[] deviceConfigFiles = deviceSnapshotDirectory.GetFiles();
 
                     // Instanciate the DeviceFactory service directly from the host

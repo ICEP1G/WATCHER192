@@ -15,11 +15,11 @@ namespace WATCHER192.Agent.Devices
     /// </summary>
     public class NAS : Device
     {
-        protected  INAS_StrategyService _strategyService;
-        public INAS_StrategyService StrategyService
+        [JsonIgnore]
+        public INAS_StrategyService StrategyService;
+
+        public NAS()
         {
-            get { return _strategyService; }
-            set { _strategyService = value; }
         }
 
         public NAS(int id, string name, string deviceType, string brand, string model, IDeviceConfiguration deviceConfiguration,  INAS_StrategyService strategyService) : base(id, name, deviceType)
@@ -28,7 +28,7 @@ namespace WATCHER192.Agent.Devices
             Model = model;
             DeviceConfiguration = deviceConfiguration;
 
-            _strategyService = strategyService;
+            StrategyService = strategyService;
         }
 
         [JsonProperty(Order = 1)]
@@ -60,7 +60,7 @@ namespace WATCHER192.Agent.Devices
 
         public async Task SetStoragePoolsInfo()
         {
-            StoragePools = await _strategyService.GetStoragePoolsInfo();
+            StoragePools = await StrategyService.GetStoragePoolsInfo();
         }
 
 

@@ -9,6 +9,7 @@ using WATCHER192.Agent.Devices.DeviceConfigurations;
 using WATCHER192.Agent.Devices.DeviceConfigurations.NAS_DeviceConfigurations;
 using WATCHER192.Agent.Devices.DeviceConfigurations.ServerBay_DeviceConfigurations.ServerBay_DELL_DeviceConfiguration;
 using WATCHER192.Agent.Exceptions;
+using WATCHER192.Agent.Helpers;
 using WATCHER192.Agent.Services.StrategyServices.NAS_StrategyServices;
 using WATCHER192.Agent.Services.StrategyServices.ServerBay_StrategyServices;
 using WATCHER192.Shared.DTOs.AgentConfiguration;
@@ -98,10 +99,8 @@ namespace WATCHER192.Agent.Services
                     qnapConfig.SnmpPort = int.Parse(Console.ReadLine());
                     Console.WriteLine("Please enter the Community (It can be identified by 'User name' on the device)");
                     qnapConfig.SnmpCommunity = Console.ReadLine();
-                    Console.WriteLine("Please enter the identification password");
-                    qnapConfig.SnmpPassword = Console.ReadLine();
-                    Console.WriteLine("Please enter the privacy password");
-                    qnapConfig.SnmpPrivPassword = Console.ReadLine();
+                    qnapConfig.SnmpPassword = PasswordHelper.EnterPassword("Please enter the identification password");
+                    qnapConfig.SnmpPrivPassword = PasswordHelper.EnterPassword("Please enter the privacy password");
 
                     // HTTP configuration
                     Console.WriteLine("Now let's configure the HTTP connection to the device...");
@@ -109,8 +108,7 @@ namespace WATCHER192.Agent.Services
                     qnapConfig.HttpAddress = Console.ReadLine();
                     Console.WriteLine("Please enter the username");
                     qnapConfig.UserName = Console.ReadLine();
-                    Console.WriteLine("Please enter the password");
-                    qnapConfig.Password = Convert.ToBase64String(Encoding.UTF8.GetBytes(Console.ReadLine()));
+                    qnapConfig.Password = Convert.ToBase64String(Encoding.UTF8.GetBytes(PasswordHelper.EnterPassword("Please enter the password")));
 
                     // Check that all fields are filled, if not display the issue to the user
                     var context = new ValidationContext(qnapConfig, serviceProvider: null, items: null);

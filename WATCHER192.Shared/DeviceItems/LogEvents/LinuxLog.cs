@@ -10,6 +10,6 @@ namespace WATCHER192.Shared.DeviceItems.LogEvents
     public class LinuxLog : OSlog
     {
 
-        public string OSType { get; init; } = "Linux";
+        public override string OSType { get; init; } = "Linux";
     }
 }

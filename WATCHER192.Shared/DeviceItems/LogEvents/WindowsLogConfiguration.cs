@@ -14,7 +14,7 @@ namespace WATCHER192.Shared.DeviceItems.LogEvents
             
         }
 
-        public string OSType { get; init; } = "Windows";
+        public override string OSType { get; init; } = "Windows";
         public override string Label { get; set; }
         public override DateTime CreationDate { get; set; }
         public override List<NotificationConfiguration> NotificationConfigurations { get; set; } = new();

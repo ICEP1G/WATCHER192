@@ -19,6 +19,7 @@ namespace WATCHER192.Shared.DeviceItems.LogEvents
     [JsonConverter(typeof(OSLogConfigurationConverter))]
     public abstract class OSLogConfiguration
     {
+        public abstract string OSType { get; init; }
         public abstract string Label { get; set; }
         public abstract DateTime CreationDate { get; set; }
         public abstract List<NotificationConfiguration> NotificationConfigurations { get; set; }
@@ -50,7 +51,7 @@ namespace WATCHER192.Shared.DeviceItems.LogEvents
             }
             else
             {
-                throw new NotImplementedException("Unknown log configuration type");
+                throw new NotImplementedException("Unknown LogConfiguration type");
             }
         }
 

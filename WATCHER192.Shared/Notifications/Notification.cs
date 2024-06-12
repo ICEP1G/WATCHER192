@@ -13,7 +13,7 @@ namespace WATCHER192.Shared.Notifications
         public string DeviceId { get; set; }
         public string DeviceName { get; set; }
         public string DeviceType { get; set; }
-        public string Type { get; set; }
+        public string NotificationType { get; set; }
         public string DeviceItem { get; set; }
         public string Title { get; set; }
         public string Message { get; set; }

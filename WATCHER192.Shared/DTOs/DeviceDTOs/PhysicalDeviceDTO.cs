@@ -14,7 +14,7 @@ namespace WATCHER192.Shared.DTOs.DeviceDTOs
         }
 
 
-        public List<StorageGroupController> StorageGroupControllers { get; set; } = new(); // Used when RAID configuration is set for HardDrives with the  Windows or Linux tool
+        public List<RAIDController> StorageGroupControllers { get; set; } = new(); // Used when RAID configuration is set for HardDrives with the  Windows or Linux tool
         public List<HardDrive> HardDrives { get; set; } = new();
         public List<ServerBayDTO> LinkableServerBays { get; set; } = new();
     }

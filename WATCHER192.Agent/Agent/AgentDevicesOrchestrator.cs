@@ -29,7 +29,8 @@ namespace WATCHER192.Agent.Agent
             _localAgentConfig = localAgentConfig;
             _serviceScopeFactory = serviceScopeFactory;
 
-            _periodicTimer = new(TimeSpan.FromSeconds(_localAgentConfig.retrievalInfosInterval));
+            //_periodicTimer = new(TimeSpan.FromSeconds(_localAgentConfig.retrievalInfosInterval));
+            _periodicTimer = new(TimeSpan.FromSeconds(5));
             _deviceSnapshots = deviceSnapshots;
         }
 

@@ -13,6 +13,12 @@ namespace WATCHER192.Shared.DeviceItems.Users
     [JsonConverter(typeof(OSUserConverter))]
     public abstract class OSUser
     {
+        public OSUser()
+        {
+        }
+
+        public abstract string OSType { get; init; }
+
     }
 
 
@@ -40,7 +46,7 @@ namespace WATCHER192.Shared.DeviceItems.Users
             }
             else
             {
-                throw new NotImplementedException("Unknown log configuration type");
+                throw new NotImplementedException("Unknown User type");
             }
         }
 

@@ -13,6 +13,6 @@ namespace WATCHER192.Agent.Devices.DeviceConfigurations.ServerBay_DeviceConfigur
             
         }
 
-
+        public string DeviceDescription { get; set; }
     }
 }

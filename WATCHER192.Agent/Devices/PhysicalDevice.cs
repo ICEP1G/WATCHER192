@@ -51,7 +51,7 @@ namespace WATCHER192.Agent.Devices
         [JsonProperty(Order = 16)]
         public List<StoragePool> StoragePools { get; set; } = new(); // Used when a StoragePool is created in the "storage space manager" in order to create RAID configuration instead of the "Disk Manager"
         [JsonProperty(Order = 17)]
-        public List<StorageGroupController> StorageGroupControllers { get; set; } = new(); // Used when RAID configuration is set for HardDrives with the "Disk Manager"
+        public List<RAIDController> RAIDControllers { get; set; } = new(); // Used when RAID configuration is set for HardDrives with the "Disk Manager"
         [JsonProperty(Order = 18)]
         public List<ServerBay> LinkableServerBays { get; set; } = new();
 
@@ -74,9 +74,9 @@ namespace WATCHER192.Agent.Devices
         {
             if (LinkableServerBays.Count <= 0)
             {
-                List<HardDrive> retrievedHardDrives = _strategyService.GetHardDrivesInfo();
-                DeviceCompareService.CompareHardDrive(retrievedHardDrives, HardDrives);
-                //HardDrives = _strategyService.GetHardDrivesInfo();
+                List<HardDrive> retrievedHardDrives = StrategyService.GetHardDrivesInfo();
+                HardDrives = DeviceCompareService.CompareHardDrives(HardDrives, retrievedHardDrives, DeviceType);
+
 
                 //List<HardDrive> newHardDrives = _strategyService.GetHardDrivesInfo();
                 //// TODO : Implémenter la tache de comparaison avec le snapshot initial ou celui de cette instance (a définir)

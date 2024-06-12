@@ -9,7 +9,7 @@ namespace WATCHER192.Shared.DeviceItems.LogEvents
 {
     public class LinuxLogConfiguration : OSLogConfiguration
     {
-        public string OSType { get; init; } = "Linux";
+        public override string OSType { get; init; } = "Linux";
         public override string Label { get; set; }
         public List<string> LinuxEventContentInfo { get; set; }
         public override DateTime CreationDate { get; set; }

@@ -143,9 +143,9 @@ namespace WATCHER192.Shared.Services
                             switch (model) // Model
                             {
                                 case "TS-431P":
-                                    NAS_QNAP_Configuration qnapConfig = jsonDevice["NAS_QNAP_Configuration"].ToObject<NAS_QNAP_Configuration>();
+                                    NAS_QNAP_Configuration qnapConfig = jsonDevice["DeviceConfiguration"].ToObject<NAS_QNAP_Configuration>();
                                     NAS_QNAP_StrategyService qnapStategy = new(qnapConfig);
-                                    NAS nas = new(id, name, deviceType, brand, model, qnapConfig, qnapStategy);
+                                    NAS nas = JsonConvert.DeserializeObject<NAS>(jsonDevice.ToString());
                                     nas.StrategyService = qnapStategy;
                                     return nas;
                                 default:

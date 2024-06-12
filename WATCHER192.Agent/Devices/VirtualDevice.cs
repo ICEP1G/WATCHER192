@@ -7,6 +7,7 @@ using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
 using WATCHER192.Agent.Devices.DeviceConfigurations;
+using WATCHER192.Agent.Services;
 using WATCHER192.Agent.Services.StrategyServices.PhysicalAndVirtual_StrategyServices;
 using WATCHER192.Shared.DeviceItems;
 using WATCHER192.Shared.DeviceItems.LogEvents;
@@ -18,12 +19,8 @@ namespace WATCHER192.Agent.Devices
 {
     public class VirtualDevice : Device
     {
-        protected IOSRelated_StrategyService _strategyService;
-        public IOSRelated_StrategyService StrategyService
-        {
-            get { return _strategyService; }
-            set { _strategyService = value; }
-        }
+        [JsonIgnore]
+        public IOSRelated_StrategyService StrategyService;
 
         public VirtualDevice()
         {
@@ -36,7 +33,7 @@ namespace WATCHER192.Agent.Devices
             Distribution = distribution;
             ServerOrComputer = serverOrComputer;
 
-            _strategyService = strategyService;
+            StrategyService = strategyService;
         }
 
 
@@ -93,26 +90,26 @@ namespace WATCHER192.Agent.Devices
 
         protected void SetDiskPartition()
         {
-            DiskPartitions.Clear();
-            DiskPartitions = _strategyService.GetDiskPartitionsInfo();
+            List<DiskPartition> retrievedPartitions = StrategyService.GetDiskPartitionsInfo();
+            DiskPartitions = DeviceCompareService.CompareDiskPartitions(DiskPartitions, retrievedPartitions);
         }
 
         protected void SetVolumes()
         {
-            Volumes.Clear();
-            Volumes = _strategyService.GetVolumesinfo();
+            List<Volume> retrievedVolumes = StrategyService.GetVolumesinfo();
+            Volumes = DeviceCompareService.CompareVolumes(Volumes, retrievedVolumes, DeviceType);
         }
 
         protected void SetUsers()
         {
             Users.Clear();
-            Users = _strategyService.GetUsersInfo();
+            Users = StrategyService.GetUsersInfo();
         }
 
         protected void SetUpdates()
         {
             Updates.Clear();
-            Updates = _strategyService.GetUpdatesInfo();
+            Updates = StrategyService.GetUpdatesInfo();
         }
 
 
@@ -127,7 +124,7 @@ namespace WATCHER192.Agent.Devices
         /// <param name="logsFiltersInfo"></param>
         protected void GetMonitoredLogs(List<OSLogConfiguration> logsConfiguration)
         {
-            List<OSlog> logs = _strategyService.GetLogsInfo(logsConfiguration);
+            List<OSlog> logs = StrategyService.GetLogsInfo(logsConfiguration);
             if (logs is not null || logs.Count > 0)
             {
 

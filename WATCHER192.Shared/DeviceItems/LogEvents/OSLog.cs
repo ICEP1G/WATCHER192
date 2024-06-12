@@ -16,6 +16,12 @@ namespace WATCHER192.Shared.DeviceItems.Logs
     [JsonConverter(typeof(OSLogConverter))]
     public abstract class OSlog
     {
+        public OSlog()
+        {
+            
+        }
+
+        public abstract string OSType { get; init; }
     }
 
 
@@ -44,7 +50,7 @@ namespace WATCHER192.Shared.DeviceItems.Logs
             }
             else
             {
-                throw new NotImplementedException("Unknown log configuration type");
+                throw new NotImplementedException("Unknown Log type");
             }
         }
 

@@ -14,8 +14,12 @@ namespace WATCHER192.Shared.DeviceItems.Updates
     [JsonConverter(typeof(OSUpdateConverter))]
     public abstract class OSUpdate
     {
-    }
+        public OSUpdate()
+        {
+        }
 
+        public abstract string OSType { get; init; }
+    }
 
 
     /// <summary>
@@ -42,7 +46,7 @@ namespace WATCHER192.Shared.DeviceItems.Updates
             }
             else
             {
-                throw new NotImplementedException("Unknown log configuration type");
+                throw new NotImplementedException("Unknown Update type");
             }
         }
 
@@ -53,5 +57,4 @@ namespace WATCHER192.Shared.DeviceItems.Updates
 
         public override bool CanWrite => false;
     }
-
 }
