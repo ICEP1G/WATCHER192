@@ -7,7 +7,7 @@ using WATCHER192.Shared.DeviceItems;
 
 namespace WATCHER192.Shared.DTOs.DeviceDTOs
 {
-    public abstract class DeviceDTO
+    public class DeviceDTO
     {
         public DeviceDTO(string name, string deviceType)
         {
@@ -15,9 +15,8 @@ namespace WATCHER192.Shared.DTOs.DeviceDTOs
             DeviceType = deviceType;
         }
 
-        public abstract string Name { get; set; }
-        public abstract string DeviceType { get; set; }
-        public abstract DeviceConfiguration DeviceConfiguration { get; set; }
+        public string Name { get; set; }
+        public string DeviceType { get; set; }
 
     }
 }

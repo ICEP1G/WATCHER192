@@ -9,11 +9,11 @@ namespace WATCHER192.Shared.DTOs.DeviceDTOs
     /// <summary>
     /// Represent a device which is a NAS (Network Attached Storage)
     /// </summary>
-    public class NASDTO : DeviceDTO
+    public class NASDTO
     {
 
 
-        public NASDTO(string name, string deviceType, string brand, string model) : base(name, deviceType)
+        public NASDTO(string name, string deviceType, string brand, string model)
         {
             Name = name;
             DeviceType = deviceType;
@@ -22,11 +22,10 @@ namespace WATCHER192.Shared.DTOs.DeviceDTOs
         }
 
 
-        public override string Name { get; set; }
-        public override string DeviceType { get; set; }
+        public string Name { get; set; }
+        public string DeviceType { get; set; }
         public string Brand { get; set; }
         public string Model { get; set; }
-        public override DeviceConfiguration DeviceConfiguration { get; set; }
 
         public List<StoragePool> StoragePools { get; set; }
 

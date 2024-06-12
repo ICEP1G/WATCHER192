@@ -364,3 +364,6 @@ FodyWeavers.xsd
 # AppSettings Configuration
 appsettings.*.json
 /WATCHER192.Agent/appsettings.json
+/WATCHER192.Server/appsettings.json
+/WATCHER192.Server/appsettings.*.json
+/WATCHER192.Server/W192_Server_log.txt

@@ -13,9 +13,9 @@ using WATCHER192.Shared.DeviceItems.Users;
 
 namespace WATCHER192.Shared.DTOs.DeviceDTOs
 {
-    public class VirtualDeviceDTO : DeviceDTO
+    public class VirtualDeviceDTO
     {
-        public VirtualDeviceDTO(string name, string deviceType, string operatingSystem, string distribution) : base(name, deviceType)
+        public VirtualDeviceDTO(string name, string deviceType, string operatingSystem, string distribution)
         {
 
             OperatingSystem = operatingSystem;
@@ -23,8 +23,8 @@ namespace WATCHER192.Shared.DTOs.DeviceDTOs
         }
 
 
-        public override string Name { get; set; }
-        public override string DeviceType { get; set; }
+        public string Name { get; set; }
+        public string DeviceType { get; set; }
         public string OperatingSystem { get; set; }
         public string Distribution { get; set; }
 
@@ -35,10 +35,9 @@ namespace WATCHER192.Shared.DTOs.DeviceDTOs
         public Network Network { get; set; }
         public List<OSUser> Users { get; set; } = new();
         public List<OSlog> Logs { get; set; } = new();
-        public List<LogConfiguration> LogConfigurations { get; set; } = new();
+        public List<OSLogConfiguration> LogConfigurations { get; set; } = new();
         public List<OSUpdate> Updates { get; set; } = new();
 
-        public override DeviceConfiguration DeviceConfiguration { get; set; }
 
 
     }

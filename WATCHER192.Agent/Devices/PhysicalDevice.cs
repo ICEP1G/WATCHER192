@@ -1,8 +1,10 @@
-﻿using System;
+﻿using Newtonsoft.Json;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using WATCHER192.Agent.Services;
 using WATCHER192.Agent.Services.StrategyServices.PhysicalAndVirtual_StrategyServices;
 using WATCHER192.Shared.DeviceItems;
 
@@ -12,6 +14,10 @@ namespace WATCHER192.Agent.Devices
     {
         private readonly bool _getSpecificInfoFromOSToo = false;
 
+        public PhysicalDevice()
+        {
+        }
+
         /// <summary>
         /// Instanciate the PhysicalDevice by choosing the correct service depending of the operating system of the device
         /// </summary>
@@ -20,7 +26,7 @@ namespace WATCHER192.Agent.Devices
         /// <param name="operatingSystem"></param>
         /// <param name="distribution"></param>
         /// <param name="osStrategyService"></param>
-        public PhysicalDevice(string name, string deviceType, string operatingSystem, string distribution, string serverOrComputer, IOSRelated_StrategyService osStrategyService) : base(name, deviceType, operatingSystem, distribution, serverOrComputer, osStrategyService)
+        public PhysicalDevice(int id,string name, string deviceType, string operatingSystem, string distribution, string serverOrComputer, IOSRelated_StrategyService osStrategyService) : base(id, name, deviceType, operatingSystem, distribution, serverOrComputer, osStrategyService)
         {
         }
 
@@ -33,28 +39,50 @@ namespace WATCHER192.Agent.Devices
         /// <param name="distribution"></param>
         /// <param name="osStrategyService"></param>
         /// <param name="linkableServerBays"></param>
-        public PhysicalDevice(string name, string deviceType, string operatingSystem, string distribution, string serverOrComputer, IOSRelated_StrategyService osStrategyService, List<ServerBay> linkableServerBays, bool getSpecificInfoFromOSToo) : base(name, deviceType, operatingSystem, distribution, serverOrComputer, osStrategyService)
+        public PhysicalDevice(int id, string name, string deviceType, string operatingSystem, string distribution, string serverOrComputer, IOSRelated_StrategyService osStrategyService, List<ServerBay> linkableServerBays, bool getSpecificInfoFromOSToo) : base(id, name, deviceType, operatingSystem, distribution, serverOrComputer, osStrategyService)
         {
             LinkableServerBays = linkableServerBays;
             _getSpecificInfoFromOSToo = getSpecificInfoFromOSToo;
         }
 
 
-        public List<StoragePool> StoragePools { get; set; } = new(); // Used when a StoragePool is created in the "storage space manager" in order to create RAID configuration instead of the "Disk Manager"
-        public List<StorageGroupController> StorageGroupControllers { get; set; } = new(); // Used when RAID configuration is set for HardDrives with the "Disk Manager"
+        [JsonProperty(Order = 7)]
         public List<HardDrive> HardDrives { get; set; } = new();
+        [JsonProperty(Order = 16)]
+        public List<StoragePool> StoragePools { get; set; } = new(); // Used when a StoragePool is created in the "storage space manager" in order to create RAID configuration instead of the "Disk Manager"
+        [JsonProperty(Order = 17)]
+        public List<RAIDController> RAIDControllers { get; set; } = new(); // Used when RAID configuration is set for HardDrives with the "Disk Manager"
+        [JsonProperty(Order = 18)]
         public List<ServerBay> LinkableServerBays { get; set; } = new();
+
+
+        public override async Task SetOnlyNecessaryMonitoredInformations()
+        {
+            var harddriveTask = Task.Run(() => { SetHardDrives(); });
+            await Task.WhenAll(base.SetAllMonitoredInformations(), harddriveTask);
+        }
+
+
+        public override async Task SetAllMonitoredInformations()
+        {
+            var harddriveTask = Task.Run(() => { SetHardDrives(); });
+            await Task.WhenAll(base.SetAllMonitoredInformations(), harddriveTask);
+        }
 
 
         private void SetHardDrives()
         {
             if (LinkableServerBays.Count <= 0)
             {
-                List<HardDrive> newHardDrives = _strategyService.GetHardDrivesInfo();
-                // TODO : Implémenter la tache de comparaison avec le snapshot initial ou celui de cette instance (a définir)
-                // TODO : Modifier dans newHardDrives les disques durs qui ne sont plus détectés en changeant sa propriété booléenne IsDetected
-                HardDrives.Clear();
-                HardDrives = newHardDrives;
+                List<HardDrive> retrievedHardDrives = StrategyService.GetHardDrivesInfo();
+                HardDrives = DeviceCompareService.CompareHardDrives(HardDrives, retrievedHardDrives, DeviceType);
+
+
+                //List<HardDrive> newHardDrives = _strategyService.GetHardDrivesInfo();
+                //// TODO : Implémenter la tache de comparaison avec le snapshot initial ou celui de cette instance (a définir)
+                //// TODO : Modifier dans newHardDrives les disques durs qui ne sont plus détectés en changeant sa propriété booléenne IsDetected
+                //HardDrives.Clear();
+                //HardDrives = newHardDrives;
             }
         }
 

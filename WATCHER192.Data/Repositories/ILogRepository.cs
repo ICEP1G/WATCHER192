@@ -3,10 +3,12 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using WATCHER192.Data.Model;
 
-namespace WATCHER192.Agent.Devices.DeviceSnapshots.NAS_Snapshots
+namespace WATCHER192.Data.Repositories
 {
-    public class NAS_QNAP_Snapshot : IDeviceSnapshot
+    public interface ILogRepository : IRepository<Log>
     {
     }
+
 }

@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Newtonsoft.Json;
+using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
@@ -6,7 +7,7 @@ using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
 using WATCHER192.Agent.Devices.DeviceConfigurations;
-using WATCHER192.Agent.Devices.DeviceSnapshots;
+using WATCHER192.Agent.Services;
 using WATCHER192.Agent.Services.StrategyServices.PhysicalAndVirtual_StrategyServices;
 using WATCHER192.Shared.DeviceItems;
 using WATCHER192.Shared.DeviceItems.LogEvents;
@@ -18,68 +19,116 @@ namespace WATCHER192.Agent.Devices
 {
     public class VirtualDevice : Device
     {
-        protected readonly IOSRelated_StrategyService _strategyService;
-        public VirtualDevice(string name, string deviceType, string operatingSystem, string distribution, string serverOrComputer, IOSRelated_StrategyService strategyService) : base(name, deviceType)
+        [JsonIgnore]
+        public IOSRelated_StrategyService StrategyService;
+
+        public VirtualDevice()
+        {
+        }
+
+        public VirtualDevice(int id, string name, string deviceType, string operatingSystem, string distribution, string serverOrComputer, IOSRelated_StrategyService strategyService) : base(id, name, deviceType)
         {
 
             OperatingSystem = operatingSystem;
             Distribution = distribution;
             ServerOrComputer = serverOrComputer;
 
-            _strategyService = strategyService;
+            StrategyService = strategyService;
         }
 
 
+        [JsonProperty(Order = 1)]
+        public override int Id { get; set; }
+        [JsonProperty(Order = 2)]
         public override string Name { get; set; }
+        [JsonProperty(Order = 3)]
         public override string DeviceType { get; set; }
+        [JsonProperty(Order = 4)]
         public string OperatingSystem { get; set; }
+        [JsonProperty(Order = 5)]
         public string Distribution { get; set; }
+        [JsonProperty(Order = 6)]
         public string ServerOrComputer { get; set; }
 
+        [JsonProperty(Order = 8)]
         public List<DiskPartition> DiskPartitions { get; set; } = new();
+        [JsonProperty(Order = 9)]
         public List<Volume> Volumes { get; set; } = new();
+        [JsonProperty(Order = 10)]
         public CPU CPU { get; set; }
+        [JsonProperty(Order = 11)]
         public RAM RAM { get; set; }
+        [JsonProperty(Order = 12)]
         public Network Network { get; set; }
+        [JsonProperty(Order = 13)]
         public List<OSUser> Users { get; set; } = new();
-        public List<OSlog> Logs { get; set; } = new();
-        public List<LogConfiguration> LogConfigurations { get; set; } = new();
+        [JsonProperty(Order = 14)]
+        public List<OSLogConfiguration> LogConfigurations { get; set; } = new();
+        [JsonProperty(Order = 15)]
         public List<OSUpdate> Updates { get; set; } = new();
 
 
-        private void SetDiskPartition()
+        public override async Task SetOnlyNecessaryMonitoredInformations()
         {
-            DiskPartitions.Clear();
-            DiskPartitions = _strategyService.GetDiskPartitionsInfo();
+            var partitionsTask = Task.Run(() => { SetDiskPartition(); });
+            var volumesTask = Task.Run(() => { SetVolumes(); });
+
+            await Task.WhenAll(partitionsTask, volumesTask);
         }
 
-        private void SetVolumes()
+
+        public override async Task SetAllMonitoredInformations()
         {
-            Volumes.Clear();
-            Volumes = _strategyService.GetVolumesinfo();
+            var partitionsTask =    Task.Run(() => { SetDiskPartition(); });
+            var volumesTask =       Task.Run(() => { SetVolumes(); });
+            var usersTask =         Task.Run(() => { SetUsers(); });
+            var updateTask =        Task.Run(() => { SetUpdates(); });
+
+            await Task.WhenAll(partitionsTask, volumesTask, usersTask, updateTask);
         }
 
-        private void SetUsers()
+
+        protected void SetDiskPartition()
+        {
+            List<DiskPartition> retrievedPartitions = StrategyService.GetDiskPartitionsInfo();
+            DiskPartitions = DeviceCompareService.CompareDiskPartitions(DiskPartitions, retrievedPartitions);
+        }
+
+        protected void SetVolumes()
+        {
+            List<Volume> retrievedVolumes = StrategyService.GetVolumesinfo();
+            Volumes = DeviceCompareService.CompareVolumes(Volumes, retrievedVolumes, DeviceType);
+        }
+
+        protected void SetUsers()
         {
             Users.Clear();
-            Users = _strategyService.GetUsersInfo();
+            Users = StrategyService.GetUsersInfo();
         }
 
-        private void SetLogs(List<Tuple<string, string>> logsFiltersInfo)
-        {
-            Logs.Clear();
-            Logs = _strategyService.GetLogsInfo(logsFiltersInfo);
-        }
-
-        private void SetUpdates()
+        protected void SetUpdates()
         {
             Updates.Clear();
-            Updates = _strategyService.GetUpdatesInfo();
+            Updates = StrategyService.GetUpdatesInfo();
         }
 
 
-        private void SetLogConfigurations(List<LogConfiguration> logConfigurations)
+        protected void SetLogConfigurations(List<OSLogConfiguration> logConfigurations)
         {
+
+        }
+
+        /// <summary>
+        /// This method doesn't assign logs to the device, instead it's retrieve all configured log monitored from the user and send it to the database
+        /// </summary>
+        /// <param name="logsFiltersInfo"></param>
+        protected void GetMonitoredLogs(List<OSLogConfiguration> logsConfiguration)
+        {
+            List<OSlog> logs = StrategyService.GetLogsInfo(logsConfiguration);
+            if (logs is not null || logs.Count > 0)
+            {
+
+            }
 
         }
 

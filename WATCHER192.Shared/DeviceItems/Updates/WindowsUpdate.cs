@@ -8,6 +8,7 @@ namespace WATCHER192.Shared.DeviceItems.Updates
 {
     public class WindowsUpdate : OSUpdate
     {
+        public override string OSType { get; init; } = "Windows";
         public string Title { get; set; }
         public string Description { get; set; }
         public string Id { get; set; }
