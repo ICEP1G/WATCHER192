@@ -76,7 +76,7 @@ namespace WATCHER192.Agent.Agent
         public async Task StartDevicesOrchestrator(HubConnection hubConnection)
         {
             Console.WriteLine(DateTime.Now.ToString() + " | start sending the message");
-            hubConnection.InvokeAsync("SendMessage", "Hello from the console application!" + DateTime.Now.ToString());
+            hubConnection?.InvokeAsync("SendMessage", "Hello from the console application! " + DateTime.Now.ToString());
             Console.WriteLine(DateTime.Now.ToString() + " | message was send end");
 
             foreach (Device device in _deviceSnapshots.DeviceSnapshotList)

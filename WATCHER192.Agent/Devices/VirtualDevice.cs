@@ -93,13 +93,13 @@ namespace WATCHER192.Agent.Devices
         protected void SetDiskPartition()
         {
             List<DiskPartition> retrievedPartitions = StrategyService.GetDiskPartitionsInfo();
-            DiskPartitions = DeviceCompareService.CompareDiskPartitions(DiskPartitions, retrievedPartitions);
+            DiskPartitions = DeviceItemsCompareService.CompareDiskPartitions(DiskPartitions, retrievedPartitions);
         }
 
         protected void SetVolumes()
         {
             List<Volume> retrievedVolumes = StrategyService.GetVolumesinfo();
-            Volumes = DeviceCompareService.CompareVolumes(Volumes, retrievedVolumes, DeviceType);
+            Volumes = DeviceItemsCompareService.CompareVolumes(Volumes, retrievedVolumes, DeviceType);
         }
 
         protected void SetUsers()

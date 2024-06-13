@@ -14,7 +14,7 @@ namespace WATCHER192.Agent.Services
     /// <summary>
     /// A static service which allow to compare two equivalents list of elements from the same device
     /// </summary>
-    public static class DeviceCompareService
+    public static class DeviceItemsCompareService
     {
 
         /// <summary>

@@ -77,7 +77,7 @@ namespace WATCHER192.Agent.Devices
             if (LinkableServerBays.Count <= 0)
             {
                 List<HardDrive> retrievedHardDrives = StrategyService.GetHardDrivesInfo();
-                HardDrives = DeviceCompareService.CompareHardDrives(HardDrives, retrievedHardDrives, DeviceType);
+                HardDrives = DeviceItemsCompareService.CompareHardDrives(HardDrives, retrievedHardDrives, DeviceType);
 
             }
         }

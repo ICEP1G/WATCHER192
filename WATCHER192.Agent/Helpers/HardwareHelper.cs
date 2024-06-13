@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using WATCHER192.Agent.Exceptions;
+using WATCHER192.Shared.DeviceItems;
 
 namespace WATCHER192.Agent.Helpers
 {
@@ -14,9 +16,9 @@ namespace WATCHER192.Agent.Helpers
         {
             string resultStatus = number switch
             {
-                0 => "Healthy",
+                0 => "Good",
                 1 => "Warning",
-                2 => "UnHealthy",
+                2 => "Predictive Failure",
                 5 => "Unknown",
                 _ => "Unknown"
             };
@@ -50,6 +52,72 @@ namespace WATCHER192.Agent.Helpers
                 _ => "Unknown"
             };
             return resultStatus;
+        }
+
+
+        public static string AssignRAIDHealthStatus(int originalHardDriveCount, int onlineHardDriveCount, int raidLevel)
+        {
+            switch (raidLevel)
+            {
+                case 0:
+                    // RAID 0 doesn't have data redundancy so it will be failed even if one disk is missing
+                    if (onlineHardDriveCount < originalHardDriveCount)
+                        return "Failed";
+                    else
+                        return "Good";
+                case 1:
+                    // RAID 1 can tolerate the loss of one disk before considered as failed
+                    if (onlineHardDriveCount < originalHardDriveCount - 1)
+                        return "Failed";
+                    else if (onlineHardDriveCount < originalHardDriveCount)
+                        return "Degraded";
+                    else
+                        return "Good";
+                case 5:
+                    // RAID 5 can tolerate the loss of one disk before considered as failed
+                    if (onlineHardDriveCount < originalHardDriveCount - 1)
+                        return "Failed";
+                    else if (onlineHardDriveCount < originalHardDriveCount)
+                        return "Degraded";
+                    else
+                        return "Good";
+                case 6:
+                    // RAID 6 can tolerate the loss of two disks before considered as failed
+                    if (onlineHardDriveCount < originalHardDriveCount - 2)
+                        return "Failed";
+                    else if (onlineHardDriveCount < originalHardDriveCount)
+                        return "Degraded";
+                    else
+                        return "Good";
+                case 10:
+                    // RAID 10 can tolerate the loss of two disks before considered as failed
+                    if (onlineHardDriveCount < originalHardDriveCount - 2)
+                        return "Failed";
+                    else if (onlineHardDriveCount < originalHardDriveCount)
+                        return"Degraded";
+                    else
+                        return "Good";
+                case 50:
+                    // RAID 50 can tolerate the loss of 1/6 of the disks before considered as failed
+                    int minRAID50RequiredDisks = originalHardDriveCount - (originalHardDriveCount / 6);
+                    if (onlineHardDriveCount < minRAID50RequiredDisks)
+                        return "Failed";
+                    else if (onlineHardDriveCount < originalHardDriveCount)
+                        return "Degraded";
+                    else
+                        return "Good";
+                case 60:
+                    // RAID 60 can tolerate the loss of 1/4 of the disks before considered as failed
+                    int minRAID60RequiredDisks = originalHardDriveCount - (originalHardDriveCount / 4);
+                    if (onlineHardDriveCount < minRAID60RequiredDisks)
+                        return "Failed";
+                    else if (onlineHardDriveCount < originalHardDriveCount)
+                        return "Degraded";
+                    else
+                        return "Good";
+                default:
+                    throw new RAIDTypeException($"Impossible to determine the RAID health status for the RAID {raidLevel} level");
+            }
         }
 
 

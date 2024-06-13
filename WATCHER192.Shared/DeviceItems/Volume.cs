@@ -16,6 +16,7 @@ namespace WATCHER192.Shared.DeviceItems
         public char? Letter { get; set; }
         public float Size { get; set; }
         public float? RemainingSpace { get; set; }
+        public string RAIDHealthStatus { get; set; }
         public string HealthStatus { get; set; }
         public bool IsOnline { get; set; } = true;
         public List<NotificationConfiguration> NotificationConfigurations { get; set; } = new();
