@@ -7,6 +7,7 @@ using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
 using WATCHER192.Agent.Devices.DeviceConfigurations;
+using WATCHER192.Agent.Helpers;
 using WATCHER192.Agent.Services;
 using WATCHER192.Agent.Services.StrategyServices.PhysicalAndVirtual_StrategyServices;
 using WATCHER192.Shared.DeviceItems;

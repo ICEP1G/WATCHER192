@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Text;
 using System.Threading.Tasks;
 using WATCHER192.Agent.Devices.DeviceConfigurations;
+using WATCHER192.Agent.Services;
 using WATCHER192.Agent.Services.StrategyServices.NAS_StrategyServices;
 using WATCHER192.Agent.Services.StrategyServices.PhysicalAndVirtual_StrategyServices;
 using WATCHER192.Shared.DeviceItems;
@@ -49,18 +50,32 @@ namespace WATCHER192.Agent.Devices
 
         public override async Task SetSnapShotMonitoredInformations()
         {
-            await SetStoragePoolsInfo();
+            StoragePools = await StrategyService.GetStoragePoolsInfo();
         }
 
-        public override Task SetAllMonitoredInformations()
+        public override async Task SetAllMonitoredInformations()
         {
-            throw new NotImplementedException();
+            await SetStoragePoolsInfo();
+
         }
 
 
         public async Task SetStoragePoolsInfo()
         {
-            StoragePools = await StrategyService.GetStoragePoolsInfo();
+            List<StoragePool> retrievedStoragePools = await StrategyService.GetStoragePoolsInfo();
+
+            // Update the IsOnline state for each volume on each StoragePools
+            StoragePools.Join(retrievedStoragePools,
+                    actualPool => new { actualPool.Id, actualPool.Index, actualPool.Name },
+                    poolToCompare => new { poolToCompare.Id, poolToCompare.Index, poolToCompare.Name },
+                    (actualPool, poolToCompare) => new { Actual = actualPool, ToCompare = poolToCompare }).ToList()
+            .ForEach(pair =>
+            {
+                pair.Actual.RAIDHealthStatus = pair.ToCompare.RAIDHealthStatus;
+                pair.Actual.RemainingSpace = pair.ToCompare.RemainingSpace;
+                pair.Actual.Volumes = DeviceItemsCompareService.CompareVolumes(pair.Actual.Volumes, pair.ToCompare.Volumes, DeviceType);
+            });
+
         }
 
 

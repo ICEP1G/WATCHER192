@@ -12,6 +12,7 @@ using System.Text;
 using System.Threading.Tasks;
 using WATCHER192.Agent.Configuration;
 using WATCHER192.Agent.Devices;
+using WATCHER192.Agent.Helpers;
 
 namespace WATCHER192.Agent.Agent
 {
@@ -31,7 +32,7 @@ namespace WATCHER192.Agent.Agent
             _serviceScopeFactory = serviceScopeFactory;
 
             //_periodicTimer = new(TimeSpan.FromSeconds(_localAgentConfig.retrievalInfosInterval));
-            _periodicTimer = new(TimeSpan.FromSeconds(5));
+            _periodicTimer = new(TimeSpan.FromSeconds(10));
             _deviceSnapshots = deviceSnapshots;
         }
 
@@ -54,15 +55,14 @@ namespace WATCHER192.Agent.Agent
                 {
                     Console.WriteLine(message);
                 });
-
                 await hubConnection.StartAsync();
-                
 
 
                 while (await _periodicTimer.WaitForNextTickAsync(cancellationToken) && !cancellationToken.IsCancellationRequested)
                 {
                     await StartDevicesOrchestrator(hubConnection);
                 }
+
             }
             catch (Exception ex)
             {
@@ -73,20 +73,38 @@ namespace WATCHER192.Agent.Agent
         }
 
 
+        /// <summary>
+        /// Start the monitoring of each installed device on this agent
+        /// </summary>
+        /// <param name="hubConnection"></param>
+        /// <returns></returns>
         public async Task StartDevicesOrchestrator(HubConnection hubConnection)
         {
             Console.WriteLine(DateTime.Now.ToString() + " | start sending the message");
             hubConnection?.InvokeAsync("SendMessage", "Hello from the console application! " + DateTime.Now.ToString());
             Console.WriteLine(DateTime.Now.ToString() + " | message was send end");
 
+
+            List<Task> taskList = new();
             foreach (Device device in _deviceSnapshots.DeviceSnapshotList)
             {
-                if (device is PhysicalDevice myPhysical)
-                {
-                    await myPhysical.SetAllMonitoredInformations();
-                }
+                taskList.Add(Task.Run(() => { device.SetAllMonitoredInformations(); }));
             }
 
+            try
+            {
+                await Task.WhenAll(taskList);
+            }
+            catch (Exception ex)
+            {
+                Log.Error("An error occured during the monitoring of a device : \n {errorStackTrace}", ex.Message);
+                Console.WriteLine($"An error occured during the monitoring of a device");
+                //Log.Error("An error occured during the monitoring of the {deviceType} {deviceName} : \n {errorStackTrace}", device.DeviceType, device.Name, ex.Message);
+                //Console.WriteLine($"An error occured during the monitoring of the {device.DeviceType} {device.Name}");
+            }
+            
+
+            _deviceSnapshots.DeviceSnapshotList.ForEach(ds => DeviceHelper.OverrideDeviceSnapshot(ds));
         }
 
 

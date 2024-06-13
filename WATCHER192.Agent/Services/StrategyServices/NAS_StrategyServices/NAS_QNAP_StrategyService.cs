@@ -261,10 +261,10 @@ namespace WATCHER192.Agent.Services.StrategyServices.NAS_StrategyServices
         {
             string w192HealthStatus = originalNASHealthStatus switch
             {
-                "good" => "Good",
-                "warning" => "Warning",
-                "abnormal" => "Predictive Failure",
-                "error" => "Failed",
+                "GOOD" => "Good",
+                "WARNING" => "Warning",
+                "ABNORMAL" => "Predictive Failure",
+                "ERROR" => "Failed",
                 _ => "Unknown"
             };
             return w192HealthStatus;

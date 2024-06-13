@@ -62,9 +62,9 @@ namespace WATCHER192.Agent.Services.StrategyServices.PhysicalAndVirtual_Strategy
                     {
                         IndexNumber = Convert.ToInt32(driveObj["DeviceId"]),
                         Model = driveObj["FriendlyName"].ToString(),
-                        Type = HardwareHelper.GetMSFT_PhysicalDisk_MediaType((UInt16)driveObj["MediaType"]),
+                        Type = DeviceHelper.GetMSFT_PhysicalDisk_MediaType((UInt16)driveObj["MediaType"]),
                         Size = GeneralHelper.ConvertByteToGB(driveObj["Size"].ToString()),
-                        HealthStatus = HardwareHelper.GetMSFT_PhysicalDisk_HealthStatus((UInt16)driveObj["HealthStatus"]),
+                        HealthStatus = DeviceHelper.GetMSFT_PhysicalDisk_HealthStatus((UInt16)driveObj["HealthStatus"]),
                         SerialNumber = SerialNumber
                     };
                     hardDrives.Add(hardDrive);
@@ -91,7 +91,7 @@ namespace WATCHER192.Agent.Services.StrategyServices.PhysicalAndVirtual_Strategy
                         VolumeLetter = partitionObj["DriveLetter"].ToString(),
                         HardDriveIndexNumber = Convert.ToInt32(partitionObj["DiskNumber"]),
                         Size = GeneralHelper.ConvertByteToGB(partitionObj["Size"].ToString()),
-                        OperationalStatus = HardwareHelper.GetMSFT_Partition_OperationalStatus((UInt16)partitionObj["OperationalStatus"]),
+                        OperationalStatus = DeviceHelper.GetMSFT_Partition_OperationalStatus((UInt16)partitionObj["OperationalStatus"]),
                         Bootable = Convert.ToBoolean(partitionObj["IsBoot"])
                     };
 

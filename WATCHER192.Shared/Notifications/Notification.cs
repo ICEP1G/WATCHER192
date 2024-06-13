@@ -17,6 +17,6 @@ namespace WATCHER192.Shared.Notifications
         public string DeviceItem { get; set; }
         public string Title { get; set; }
         public string Message { get; set; }
-        public DateTime DetectionDateOnAgent { get; set; }
+        public DateTime DetectionDateOnAgent { get; set; } = DateTime.Now;
     }
 }

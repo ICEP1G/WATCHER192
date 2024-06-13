@@ -1,14 +1,16 @@
-﻿using System;
+﻿using Newtonsoft.Json;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using WATCHER192.Agent.Devices;
 using WATCHER192.Agent.Exceptions;
 using WATCHER192.Shared.DeviceItems;
 
 namespace WATCHER192.Agent.Helpers
 {
-    public static class HardwareHelper
+    public static class DeviceHelper
     {
 
         // MSFT_PhysicalDisk
@@ -117,6 +119,24 @@ namespace WATCHER192.Agent.Helpers
                         return "Good";
                 default:
                     throw new RAIDTypeException($"Impossible to determine the RAID health status for the RAID {raidLevel} level");
+            }
+        }
+
+
+        /// <summary>
+        /// Override the snapshot file with the newly retrieved data
+        /// </summary>
+        /// <param name="device"></param>
+        /// <exception cref="DeviceSnapshotNotExistingException"></exception>
+        public static void OverrideDeviceSnapshot(Device device)
+        {
+            var jsonOption = new JsonSerializerSettings { Formatting = Formatting.Indented };
+            string filePath = Directory.GetCurrentDirectory() + $"\\DevicesSnapshotFiles\\{device.DeviceType}_{device.Name}_snapshot.json";
+            File.WriteAllText(filePath, JsonConvert.SerializeObject(device, jsonOption));
+
+            if (!File.Exists(filePath))
+            {
+                throw new DeviceSnapshotNotExistingException("No snapshot file found in the directory");
             }
         }
 
