@@ -195,7 +195,7 @@ namespace WATCHER192.Agent.Services
                 {
                     pair.Actual.Size = pair.ToCompare.Size;
                     pair.Actual.RemainingSpace = pair.ToCompare.RemainingSpace;
-                    pair.Actual.HealthStatus = pair.ToCompare.HealthStatus;
+                    pair.Actual.RAIDHealthStatus = pair.ToCompare.RAIDHealthStatus;
                 });
             }
 
@@ -216,7 +216,7 @@ namespace WATCHER192.Agent.Services
 
             if (actualRaidController.Id == raidControllerToCompare.Id && actualRaidController.Name == raidControllerToCompare.Name)
             {
-                actualRaidController.HealthStatus = raidControllerToCompare.HealthStatus;
+                actualRaidController.RAIDHealthStatus = raidControllerToCompare.RAIDHealthStatus;
             }
 
             return actualRaidController;
