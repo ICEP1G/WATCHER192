@@ -1,0 +1,98 @@
+:root {
+    --primaryColor: #3D3B4C;
+    --accentColor: #D35501;
+    --frameColor: #f3f3f3;
+    --backgroundColor: #EBEBEB;
+    --redColor: #DF3535;
+    --orangeColor: #EF9C39;
+    --greenColor: #30BF8C;
+    --blueColor: #2F849E;
+    --secondaryButtonColor: #5A586D;
+}
+
+/*------RESET------*/
+
+html, body, div, span, applet, object, iframe,
+h1, h2, h3, h4, h5, h6, p, blockquote, pre,
+a, abbr, acronym, address, big, cite, code,
+del, dfn, em, img, ins, kbd, q, s, samp,
+small, strike, strong, sub, sup, tt, var,
+b, u, i, center,
+dl, dt, dd, ol, ul, li,
+fieldset, form, label, legend,
+table, caption, tbody, tfoot, thead, tr, th, td,
+article, aside, canvas, details, embed,
+figure, figcaption, footer, header, hgroup,
+menu, nav, output, ruby, section, summary,
+time, mark, audio, video, button {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    font: inherit;
+    font-size: 14px;
+    vertical-align: baseline;
+}
+
+
+/*----------Poppins font----------*/
+@font-face {
+    font-family: 'Poppins Light';
+    src: url('../fonts/Poppins-Light.ttf');
+}
+@font-face {
+    font-family: 'Poppins Regular';
+    src: url('../fonts/Poppins-Regular.ttf');
+}
+@font-face {
+    font-family: 'Poppins Medium';
+    src: url('../fonts/Poppins-Medium.ttf');
+}
+@font-face {
+    font-family: 'Poppins SemiBold';
+    src: url('../fonts/Poppins-SemiBold.ttf');
+}
+@font-face {
+    font-family: 'Poppins Bold';
+    src: url('../fonts/Poppins-Bold.ttf');
+}
+
+/*----------Mulish font----------*/
+@font-face {
+    font-family: 'Mulish Regular';
+    src: url('../fonts/Mulish-Regular.ttf');
+}
+@font-face {
+    font-family: 'Mulish Medium';
+    src: url('../fonts/Mulish-Medium.ttf');
+}
+@font-face {
+    font-family: 'Mulish SemiBold';
+    src: url('../fonts/Mulish-SemiBold.ttf');
+}
+@font-face {
+    font-family: 'Mulish Bold';
+    src: url('../fonts/Mulish-Bold.ttf');
+}
+@font-face {
+    font-family: 'Mulish ExtraBold';
+    src: url('../fonts/Mulish-ExtraBold.ttf');
+}
+
+
+/*--------------------------------------------------------*/
+
+body {
+    /*position: fixed;*/
+    font-family: 'Poppins Regular';
+    color: var(--primaryColor);
+}
+
+h1 {
+    font-family: 'Mulish Bold';
+    font-size: 1.2rem;
+}
+
+h2 {
+    font-family: 'Poppins SemiBold';
+    font-size: 1rem;
+}

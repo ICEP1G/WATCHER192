@@ -16,6 +16,7 @@ using WATCHER192.Shared.DTOs.AgentConfiguration;
 using WATCHER192.Shared.DTOs.DeviceDTOs;
 using WATCHER192.Shared.Services;
 using Microsoft.Extensions.DependencyInjection;
+using WATCHER192.Agent.Configuration;
 
 namespace WATCHER192.Agent.Agent
 {
@@ -532,7 +533,7 @@ namespace WATCHER192.Agent.Agent
         private async Task<Device> RetrieveAllMonitoredElementFromTheFirstTime(Device device)
         {
             Console.WriteLine("Retrieving all monitored informations (please wait)...");
-            await device.SetOnlyNecessaryMonitoredInformations();
+            await device.SetSnapShotMonitoredInformations();
             return device;
         }
 

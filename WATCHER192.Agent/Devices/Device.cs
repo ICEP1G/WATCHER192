@@ -28,7 +28,7 @@ namespace WATCHER192.Agent.Devices
         public abstract string DeviceType { get; set; }
 
 
-        public abstract Task SetOnlyNecessaryMonitoredInformations();
+        public abstract Task SetSnapShotMonitoredInformations();
         public abstract Task SetAllMonitoredInformations();
 
         public virtual void SetNotificationConfigurations(List<NotificationConfiguration> notificationConfigurations)

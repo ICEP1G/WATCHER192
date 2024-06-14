@@ -1,5 +1,24 @@
 ﻿@inherits LayoutComponentBase
-<div class="page">
+
+<MudThemeProvider />
+<MudDialogProvider />
+<MudSnackbarProvider />
+
+<MudLayout >
+
+    <NavMenu />
+
+    <MudMainContent>
+        <MudContainer>
+            @Body
+        </MudContainer>
+    </MudMainContent>
+
+</MudLayout>
+
+
+
+@* <div class="page">
     <div class="sidebar">
         <NavMenu />
     </div>
@@ -14,3 +33,4 @@
         </article>
     </main>
 </div>
+ *@

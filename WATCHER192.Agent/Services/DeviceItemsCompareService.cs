@@ -14,7 +14,7 @@ namespace WATCHER192.Agent.Services
     /// <summary>
     /// A static service which allow to compare two equivalents list of elements from the same device
     /// </summary>
-    public static class DeviceCompareService
+    public static class DeviceItemsCompareService
     {
 
         /// <summary>
@@ -43,7 +43,7 @@ namespace WATCHER192.Agent.Services
             }
             else
             {
-                hardDrivesToCompare.ForEach(hd => { hd.IsOnline = true; });
+                actualHardDrives.ForEach(hd => { hd.IsOnline = true; });
             }
 
 
@@ -77,8 +77,6 @@ namespace WATCHER192.Agent.Services
         }
 
 
-
-
         /// <summary>
         /// Compare the newly retrieved partitions with the actual ones and assign them the correct values
         /// </summary>
@@ -95,7 +93,7 @@ namespace WATCHER192.Agent.Services
             }
             else
             {
-                partitionsToCompare.ForEach(hd => { hd.IsOnline = true; });
+                actualPartitions.ForEach(hd => { hd.IsOnline = true; });
             }
 
 
@@ -141,7 +139,7 @@ namespace WATCHER192.Agent.Services
             }
             else
             {
-                VolumesToCompare.ForEach(v => { v.IsOnline = true; });
+                actualVolumes.ForEach(v => { v.IsOnline = true; });
             }
 
 
@@ -177,42 +175,52 @@ namespace WATCHER192.Agent.Services
         }
 
 
-        //public static List<StoragePool> CompareStoragePools(List<StoragePool> actualStoragePools, List<StoragePool> storagePoolsToCompare, string deviceType)
-        //{
-        //    foreach (StoragePool actualPool in actualStoragePools)
-        //    {
-        //        foreach (StoragePool poolToCompare in storagePoolsToCompare)
-        //        {
-        //            if (actualStoragePools.Count != storagePoolsToCompare.Count)
-        //            {
-        //                if (deviceType == "NAS")
-        //                {
-        //                    if (!(actualPool.Id == poolToCompare.Id && actualPool.Index == poolToCompare.Index))
-        //                    {
-        //                        actualPool.Size = poolToCompare.Size;
-        //                        actualPool.RemainingSpace = poolToCompare.RemainingSpace;
-        //                        actualPool.HealthStatus = poolToCompare.HealthStatus;
-        //                    }
-        //                }
-        //                else
-        //                {
-        //                    // Others devices don't have a letter assign to their volumes
-        //                    if (!(actualPool.Name == poolToCompare.Name))
-        //                    {
-        //                        actualPool.IsOnline = false;
-        //                    }
-        //                }
-        //            }
-        //            else
-        //            {
-        //                actualPool.IsOnline = true;
-        //            }
+        /// <summary>
+        /// Compare the newly retrieved storage pools with the actual ones and assign them the correct values
+        /// </summary>
+        /// <param name="actualStoragePools"></param>
+        /// <param name="storagePoolsToCompare"></param>
+        /// <param name="deviceType"></param>
+        /// <returns></returns>
+        public static List<StoragePool> CompareStoragePools(List<StoragePool> actualStoragePools, List<StoragePool> storagePoolsToCompare, string deviceType)
+        {
+            if (actualStoragePools.Count > 0)
+            {
+                // Update the properties of the actual storage pools from the monitored device
+                actualStoragePools.Join(storagePoolsToCompare,
+                        actualPool => new { actualPool.Id, actualPool.Index, actualPool.Name },
+                        poolToCompare => new { poolToCompare.Id, poolToCompare.Index, poolToCompare.Name },
+                        (actualPool, poolToCompare) => new { Actual = actualPool, ToCompare = poolToCompare }).ToList()
+                .ForEach(pair =>
+                {
+                    pair.Actual.Size = pair.ToCompare.Size;
+                    pair.Actual.RemainingSpace = pair.ToCompare.RemainingSpace;
+                    pair.Actual.RAIDHealthStatus = pair.ToCompare.RAIDHealthStatus;
+                });
+            }
+
+            return actualStoragePools;
+        }
 
 
-        //        }
-        //    }
-        //    return actualStoragePools;
-        //}
+        /// <summary>
+        /// Compare the newly retrieved RAID Controller with the actual and assign it the correct value
+        /// </summary>
+        /// <param name="actualRaidController"></param>
+        /// <param name="raidControllerToCompare"></param>
+        /// <param name="deviceType"></param>
+        /// <returns></returns>
+        public static RAIDController CompareRAIDController(RAIDController actualRaidController, RAIDController raidControllerToCompare, string deviceType)
+        {
+            // Update the properties of the actual storage pools from the monitored device
+
+            if (actualRaidController.Id == raidControllerToCompare.Id && actualRaidController.Name == raidControllerToCompare.Name)
+            {
+                actualRaidController.RAIDHealthStatus = raidControllerToCompare.RAIDHealthStatus;
+            }
+
+            return actualRaidController;
+        }
 
 
     }

@@ -367,3 +367,4 @@ appsettings.*.json
 /WATCHER192.Server/appsettings.json
 /WATCHER192.Server/appsettings.*.json
 /WATCHER192.Server/W192_Server_log.txt
+/WATCHER192.Agent/localagentconfiguration.json

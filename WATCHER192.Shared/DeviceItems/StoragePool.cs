@@ -17,10 +17,10 @@ namespace WATCHER192.Shared.DeviceItems
         public string Name { get; set; }
         public float Size { get; set; }
         public float? RemainingSpace { get; set; }
-        public string HealthStatus { get; set; }
+        public string RAIDHealthStatus { get; set; }
         public RAIDController RAIDController { get; set; }
         public List<HardDrive> HardDrives { get; set; }
         public List<Volume> Volumes { get; set; }
-        public List<NotificationConfiguration> NotificationConfiguration { get; set; }
+        public List<NotificationConfiguration> NotificationConfiguration { get; set; } = new();
     }
 }

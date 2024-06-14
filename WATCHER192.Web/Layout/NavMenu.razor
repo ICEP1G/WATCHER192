@@ -1,4 +1,42 @@
-﻿<div class="top-row ps-3 navbar navbar-dark">
+﻿@inject NavigationManager Navigation
+
+<MudPaper Width="200px" Style="overflow:hidden; position:relative;">
+    <MudDrawerContainer Class="mud-height-full">
+        <MudDrawer Elevation="0" Variant="@DrawerVariant.Persistent" Color="Color.Primary">
+            <MudDrawerHeader>
+                <MudText Typo="Typo.h6">WATCHER.192</MudText>
+            </MudDrawerHeader>
+            <MudNavMenu>
+                <MudNavLink Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.Dashboard" IconColor="Color.Inherit">Dashboard</MudNavLink>
+                <MudNavLink Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.LocalLibrary" IconColor="Color.Inherit">Library</MudNavLink>
+                <MudNavLink Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.People" IconColor="Color.Inherit">Community</MudNavLink>
+            </MudNavMenu>
+        </MudDrawer>
+    </MudDrawerContainer>
+</MudPaper>
+
+
+@* 
+<MudAppBar Color="Color.Primary" Fixed="false" Elevation="0">
+    <MudTabs Outlined="false" Color="Color.Primary" >
+        <MudTabPanel Text="Home" Icon="@Icons.Material.Filled.Home" @onclick="@(() => Navigation.NavigateTo("/"))" />
+        <MudTabPanel Text="Register" Icon="@Icons.Material.Filled.PersonAddAlt1"  />
+    </MudTabs>
+    <MudSpacer />
+    <AuthorizeView>
+        <Authorized>
+            Hello World from NavMenu
+        </Authorized>
+        <NotAuthorized>
+            <a href="authentication/login" style="font-weight: bold; color: white ">Log in</a>
+        </NotAuthorized>
+    </AuthorizeView>
+</MudAppBar> *@
+
+
+
+@* 
+<div class="top-row ps-3 navbar navbar-dark">
     <div class="container-fluid">
         <a class="navbar-brand" href="">WATCHER192.Web</a>
         <button title="Navigation menu" class="navbar-toggler" @onclick="ToggleNavMenu">
@@ -25,7 +63,7 @@
             </NavLink>
         </div>
     </nav>
-</div>
+</div> *@
 
 @code {
     private bool collapseNavMenu = true;

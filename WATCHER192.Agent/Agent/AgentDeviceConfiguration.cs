@@ -10,6 +10,7 @@ using System.Text.Json;
 using System.Threading.Tasks;
 using WATCHER192.Shared.DTOs.AgentConfiguration;
 using WATCHER192.Agent.Agent;
+using WATCHER192.Agent.Configuration;
 
 namespace WATCHER192.Agent.Agent
 {

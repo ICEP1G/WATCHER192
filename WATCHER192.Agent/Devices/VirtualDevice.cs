@@ -7,6 +7,7 @@ using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
 using WATCHER192.Agent.Devices.DeviceConfigurations;
+using WATCHER192.Agent.Helpers;
 using WATCHER192.Agent.Services;
 using WATCHER192.Agent.Services.StrategyServices.PhysicalAndVirtual_StrategyServices;
 using WATCHER192.Shared.DeviceItems;
@@ -68,12 +69,14 @@ namespace WATCHER192.Agent.Devices
         public List<OSUpdate> Updates { get; set; } = new();
 
 
-        public override async Task SetOnlyNecessaryMonitoredInformations()
+        public override async Task SetSnapShotMonitoredInformations()
         {
-            var partitionsTask = Task.Run(() => { SetDiskPartition(); });
-            var volumesTask = Task.Run(() => { SetVolumes(); });
-
+            Task<List<DiskPartition>> partitionsTask = Task.Run(() => { return StrategyService.GetDiskPartitionsInfo(); });
+            Task<List<Volume>> volumesTask = Task.Run(() => { return StrategyService.GetVolumesinfo();  });
             await Task.WhenAll(partitionsTask, volumesTask);
+
+            DiskPartitions = partitionsTask.Result;
+            Volumes = volumesTask.Result;
         }
 
 
@@ -91,13 +94,13 @@ namespace WATCHER192.Agent.Devices
         protected void SetDiskPartition()
         {
             List<DiskPartition> retrievedPartitions = StrategyService.GetDiskPartitionsInfo();
-            DiskPartitions = DeviceCompareService.CompareDiskPartitions(DiskPartitions, retrievedPartitions);
+            DiskPartitions = DeviceItemsCompareService.CompareDiskPartitions(DiskPartitions, retrievedPartitions);
         }
 
         protected void SetVolumes()
         {
             List<Volume> retrievedVolumes = StrategyService.GetVolumesinfo();
-            Volumes = DeviceCompareService.CompareVolumes(Volumes, retrievedVolumes, DeviceType);
+            Volumes = DeviceItemsCompareService.CompareVolumes(Volumes, retrievedVolumes, DeviceType);
         }
 
         protected void SetUsers()

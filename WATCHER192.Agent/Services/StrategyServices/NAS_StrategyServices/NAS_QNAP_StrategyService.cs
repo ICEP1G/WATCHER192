@@ -168,9 +168,9 @@ namespace WATCHER192.Agent.Services.StrategyServices.NAS_StrategyServices
                     }
 
                     // There is only one StoragePool possible by volumeConfig so we need a condition in order to filter doublons
-                    if (storagePool.HealthStatus is null)
+                    if (storagePool.RAIDHealthStatus is null)
                     {
-                        storagePool.HealthStatus = GetStoragePoolHealthStatus(volumeConfig.pool_status);
+                        storagePool.RAIDHealthStatus = GetStoragePoolHealthStatus(volumeConfig.pool_status);
                     }
                 }
                 // Link the HardDrives from the whole NAS to it's corresponding pool
@@ -261,11 +261,11 @@ namespace WATCHER192.Agent.Services.StrategyServices.NAS_StrategyServices
         {
             string w192HealthStatus = originalNASHealthStatus switch
             {
-                "good" => "good",
-                "warning" => "warning",
-                "abnormal" => "predictive failure",
-                "error" => "failed",
-                _ => "unknown"
+                "GOOD" => "Good",
+                "WARNING" => "Warning",
+                "ABNORMAL" => "Predictive Failure",
+                "ERROR" => "Failed",
+                _ => "Unknown"
             };
             return w192HealthStatus;
         }
@@ -274,10 +274,10 @@ namespace WATCHER192.Agent.Services.StrategyServices.NAS_StrategyServices
         {
             string resultStatus = numberStatus switch
             {
-                0 => "good",
-                -2 => "failed",
-                -7 => "degraded",
-                _ => "unknown"
+                0 => "Good",
+                -2 => "Failed",
+                -7 => "Degraded",
+                _ => "Unknown"
             };
             return resultStatus;
         }
@@ -287,13 +287,13 @@ namespace WATCHER192.Agent.Services.StrategyServices.NAS_StrategyServices
             switch (numberStatus)
             {
                 case 0:
-                    return "good";
+                    return "Good";
                 case -1:
-                    return "degraded";
+                    return "Degraded";
                 case <= -3:
-                    return "failed";
+                    return "Failed";
                 default:
-                    return "unknown";
+                    return "Unknown";
             }
         }
 
@@ -354,11 +354,11 @@ namespace WATCHER192.Agent.Services.StrategyServices.NAS_StrategyServices
         {
             string resultStatus = numberStatus switch
             {
-                0 => "good",
-                1 => "warning",
-                2 => "predictive failure",
-                -1 => "failed",
-                _ => "unknown"
+                0 => "Good",
+                1 => "Warning",
+                2 => "Predictive Failure",
+                -1 => "Failed",
+                _ => "Unknown"
             };
             return resultStatus;
         }

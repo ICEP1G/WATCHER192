@@ -40,6 +40,10 @@ namespace WATCHER192.Shared.Notifications.NotificationConfigurations
                         HealthStatus_NotificationConfiguration healthStatusNotif = new();
                         serializer.Populate(jsonObject.CreateReader(), healthStatusNotif);
                         return healthStatusNotif;
+                    case "RAIDHealthStatus":
+                        HealthStatus_NotificationConfiguration raidHealthStatusNotif = new();
+                        serializer.Populate(jsonObject.CreateReader(), raidHealthStatusNotif);
+                        return raidHealthStatusNotif;
                     case "State":
                         State_NotificationConfiguration stateNotif = new();
                         serializer.Populate(jsonObject.CreateReader(), stateNotif);

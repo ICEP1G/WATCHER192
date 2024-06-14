@@ -47,7 +47,7 @@ namespace WATCHER192.Agent.Devices
         public IDeviceConfiguration DeviceConfiguration { get; set; }
 
 
-        public override Task SetOnlyNecessaryMonitoredInformations()
+        public override Task SetSnapShotMonitoredInformations()
         {
             throw new NotImplementedException();
         }
