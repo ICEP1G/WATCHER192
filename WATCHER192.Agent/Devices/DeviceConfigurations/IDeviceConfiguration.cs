@@ -1,13 +1,5 @@
 ﻿using Newtonsoft.Json.Linq;
 using Newtonsoft.Json;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using WATCHER192.Shared.DeviceItems;
-using WATCHER192.Shared.DeviceItems.LogEvents;
-using WATCHER192.Shared.DeviceItems.Updates;
 using WATCHER192.Agent.Devices.DeviceConfigurations.NAS_DeviceConfigurations;
 
 namespace WATCHER192.Agent.Devices.DeviceConfigurations

@@ -5,11 +5,11 @@ using System.Linq;
 using System.Runtime.Versioning;
 using System.Text;
 using System.Threading.Tasks;
-using WATCHER192.Shared.DeviceItems;
-using WATCHER192.Shared.DeviceItems.LogEvents;
-using WATCHER192.Shared.DeviceItems.Logs;
-using WATCHER192.Shared.DeviceItems.Updates;
-using WATCHER192.Shared.DeviceItems.Users;
+using WATCHER192.Agent.DeviceItems;
+using WATCHER192.Agent.DeviceItems.LogEvents;
+using WATCHER192.Agent.DeviceItems.Logs;
+using WATCHER192.Agent.DeviceItems.Updates;
+using WATCHER192.Agent.DeviceItems.Users;
 
 namespace WATCHER192.Agent.Services.StrategyServices.PhysicalAndVirtual_StrategyServices
 {

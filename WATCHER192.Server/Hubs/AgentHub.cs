@@ -11,7 +11,7 @@ namespace WATCHER192.Server.Hubs
 
         public async Task SendMessage(string message)
         {
-            await Clients.All.SendAsync("ReceiveMessage", message + "and the server");
+            await Clients.All.SendAsync("ReceiveMessage", message + " and the server");
         }
 
 

@@ -7,7 +7,8 @@ using WATCHER192.Agent.Devices.DeviceConfigurations;
 using WATCHER192.Agent.Services;
 using WATCHER192.Agent.Services.StrategyServices.NAS_StrategyServices;
 using WATCHER192.Agent.Services.StrategyServices.PhysicalAndVirtual_StrategyServices;
-using WATCHER192.Shared.DeviceItems;
+using WATCHER192.Agent.DeviceItems;
+using WATCHER192.Shared.Notifications.NotificationConfigurations;
 
 namespace WATCHER192.Agent.Devices
 {
@@ -48,9 +49,59 @@ namespace WATCHER192.Agent.Devices
         public IDeviceConfiguration DeviceConfiguration { get; set; }
 
 
+        public override async Task AssignDeviceIdAndNameToEachNeededDeviceItems()
+        {
+            await Task.Run(() => 
+            {
+                foreach (StoragePool storagePool in StoragePools)
+                {
+                    storagePool.DeviceId = Id;
+                    storagePool.DeviceName = Name;
+                    storagePool.HardDrives.ForEach(hd => { hd.DeviceId = Id; hd.DeviceName = Name; });
+                    storagePool.Volumes.ForEach(v => { v.DeviceId = Id; v.DeviceName = Name; });
+                }
+            });
+        }
+
+
         public override async Task SetSnapShotMonitoredInformations()
         {
             StoragePools = await StrategyService.GetStoragePoolsInfo();
+            foreach (StoragePool storagePool in StoragePools)
+            {
+                RAIDHealthStatus_NotificationConfiguration raidHealthNotifConfigDegraded = new()
+                {
+                    RAIDHealthStatus = "Degraded",
+                    NotificationSeverity = "Warning",
+                    EnableApplicationNotification = true,
+                    EnablePushNotification = false,
+                    EnableEmailNotification = false,
+                    NotificationType = "RAIDHealthStatus"
+                };
+                storagePool.NotificationConfigurations.Add(raidHealthNotifConfigDegraded);
+
+                RAIDHealthStatus_NotificationConfiguration raidHealthNotifConfigFailed = new()
+                {
+                    RAIDHealthStatus = "Failed",
+                    NotificationSeverity = "Error",
+                    EnableApplicationNotification = true,
+                    EnablePushNotification = false,
+                    EnableEmailNotification = false,
+                    NotificationType = "RAIDHealthStatus"
+                };
+                storagePool.NotificationConfigurations.Add(raidHealthNotifConfigFailed);
+
+                RAIDHealthStatus_NotificationConfiguration raidHealthNotifConfigGood = new()
+                {
+                    RAIDHealthStatus = "Good",
+                    NotificationSeverity = "Information",
+                    EnableApplicationNotification = true,
+                    EnablePushNotification = false,
+                    EnableEmailNotification = false,
+                    NotificationType = "RAIDHealthStatus"
+                };
+                storagePool.NotificationConfigurations.Add(raidHealthNotifConfigGood);
+            }
         }
 
         public override async Task SetAllMonitoredInformations()
@@ -73,7 +124,10 @@ namespace WATCHER192.Agent.Devices
             {
                 pair.Actual.RAIDHealthStatus = pair.ToCompare.RAIDHealthStatus;
                 pair.Actual.RemainingSpace = pair.ToCompare.RemainingSpace;
-                pair.Actual.Volumes = DeviceItemsCompareService.CompareVolumes(pair.Actual.Volumes, pair.ToCompare.Volumes, DeviceType);
+                pair.Actual.HardDrives = DeviceItemsCompareService.AssignHardDrivesState(pair.Actual.HardDrives, pair.ToCompare.HardDrives, DeviceType);
+                pair.Actual.HardDrives = DeviceItemsCompareService.AssignHardDrivesProperties(pair.Actual.HardDrives, pair.ToCompare.HardDrives, DeviceType);
+                pair.Actual.Volumes = DeviceItemsCompareService.AssignVolumesState(pair.Actual.Volumes, pair.ToCompare.Volumes, DeviceType);
+                pair.Actual.Volumes = DeviceItemsCompareService.AssignVolumesProperties(pair.Actual.Volumes, pair.ToCompare.Volumes, DeviceType);
             });
 
         }

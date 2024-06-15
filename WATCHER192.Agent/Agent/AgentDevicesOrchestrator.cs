@@ -13,6 +13,7 @@ using System.Threading.Tasks;
 using WATCHER192.Agent.Configuration;
 using WATCHER192.Agent.Devices;
 using WATCHER192.Agent.Helpers;
+using WATCHER192.Agent.StateContainers;
 
 namespace WATCHER192.Agent.Agent
 {
@@ -22,6 +23,7 @@ namespace WATCHER192.Agent.Agent
         private readonly LocalAgentConfiguration _localAgentConfig;
         private readonly IServiceScopeFactory _serviceScopeFactory;
         private readonly DevicesSnapshots _deviceSnapshots;
+        private readonly HttpClient _httpClient;
 
         private readonly PeriodicTimer _periodicTimer;
 
@@ -30,6 +32,7 @@ namespace WATCHER192.Agent.Agent
             _agentConfig = optionsAgentConfig;
             _localAgentConfig = localAgentConfig;
             _serviceScopeFactory = serviceScopeFactory;
+            _httpClient = new HttpClient();
 
             //_periodicTimer = new(TimeSpan.FromSeconds(_localAgentConfig.retrievalInfosInterval));
             _periodicTimer = new(TimeSpan.FromSeconds(10));
@@ -81,7 +84,7 @@ namespace WATCHER192.Agent.Agent
         public async Task StartDevicesOrchestrator(HubConnection hubConnection)
         {
             Console.WriteLine(DateTime.Now.ToString() + " | start sending the message");
-            hubConnection?.InvokeAsync("SendMessage", "Hello from the console application! " + DateTime.Now.ToString());
+            hubConnection?.InvokeAsync("SendMessage", "Hello from the console application ! " + DateTime.Now.ToString());
             Console.WriteLine(DateTime.Now.ToString() + " | message was send end");
 
 
@@ -94,6 +97,15 @@ namespace WATCHER192.Agent.Agent
             try
             {
                 await Task.WhenAll(taskList);
+                if (NotificationStateContainer.NotificationsList.Count > 0)
+                {
+                    foreach (var notif in NotificationStateContainer.NotificationsList)
+                    {
+                        Console.WriteLine(notif.DetectionDateOnAgent.ToString() + " | Title: " + notif.Title + "\nMessage: " + notif.Message);
+                    }
+                }
+                NotificationStateContainer.NotificationsList.Clear();
+                _deviceSnapshots.DeviceSnapshotList.ForEach(ds => DeviceHelper.OverrideDeviceSnapshot(ds));
             }
             catch (Exception ex)
             {
@@ -103,8 +115,6 @@ namespace WATCHER192.Agent.Agent
                 //Console.WriteLine($"An error occured during the monitoring of the {device.DeviceType} {device.Name}");
             }
             
-
-            _deviceSnapshots.DeviceSnapshotList.ForEach(ds => DeviceHelper.OverrideDeviceSnapshot(ds));
         }
 
 

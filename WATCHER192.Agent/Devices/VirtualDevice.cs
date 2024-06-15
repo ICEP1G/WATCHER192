@@ -10,11 +10,11 @@ using WATCHER192.Agent.Devices.DeviceConfigurations;
 using WATCHER192.Agent.Helpers;
 using WATCHER192.Agent.Services;
 using WATCHER192.Agent.Services.StrategyServices.PhysicalAndVirtual_StrategyServices;
-using WATCHER192.Shared.DeviceItems;
-using WATCHER192.Shared.DeviceItems.LogEvents;
-using WATCHER192.Shared.DeviceItems.Logs;
-using WATCHER192.Shared.DeviceItems.Updates;
-using WATCHER192.Shared.DeviceItems.Users;
+using WATCHER192.Agent.DeviceItems;
+using WATCHER192.Agent.DeviceItems.LogEvents;
+using WATCHER192.Agent.DeviceItems.Logs;
+using WATCHER192.Agent.DeviceItems.Updates;
+using WATCHER192.Agent.DeviceItems.Users;
 
 namespace WATCHER192.Agent.Devices
 {
@@ -69,6 +69,14 @@ namespace WATCHER192.Agent.Devices
         public List<OSUpdate> Updates { get; set; } = new();
 
 
+        public override async Task AssignDeviceIdAndNameToEachNeededDeviceItems()
+        {
+            var partitionsTask = Task.Run(() => { DiskPartitions.ForEach(p => { p.DeviceId = Id; p.DeviceName = Name; }); });
+            var volumesTask = Task.Run(() => { Volumes.ForEach(v => { v.DeviceId = Id; v.DeviceName = Name; }); });
+
+            await Task.WhenAll(partitionsTask, volumesTask);
+        }
+
         public override async Task SetSnapShotMonitoredInformations()
         {
             Task<List<DiskPartition>> partitionsTask = Task.Run(() => { return StrategyService.GetDiskPartitionsInfo(); });
@@ -94,13 +102,15 @@ namespace WATCHER192.Agent.Devices
         protected void SetDiskPartition()
         {
             List<DiskPartition> retrievedPartitions = StrategyService.GetDiskPartitionsInfo();
-            DiskPartitions = DeviceItemsCompareService.CompareDiskPartitions(DiskPartitions, retrievedPartitions);
+            DiskPartitions = DeviceItemsCompareService.AssignDiskPartitionsState(DiskPartitions, retrievedPartitions);
+            DiskPartitions = DeviceItemsCompareService.AssignDiskPartitionsProperties(DiskPartitions, retrievedPartitions);
         }
 
         protected void SetVolumes()
         {
             List<Volume> retrievedVolumes = StrategyService.GetVolumesinfo();
-            Volumes = DeviceItemsCompareService.CompareVolumes(Volumes, retrievedVolumes, DeviceType);
+            Volumes = DeviceItemsCompareService.AssignVolumesState(Volumes, retrievedVolumes, DeviceType);
+            Volumes = DeviceItemsCompareService.AssignVolumesProperties(Volumes, retrievedVolumes, DeviceType);
         }
 
         protected void SetUsers()

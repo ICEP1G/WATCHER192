@@ -27,7 +27,7 @@ namespace WATCHER192.Data.Migrations
 
                     b.Property<DateTime>("CreationDate")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("datetime")
+                        .HasColumnType("datetime(6)")
                         .HasDefaultValueSql("NOW()");
 
                     b.Property<string>("Name")
@@ -37,7 +37,7 @@ namespace WATCHER192.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Clients");
+                    b.ToTable("Clients", (string)null);
                 });
 
             modelBuilder.Entity("WATCHER192.Data.Model.Device", b =>
@@ -55,7 +55,7 @@ namespace WATCHER192.Data.Migrations
 
                     b.Property<DateTime>("CreationDate")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("datetime")
+                        .HasColumnType("datetime(6)")
                         .HasDefaultValueSql("NOW()");
 
                     b.Property<string>("DeviceType")
@@ -92,7 +92,7 @@ namespace WATCHER192.Data.Migrations
 
                     b.HasIndex("ParentDeviceId");
 
-                    b.ToTable("Devices");
+                    b.ToTable("Devices", (string)null);
                 });
 
             modelBuilder.Entity("WATCHER192.Data.Model.Log", b =>
@@ -103,11 +103,11 @@ namespace WATCHER192.Data.Migrations
 
                     b.Property<DateTime>("CreationDate")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("datetime")
+                        .HasColumnType("datetime(6)")
                         .HasDefaultValueSql("NOW()");
 
                     b.Property<DateTime>("CreationDateOnAgent")
-                        .HasColumnType("datetime");
+                        .HasColumnType("datetime(6)");
 
                     b.Property<int>("DeviceId")
                         .HasColumnType("int");
@@ -134,7 +134,7 @@ namespace WATCHER192.Data.Migrations
 
                     b.HasIndex("DeviceId");
 
-                    b.ToTable("Logs");
+                    b.ToTable("Logs", (string)null);
                 });
 
             modelBuilder.Entity("WATCHER192.Data.Model.Notification", b =>
@@ -145,11 +145,11 @@ namespace WATCHER192.Data.Migrations
 
                     b.Property<DateTime>("CreationDate")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("datetime")
+                        .HasColumnType("datetime(6)")
                         .HasDefaultValueSql("NOW()");
 
                     b.Property<DateTime>("CreationDateOnAgent")
-                        .HasColumnType("datetime");
+                        .HasColumnType("datetime(6)");
 
                     b.Property<int>("DeviceId")
                         .HasColumnType("int");
@@ -171,7 +171,7 @@ namespace WATCHER192.Data.Migrations
 
                     b.HasIndex("DeviceId");
 
-                    b.ToTable("Notifications");
+                    b.ToTable("Notifications", (string)null);
                 });
 
             modelBuilder.Entity("WATCHER192.Data.Model.User", b =>
@@ -182,7 +182,7 @@ namespace WATCHER192.Data.Migrations
 
                     b.Property<DateTime>("CreationDate")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("datetime")
+                        .HasColumnType("datetime(6)")
                         .HasDefaultValueSql("NOW()");
 
                     b.Property<string>("Email")
@@ -201,7 +201,7 @@ namespace WATCHER192.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Users");
+                    b.ToTable("Users", (string)null);
                 });
 
             modelBuilder.Entity("WATCHER192.Data.Model.Device", b =>

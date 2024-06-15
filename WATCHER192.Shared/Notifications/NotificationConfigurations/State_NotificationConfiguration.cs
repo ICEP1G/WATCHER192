@@ -13,6 +13,6 @@ namespace WATCHER192.Shared.Notifications.NotificationConfigurations
         public override bool EnableApplicationNotification { get; set; }
         public override bool EnablePushNotification { get; set; }
         public override bool EnableEmailNotification { get; set; }
-        public string HealthStatus { get; set; }
+        public bool IsOnline { get; set; }
     }
 }

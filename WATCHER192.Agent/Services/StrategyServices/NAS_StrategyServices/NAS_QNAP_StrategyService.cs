@@ -1,20 +1,15 @@
 ﻿using Lextm.SharpSnmpLib;
 using Lextm.SharpSnmpLib.Messaging;
 using Lextm.SharpSnmpLib.Security;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Net;
 using System.Net.Http.Json;
-using System.Text;
-using System.Text.Json.Serialization;
-using System.Threading.Tasks;
 using System.Xml;
-using WATCHER192.Shared.DeviceItems;
+using WATCHER192.Agent.DeviceItems;
 using WATCHER192.Shared.Helpers;
 using WATCHER192.Agent.Services.StrategyServices.NAS_StrategyServices.NAS_ResponseObjects;
 using WATCHER192.Agent.Helpers;
 using WATCHER192.Agent.Devices.DeviceConfigurations.NAS_DeviceConfigurations;
+
 
 namespace WATCHER192.Agent.Services.StrategyServices.NAS_StrategyServices
 {
@@ -51,13 +46,22 @@ namespace WATCHER192.Agent.Services.StrategyServices.NAS_StrategyServices
         private SnmpObjectParameter CreateSnmpObjectParameter(NAS_QNAP_Configuration nasConfig)
         {
             Discovery discovery = Messenger.GetNextDiscovery(SnmpType.GetBulkRequestPdu);
-            ReportMessage report = discovery.GetResponse(10000, new IPEndPoint(IPAddress.Parse(nasConfig.SnmpIpAddress), nasConfig.SnmpPort));
-            var auth = new SHA1AuthenticationProvider(new OctetString(nasConfig.SnmpPassword));
-            var priv = new DESPrivacyProvider(new OctetString(nasConfig.SnmpPrivPassword), auth);
-            var community = new OctetString(nasConfig.SnmpCommunity);
+            try
+            {
+                ReportMessage report = discovery.GetResponse(10000, new IPEndPoint(IPAddress.Parse(nasConfig.SnmpIpAddress), nasConfig.SnmpPort));
+                var auth = new SHA1AuthenticationProvider(new OctetString(nasConfig.SnmpPassword));
+                var priv = new DESPrivacyProvider(new OctetString(nasConfig.SnmpPrivPassword), auth);
+                var community = new OctetString(nasConfig.SnmpCommunity);
 
-            SnmpObjectParameter snmpParam = new(priv, community, nasConfig.SnmpIpAddress, nasConfig.SnmpPort, report);
-            return snmpParam;
+                SnmpObjectParameter snmpParam = new(priv, community, nasConfig.SnmpIpAddress, nasConfig.SnmpPort, report);
+                return snmpParam;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message);
+                return null;
+            }
+
         }
 
 
@@ -150,7 +154,7 @@ namespace WATCHER192.Agent.Services.StrategyServices.NAS_StrategyServices
                         Name = volumeConfig.volume_name,
                         Size = volumeConfig.capacity,
                         RemainingSpace = volumeConfig.free_size,
-                        HealthStatus = GetVolumeHealthStatus(volumeConfig.volume_status)
+                        RAIDHealthStatus = GetVolumeHealthStatus(volumeConfig.volume_status)
                     };
                     volumes.Add(volume);
 

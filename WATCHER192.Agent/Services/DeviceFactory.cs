@@ -1,25 +1,17 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using WATCHER192.Agent.Services.StrategyServices.NAS_StrategyServices;
+﻿using WATCHER192.Agent.Services.StrategyServices.NAS_StrategyServices;
 using WATCHER192.Agent.Devices;
 using WATCHER192.Agent.Devices.DeviceConfigurations;
 using WATCHER192.Agent.Devices.DeviceConfigurations.NAS_DeviceConfigurations;
 using WATCHER192.Agent.Services.StrategyServices.ServerBay_StrategyServices;
 using WATCHER192.Agent.Devices.DeviceConfigurations.ServerBay_DeviceConfigurations.ServerBay_DELL_DeviceConfiguration;
 using WATCHER192.Agent.Services.StrategyServices.PhysicalAndVirtual_StrategyServices;
-using System.Runtime.Versioning;
 using WATCHER192.Agent.Exceptions;
 using WATCHER192.Shared.DTOs.AgentConfiguration;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Options;
-using System.Text.Json.Nodes;
 using Newtonsoft.Json.Linq;
-using WATCHER192.Shared.DTOs.DeviceDTOs;
 using Newtonsoft.Json;
 using WATCHER192.Agent.Configuration;
+
 
 namespace WATCHER192.Shared.Services
 {
@@ -151,11 +143,9 @@ namespace WATCHER192.Shared.Services
                                 default:
                                     throw new DeviceNotExistingException($"The model {model} for the brand {brand} doesn't exist in the application");
                             }
-                            break;
                         default:
                             throw new DeviceNotExistingException($"The model {model} for the brand {brand} doesn't exist in the application");
                     }
-                    break;
                 case "ServerBay":
                     switch (brand) // Brand
                     {
@@ -170,11 +160,9 @@ namespace WATCHER192.Shared.Services
                                 default:
                                     throw new DeviceNotExistingException($"The model {model} for the brand {brand} doesn't exist in the application");
                             }
-                            break;
                         default:
                             throw new DeviceNotExistingException($"The model {model} for the brand {brand} doesn't exist in the application");
                     }
-                    break;
                 case "VirtualDevice":
                     switch (operatingSystem) // OperatingSystem
                     {

@@ -178,6 +178,7 @@ namespace WATCHER192.Agent.Agent
                     AgentInstallDeviceDTO newCreatedDevice = await deviceCreated.Content.ReadFromJsonAsync<AgentInstallDeviceDTO>();
                     if (newCreatedDevice is not null)
                     {
+
                         return newCreatedDevice;
                     }
                 }
@@ -534,6 +535,8 @@ namespace WATCHER192.Agent.Agent
         {
             Console.WriteLine("Retrieving all monitored informations (please wait)...");
             await device.SetSnapShotMonitoredInformations();
+            await device.AssignDeviceIdAndNameToEachNeededDeviceItems();
+
             return device;
         }
 

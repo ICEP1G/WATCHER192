@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using WATCHER192.Agent.Devices.DeviceConfigurations;
-using WATCHER192.Shared.DeviceItems;
+using WATCHER192.Agent.DeviceItems;
 using WATCHER192.Shared.Notifications;
 using WATCHER192.Shared.Notifications.NotificationConfigurations;
 
@@ -27,7 +27,7 @@ namespace WATCHER192.Agent.Devices
         public abstract string Name { get; set; }
         public abstract string DeviceType { get; set; }
 
-
+        public abstract Task AssignDeviceIdAndNameToEachNeededDeviceItems();
         public abstract Task SetSnapShotMonitoredInformations();
         public abstract Task SetAllMonitoredInformations();
 
