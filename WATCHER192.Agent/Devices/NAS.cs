@@ -1,8 +1,4 @@
 ﻿using Newtonsoft.Json;
-using System;
-using System.Collections.Generic;
-using System.Text;
-using System.Threading.Tasks;
 using WATCHER192.Agent.Devices.DeviceConfigurations;
 using WATCHER192.Agent.Services;
 using WATCHER192.Agent.Services.StrategyServices.NAS_StrategyServices;
@@ -67,6 +63,8 @@ namespace WATCHER192.Agent.Devices
         public override async Task SetSnapShotMonitoredInformations()
         {
             StoragePools = await StrategyService.GetStoragePoolsInfo();
+
+            // Only used for the demo, later it will be possbile to configure notifications in the client app
             foreach (StoragePool storagePool in StoragePools)
             {
                 RAIDHealthStatus_NotificationConfiguration raidHealthNotifConfigDegraded = new()
@@ -109,7 +107,6 @@ namespace WATCHER192.Agent.Devices
             await SetStoragePoolsInfo();
 
         }
-
 
         public async Task SetStoragePoolsInfo()
         {

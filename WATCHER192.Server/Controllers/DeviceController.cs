@@ -1,11 +1,7 @@
-﻿using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
-using WATCHER192.Data.Repositories;
+﻿using Microsoft.AspNetCore.Mvc;
 using WATCHER192.Data;
 using WATCHER192.Data.Model;
 using WATCHER192.Shared.DTOs.AgentConfiguration;
-using Microsoft.AspNetCore.SignalR;
-using WATCHER192.Server.Hubs;
 
 
 namespace WATCHER192.Server.Controllers
@@ -108,6 +104,7 @@ namespace WATCHER192.Server.Controllers
                 return BadRequest();
             }
         }
+
 
         [HttpPost("Create")]
         public async Task<IActionResult> Create([FromBody] AgentInstallDeviceDTO newDevice)

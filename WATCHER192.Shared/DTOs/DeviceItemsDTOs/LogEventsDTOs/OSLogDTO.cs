@@ -1,16 +1,10 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Formats.Asn1;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using Newtonsoft.Json;
+﻿using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
 namespace WATCHER192.Shared.DTOs.DeviceItemsDTOs.LogEventsDTOs
 {
     /// <summary>
-    /// A real log representation from an operating system (Windows, Linux...)
+    /// A real log representation from an operating system
     /// </summary>
     [JsonConverter(typeof(OSLogConverter))]
     public abstract class OSLogDTO
@@ -22,7 +16,6 @@ namespace WATCHER192.Shared.DTOs.DeviceItemsDTOs.LogEventsDTOs
 
         public abstract string OSType { get; init; }
     }
-
 
 
     /// <summary>

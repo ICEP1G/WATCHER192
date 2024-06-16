@@ -1,13 +1,4 @@
 ﻿using Newtonsoft.Json;
-using System;
-using System.Collections.Generic;
-using System.Collections.ObjectModel;
-using System.Linq;
-using System.Reflection;
-using System.Text;
-using System.Threading.Tasks;
-using WATCHER192.Agent.Devices.DeviceConfigurations;
-using WATCHER192.Agent.Helpers;
 using WATCHER192.Agent.Services;
 using WATCHER192.Agent.Services.StrategyServices.PhysicalAndVirtual_StrategyServices;
 using WATCHER192.Agent.DeviceItems;
@@ -18,6 +9,9 @@ using WATCHER192.Agent.DeviceItems.Users;
 
 namespace WATCHER192.Agent.Devices
 {
+    /// <summary>
+    /// Represent a device which is a virtual machine (server or computer)
+    /// </summary>
     public class VirtualDevice : Device
     {
         [JsonIgnore]
@@ -87,7 +81,6 @@ namespace WATCHER192.Agent.Devices
             Volumes = volumesTask.Result;
         }
 
-
         public override async Task SetAllMonitoredInformations()
         {
             var partitionsTask =    Task.Run(() => { SetDiskPartition(); });
@@ -126,7 +119,7 @@ namespace WATCHER192.Agent.Devices
 
         protected void SetLogConfigurations(List<OSLogConfiguration> logConfigurations)
         {
-
+            throw new NotImplementedException();
         }
 
         /// <summary>
@@ -135,11 +128,13 @@ namespace WATCHER192.Agent.Devices
         /// <param name="logsFiltersInfo"></param>
         protected void GetMonitoredLogs(List<OSLogConfiguration> logsConfiguration)
         {
-            List<OSlog> logs = StrategyService.GetLogsInfo(logsConfiguration);
-            if (logs is not null || logs.Count > 0)
-            {
+            throw new NotImplementedException();
 
-            }
+            //List<OSlog> logs = StrategyService.GetLogsInfo(logsConfiguration);
+            //if (logs is not null || logs.Count > 0)
+            //{
+
+            //}
 
         }
 

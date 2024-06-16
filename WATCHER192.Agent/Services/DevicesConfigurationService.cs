@@ -1,19 +1,10 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
-using System.Linq;
+﻿using System.ComponentModel.DataAnnotations;
 using System.Text;
-using System.Threading.Tasks;
-using WATCHER192.Agent.Devices;
 using WATCHER192.Agent.Devices.DeviceConfigurations;
 using WATCHER192.Agent.Devices.DeviceConfigurations.NAS_DeviceConfigurations;
-using WATCHER192.Agent.Devices.DeviceConfigurations.ServerBay_DeviceConfigurations.ServerBay_DELL_DeviceConfiguration;
 using WATCHER192.Agent.Exceptions;
 using WATCHER192.Agent.Helpers;
-using WATCHER192.Agent.Services.StrategyServices.NAS_StrategyServices;
-using WATCHER192.Agent.Services.StrategyServices.ServerBay_StrategyServices;
 using WATCHER192.Shared.DTOs.AgentConfiguration;
-using WATCHER192.Shared.DTOs.DeviceDTOs;
 
 namespace WATCHER192.Agent.Services
 {

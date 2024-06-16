@@ -1,16 +1,10 @@
 ﻿using Newtonsoft.Json.Linq;
 using Newtonsoft.Json;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using WATCHER192.Shared.DTOs;
 
 namespace WATCHER192.Shared.Notifications.NotificationConfigurations
 {
     /// <summary>
-    /// Represent the data configured by the user in order for the agent to inform the API which type of notification it need to send
+    /// Represent the data configured by the user in order for the AGENT to inform the API which type of notification it need to send
     /// </summary>
     [JsonConverter(typeof(NotificationConfigurationConverter))]
     public abstract class NotificationConfiguration

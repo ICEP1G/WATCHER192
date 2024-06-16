@@ -6,57 +6,19 @@ using System.Text;
 using System.Threading.Tasks;
 using WATCHER192.Agent.Devices;
 using WATCHER192.Agent.Exceptions;
-using WATCHER192.Agent.DeviceItems;
 
 namespace WATCHER192.Agent.Helpers
 {
     public static class DeviceHelper
     {
-
-        // MSFT_PhysicalDisk
-        public static string GetMSFT_PhysicalDisk_HealthStatus(int number)
-        {
-            string resultStatus = number switch
-            {
-                0 => "Good",
-                1 => "Warning",
-                2 => "Predictive Failure",
-                5 => "Unknown",
-                _ => "Unknown"
-            };
-            return resultStatus;
-        }
-
-        public static string GetMSFT_PhysicalDisk_MediaType(int number)
-        {
-            string resultStatus = number switch
-            {
-                0 => "UnSpecified",
-                3 => "HDD",
-                4 => "SSD",
-                5 => "SCM",
-                _ => "Unknown"
-            };
-            return resultStatus;
-        }
-
-
-        // MSFT_Partition
-        public static string GetMSFT_Partition_OperationalStatus(int number)
-        {
-            string resultStatus = number switch
-            {
-                0 => "Unknown",
-                1 => "Online",
-                3 => "No Media",
-                4 => "Offline",
-                5 => "Failed",
-                _ => "Unknown"
-            };
-            return resultStatus;
-        }
-
-
+        /// <summary>
+        /// Assign the correct RAID health status based on the type of RAID used on the device
+        /// </summary>
+        /// <param name="originalHardDriveCount"></param>
+        /// <param name="onlineHardDriveCount"></param>
+        /// <param name="raidLevel"></param>
+        /// <returns></returns>
+        /// <exception cref="RAIDTypeException"></exception>
         public static string AssignRAIDHealthStatus(int originalHardDriveCount, int onlineHardDriveCount, int raidLevel)
         {
             switch (raidLevel)
@@ -96,7 +58,7 @@ namespace WATCHER192.Agent.Helpers
                     if (onlineHardDriveCount < originalHardDriveCount - 2)
                         return "Failed";
                     else if (onlineHardDriveCount < originalHardDriveCount)
-                        return"Degraded";
+                        return "Degraded";
                     else
                         return "Good";
                 case 50:
@@ -139,6 +101,53 @@ namespace WATCHER192.Agent.Helpers
                 throw new DeviceSnapshotNotExistingException("No snapshot file found in the directory");
             }
         }
+
+
+
+        // MSFT_PhysicalDisk
+        public static string GetMSFT_PhysicalDisk_HealthStatus(int number)
+        {
+            string resultStatus = number switch
+            {
+                0 => "Good",
+                1 => "Warning",
+                2 => "Predictive Failure",
+                5 => "Unknown",
+                _ => "Unknown"
+            };
+            return resultStatus;
+        }
+
+        public static string GetMSFT_PhysicalDisk_MediaType(int number)
+        {
+            string resultStatus = number switch
+            {
+                0 => "UnSpecified",
+                3 => "HDD",
+                4 => "SSD",
+                5 => "SCM",
+                _ => "Unknown"
+            };
+            return resultStatus;
+        }
+
+        // MSFT_Partition
+        public static string GetMSFT_Partition_OperationalStatus(int number)
+        {
+            string resultStatus = number switch
+            {
+                0 => "Unknown",
+                1 => "Online",
+                3 => "No Media",
+                4 => "Offline",
+                5 => "Failed",
+                _ => "Unknown"
+            };
+            return resultStatus;
+        }
+
+
+
 
 
     }

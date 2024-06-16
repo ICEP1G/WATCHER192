@@ -1,30 +1,24 @@
 ﻿using Microsoft.AspNetCore.SignalR;
 using Microsoft.AspNetCore.SignalR.Client;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
 using Serilog;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Net.Http.Json;
-using System.Text;
-using System.Threading.Tasks;
 using WATCHER192.Agent.Configuration;
-using WATCHER192.Agent.DeviceItems;
 using WATCHER192.Agent.Devices;
 using WATCHER192.Agent.Exceptions;
 using WATCHER192.Agent.Helpers;
 using WATCHER192.Agent.Mapper;
 using WATCHER192.Agent.StateContainers;
-using WATCHER192.Shared.DTOs.AgentConfiguration;
 using WATCHER192.Shared.DTOs.DeviceDTOs;
 using WATCHER192.Shared.DTOs.NotificationDTOs;
 
 namespace WATCHER192.Agent.Agent
 {
+    /// <summary>
+    /// The class which is responsible for orchestrating the whole monitoring process in the background
+    /// </summary>
     public class AgentDevicesOrchestrator : IHostedService
     {
         private readonly AgentConfiguration _agentConfig;
@@ -51,7 +45,7 @@ namespace WATCHER192.Agent.Agent
 
 
         /// <summary>
-        /// Start a periodic task every 15sec (default) to monitore all devices registered in the agent
+        /// Start a periodic task every 60sec (default) to monitore all devices registered on the agent
         /// </summary>
         /// <param name="cancellationToken"></param>
         /// <returns></returns>
@@ -64,10 +58,7 @@ namespace WATCHER192.Agent.Agent
                    .WithUrl(_agentConfig.ConnectionStrings.apiConnection + "watcherHub")
                    .Build();
 
-                hubConnection.On<string>("ReceiveMessage", (message) =>
-                {
-                    Console.WriteLine(message);
-                });
+                hubConnection.On<string>("ReceiveMessage", (message) => { Console.WriteLine(message); });
                 await hubConnection.StartAsync();
 
 
@@ -93,9 +84,8 @@ namespace WATCHER192.Agent.Agent
         /// <returns></returns>
         public async Task StartDevicesOrchestrator(HubConnection hubConnection)
         {
-            Console.WriteLine(DateTime.Now.ToString() + " | start sending the message");
-            hubConnection?.InvokeAsync("SendMessage", "Hello from the console application ! " + DateTime.Now.ToString());
-            Console.WriteLine(DateTime.Now.ToString() + " | message was send end");
+            Console.WriteLine(DateTime.Now.ToString() + " | Interrogate the API...");
+            hubConnection?.InvokeAsync("SendMessage", "APIcall");
 
             // Apply the main task to update all monitored devices on this agent
             List<Task> taskList = new();

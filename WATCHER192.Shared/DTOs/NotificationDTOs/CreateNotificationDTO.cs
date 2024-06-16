@@ -1,12 +1,10 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using System.ComponentModel.DataAnnotations;
 
 namespace WATCHER192.Shared.DTOs.NotificationDTOs
 {
+    /// <summary>
+    /// Allow to be passed from the AGENT to the API in order to create a Notification in a database
+    /// </summary>
     public class CreateNotificationDTO
     {
         public int ClientId { get; set; }

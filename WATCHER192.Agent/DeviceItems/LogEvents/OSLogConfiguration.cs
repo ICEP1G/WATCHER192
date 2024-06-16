@@ -1,14 +1,6 @@
 ﻿using Newtonsoft.Json.Linq;
 using Newtonsoft.Json;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using WATCHER192.Agent.DeviceItems.Logs;
 using WATCHER192.Shared.Notifications.NotificationConfigurations;
-using WATCHER192.Agent.DeviceItems.Users;
-using WATCHER192.Agent.DeviceItems.Updates;
 
 namespace WATCHER192.Agent.DeviceItems.LogEvents
 {
@@ -24,7 +16,6 @@ namespace WATCHER192.Agent.DeviceItems.LogEvents
         public abstract DateTime CreationDate { get; set; }
         public abstract List<NotificationConfiguration> NotificationConfigurations { get; set; }
     }
-
 
 
     /// <summary>

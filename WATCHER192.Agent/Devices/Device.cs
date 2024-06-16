@@ -1,15 +1,10 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using WATCHER192.Agent.Devices.DeviceConfigurations;
-using WATCHER192.Agent.DeviceItems;
-using WATCHER192.Shared.Notifications;
-using WATCHER192.Shared.Notifications.NotificationConfigurations;
+﻿using WATCHER192.Shared.Notifications.NotificationConfigurations;
 
 namespace WATCHER192.Agent.Devices
 {
+    /// <summary>
+    /// Represent a generic device (NAS, ServerBay, PhysicalDevice, VirtualDevice)
+    /// </summary>
     public abstract class Device
     {
         public Device()

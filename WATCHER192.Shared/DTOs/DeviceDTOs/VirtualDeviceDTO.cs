@@ -1,27 +1,18 @@
-﻿using Newtonsoft.Json;
-using System;
-using System.Collections.Generic;
-using System.Collections.ObjectModel;
-using System.Linq;
-using System.Net;
-using System.Reflection;
-using System.Runtime.Intrinsics.Arm;
-using System.Text;
-using System.Threading.Tasks;
-using WATCHER192.Shared.DTOs.DeviceItemsDTOs;
+﻿using WATCHER192.Shared.DTOs.DeviceItemsDTOs;
 using WATCHER192.Shared.DTOs.DeviceItemsDTOs.LogEventsDTOs;
 using WATCHER192.Shared.DTOs.DeviceItemsDTOs.UpdatesDTOs;
 using WATCHER192.Shared.DTOs.DeviceItemsDTOs.UsersDTOs;
 
 namespace WATCHER192.Shared.DTOs.DeviceDTOs
 {
+    /// <summary>
+    /// Represent a device which is a virtual machine (server or computer)
+    /// </summary>
     public class VirtualDeviceDTO : DeviceDTO
     {
         public VirtualDeviceDTO()
         {
         }
-
-
 
         public override int Id { get; set; }
         public override string Name { get; set; }

@@ -1,5 +1,4 @@
 ﻿using Microsoft.AspNetCore.SignalR;
-using MySqlX.XDevAPI;
 using WATCHER192.Data;
 using WATCHER192.Data.Model;
 using WATCHER192.Server.Controllers;
@@ -23,13 +22,20 @@ namespace WATCHER192.Server.Services
         }
 
 
+        /// <summary>
+        /// Create the propers notifications in the database then send it to the client
+        /// </summary>
+        /// <param name="createNotifications"></param>
+        /// <returns></returns>
+        /// <exception cref="ClientNotFoundException"></exception>
+        /// <exception cref="DeviceNotFoundException"></exception>
+        /// <exception cref="NotificationException"></exception>
         public async Task CreateNotifications(List<CreateNotificationDTO> createNotifications)
         {
             List<Notification> notifications = new();
             foreach (CreateNotificationDTO notifDto in createNotifications)
             {
                 string clientName = _unitOfWork.ClientRepository.GetByDeviceId(notifDto.DeviceId).Result.Name;
-                //string clientName = _unitOfWork.ClientRepository.FindBy(c => c.Devices.Any(d => d.Id == notifDto.DeviceId)).Name;
                 if (clientName is null)
                     throw new ClientNotFoundException($"Impossible to find the client for the device {notifDto.DeviceName}");
 
@@ -93,8 +99,6 @@ namespace WATCHER192.Server.Services
                     await SendNotifications(notifToDisplayList);
                 }
             }
-
-
         }
 
 

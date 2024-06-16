@@ -9,10 +9,14 @@ namespace WATCHER192.Agent.Helpers
     {
         public SnmpHelper()
         {
-            
         }
 
-
+        /// <summary>
+        /// Allow to send an SNMP request which retrieve all elements + their recursive ones from a specific OID
+        /// </summary>
+        /// <param name="snmpParams"></param>
+        /// <param name="oid"></param>
+        /// <returns></returns>
         public List<Variable> SnmpBulkRequest(SnmpObjectParameter snmpParams, string oid)
         {
             List<Variable> result = new();
@@ -33,8 +37,9 @@ namespace WATCHER192.Agent.Helpers
 
     }
 
-
-
+    /// <summary>
+    /// The parameters to pass with each SNMP request
+    /// </summary>
     public class SnmpObjectParameter
     {
         public SnmpObjectParameter(DESPrivacyProvider priv, OctetString community, string ipAddress, int port, ReportMessage reportMessage)

@@ -5,6 +5,9 @@ using WATCHER192.Shared.DTOs.DeviceDTOs;
 
 namespace WATCHER192.Agent.Mapper
 {
+    /// <summary>
+    /// Allow to map every Devices to their DTOs equivalent
+    /// </summary>
     public static class DeviceMapper
     {
         public static List<DeviceDTO> MapDevicesToDeviceDTOs(List<Device> devices)

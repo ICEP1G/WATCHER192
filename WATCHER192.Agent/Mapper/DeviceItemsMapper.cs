@@ -10,6 +10,9 @@ using WATCHER192.Shared.DTOs.DeviceItemsDTOs.UsersDTOs;
 
 namespace WATCHER192.Agent.Mapper
 {
+    /// <summary>
+    /// Allow to map every DeviceItems to their DTOs equivalent
+    /// </summary>
     public static class DeviceItemsMapper
     {
         public static List<HardDriveDTO> MapHardDrivesToHardDriveDTOs(List<HardDrive> hardDrives)
