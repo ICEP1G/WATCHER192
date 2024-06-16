@@ -1,19 +1,11 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Collections.ObjectModel;
-using System.Diagnostics.CodeAnalysis;
-using System.Diagnostics.Metrics;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using WATCHER192.Agent.Services;
+﻿using WATCHER192.Agent.Services;
 using WATCHER192.Shared.Notifications.NotificationConfigurations;
 
 
 namespace WATCHER192.Agent.DeviceItems
 {
     /// <summary>
-    /// A representation of a physical hard drive. (DiskDrive is the class used in the WMI)
+    /// A representation of a physical hard drive
     /// </summary>
     public class HardDrive
     {
@@ -29,7 +21,6 @@ namespace WATCHER192.Agent.DeviceItems
         public float Size { get; set; }
         public string HealthStatus { get; set; }
         public string Temperature { get; set; }
-        //public bool IsOnline { get; set; } = true;
 
         private bool isOnline = true;
         public bool IsOnline

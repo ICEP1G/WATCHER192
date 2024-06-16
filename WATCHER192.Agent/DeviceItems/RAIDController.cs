@@ -8,7 +8,7 @@ using WATCHER192.Shared.Notifications.NotificationConfigurations;
 namespace WATCHER192.Agent.DeviceItems
 {
     /// <summary>
-    /// Allow to manage informations about the RAID strategy configured on a storage pool or elsewhere (MSFT_StoragePool is the class used by the Storage Management and WMI classes on Windows)
+    /// Allow to manage informations about the RAID strategy configured on a storage pool or elsewhere
     /// </summary>
     public class RAIDController
     {

@@ -1,12 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Collections.ObjectModel;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
+﻿
 namespace WATCHER192.Agent.Configuration
 {
+    /// <summary>
+    /// A representation of the configuration file which is the same between all agents installed on all the monitored devices
+    /// </summary>
     public class AgentConfiguration
     {
         public ConnectionStrings ConnectionStrings { get; set; }

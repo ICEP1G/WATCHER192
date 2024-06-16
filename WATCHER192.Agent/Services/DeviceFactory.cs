@@ -7,7 +7,6 @@ using WATCHER192.Agent.Devices.DeviceConfigurations.ServerBay_DeviceConfiguratio
 using WATCHER192.Agent.Services.StrategyServices.PhysicalAndVirtual_StrategyServices;
 using WATCHER192.Agent.Exceptions;
 using WATCHER192.Shared.DTOs.AgentConfiguration;
-using Microsoft.Extensions.DependencyInjection;
 using Newtonsoft.Json.Linq;
 using Newtonsoft.Json;
 using WATCHER192.Agent.Configuration;
@@ -18,20 +17,32 @@ namespace WATCHER192.Shared.Services
     public class DeviceFactory
     {
         private readonly AgentConfiguration _agentConfiguration;
+
         public DeviceFactory(AgentConfiguration agentConfiguration)
         {
             _agentConfiguration = agentConfiguration;
         }
 
+
+        /// <summary>
+        /// Create a specific device by checking differents information passed as parameter
+        /// </summary>
+        /// <param name="deviceToInstall"></param>
+        /// <param name="deviceConfiguration"></param>
+        /// <param name="linkableServerBays"></param>
+        /// <param name="getSpecificInfoFromOSToo"></param>
+        /// <returns></returns>
+        /// <exception cref="DeviceNotExistingException"></exception>
+        /// <exception cref="DeviceUnknownException"></exception>
         public Device CreateDevice(AgentInstallDeviceDTO deviceToInstall, IDeviceConfiguration deviceConfiguration = null, List<ServerBay> linkableServerBays = null, bool getSpecificInfoFromOSToo = false)
         {
             switch (deviceToInstall.DeviceType)
             {
                 case "NAS":
-                    switch (deviceToInstall.Brand) // Brand
+                    switch (deviceToInstall.Brand)
                     {
                         case "QNAP":
-                            switch (deviceToInstall.Model) // Model
+                            switch (deviceToInstall.Model)
                             {
                                 case "TS-431P":
                                     if (deviceConfiguration is NAS_QNAP_Configuration qnapConfig)
@@ -50,10 +61,10 @@ namespace WATCHER192.Shared.Services
                     }
                     break;
                 case "ServerBay":
-                    switch (deviceToInstall.Brand) // Brand
+                    switch (deviceToInstall.Brand)
                     {
                         case "DELL":
-                            switch (deviceToInstall.Model) // Model
+                            switch (deviceToInstall.Model)
                             {
                                 case "iDRAC 9":
                                     if (deviceConfiguration is ServerBay_DELL_iDRAC_Configuration dellIdracConfig)
@@ -72,7 +83,7 @@ namespace WATCHER192.Shared.Services
                     }
                     break;
                 case "VirtualDevice":
-                    switch (deviceToInstall.OperatingSystem) // OperatingSystem
+                    switch (deviceToInstall.OperatingSystem)
                     {
                         case "Windows":
                             WindowsRelated_StrategyService windowsStrategy = new(_agentConfiguration);
@@ -86,7 +97,7 @@ namespace WATCHER192.Shared.Services
                             throw new DeviceNotExistingException($"This type of OS doesn't exist in the application : {deviceToInstall.OperatingSystem}");
                     }
                 case "PhysicalDevice":
-                    switch (deviceToInstall.OperatingSystem) // OperatingSystem
+                    switch (deviceToInstall.OperatingSystem)
                     {
                         case "Windows":
                             WindowsRelated_StrategyService windowsStrategy = new(_agentConfiguration);
@@ -106,6 +117,14 @@ namespace WATCHER192.Shared.Services
 
         }
 
+
+        /// <summary>
+        /// Instanciate a specific device by checking it's informations from a json
+        /// </summary>
+        /// <param name="jsonDevice"></param>
+        /// <returns></returns>
+        /// <exception cref="DeviceNotExistingException"></exception>
+        /// <exception cref="DeviceUnknownException"></exception>
         public Device InstanciateDevice(JObject jsonDevice)
         {
             jsonDevice.TryGetValue("Id", out JToken idToken);
@@ -129,10 +148,10 @@ namespace WATCHER192.Shared.Services
             switch (deviceType)
             {
                 case "NAS":
-                    switch (brand) // Brand
+                    switch (brand)
                     {
                         case "QNAP":
-                            switch (model) // Model
+                            switch (model)
                             {
                                 case "TS-431P":
                                     NAS_QNAP_Configuration qnapConfig = jsonDevice["DeviceConfiguration"].ToObject<NAS_QNAP_Configuration>();
@@ -147,10 +166,10 @@ namespace WATCHER192.Shared.Services
                             throw new DeviceNotExistingException($"The model {model} for the brand {brand} doesn't exist in the application");
                     }
                 case "ServerBay":
-                    switch (brand) // Brand
+                    switch (brand)
                     {
                         case "DELL":
-                            switch (model) // Model
+                            switch (model)
                             {
                                 case "iDRAC 9":
                                     ServerBay_DELL_iDRAC_Configuration idracConfig = jsonDevice["ServerBay_DELL_iDRAC_Configuration"].ToObject<ServerBay_DELL_iDRAC_Configuration>();
@@ -164,7 +183,7 @@ namespace WATCHER192.Shared.Services
                             throw new DeviceNotExistingException($"The model {model} for the brand {brand} doesn't exist in the application");
                     }
                 case "VirtualDevice":
-                    switch (operatingSystem) // OperatingSystem
+                    switch (operatingSystem)
                     {
                         case "Windows":
                             WindowsRelated_StrategyService windowsStrategy = new(_agentConfiguration);
@@ -180,7 +199,7 @@ namespace WATCHER192.Shared.Services
                             throw new DeviceNotExistingException($"This type of OS doesn't exist in the application : {operatingSystem}");
                     }
                 case "PhysicalDevice":
-                    switch (operatingSystem) // OperatingSystem
+                    switch (operatingSystem)
                     {
                         case "Windows":
                             WindowsRelated_StrategyService windowsStrategy = new(_agentConfiguration);

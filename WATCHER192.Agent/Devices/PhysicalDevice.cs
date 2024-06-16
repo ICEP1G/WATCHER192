@@ -1,17 +1,14 @@
 ﻿using Newtonsoft.Json;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using WATCHER192.Agent.Services;
 using WATCHER192.Agent.Services.StrategyServices.PhysicalAndVirtual_StrategyServices;
 using WATCHER192.Agent.DeviceItems;
-using WATCHER192.Shared.Notifications;
 using WATCHER192.Shared.Notifications.NotificationConfigurations;
 
 namespace WATCHER192.Agent.Devices
 {
+    /// <summary>
+    /// Represent a device which is a physical machine (server or computer). A physical device can be linked to ServerBays in order to retrieve their storage informations
+    /// </summary>
     public class PhysicalDevice : VirtualDevice
     {
         private readonly bool _getSpecificInfoFromOSToo = false;
@@ -33,7 +30,7 @@ namespace WATCHER192.Agent.Devices
         }
 
         /// <summary>
-        /// When the device need to communicate with one or multiple ServerBay in order to retrieve informations differently or to retrieve more informations from these bays
+        /// When the device need to communicate with one or multiple ServerBay in order to retrieve storage informations differently or to retrieve storage information from the ServerBays and from itself
         /// </summary>
         /// <param name="name"></param>
         /// <param name="deviceType"></param>
@@ -70,6 +67,7 @@ namespace WATCHER192.Agent.Devices
             Task<List<HardDrive>> hardDriveTask = Task.Run(() => { return StrategyService.GetHardDrivesInfo(); });
             await Task.WhenAll(base.SetSnapShotMonitoredInformations(), hardDriveTask);
 
+            // Only used for the demo, later it will be possbile to configure notifications in the client app
             HardDrives = hardDriveTask.Result;
             foreach (var hardDrive in HardDrives)
             {

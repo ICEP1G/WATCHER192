@@ -8,7 +8,7 @@ using WATCHER192.Shared.DTOs.NotificationDTOs;
 namespace WATCHER192.Agent.StateContainers
 {
     /// <summary>
-    /// Store the temporary notifications in order to send it in one row
+    /// Store the temporary notifications in order to send them in one row
     /// </summary>
     public static class NotificationStateContainer
     {

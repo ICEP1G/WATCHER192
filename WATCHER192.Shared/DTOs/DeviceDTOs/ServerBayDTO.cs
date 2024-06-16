@@ -1,13 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-using System.Threading.Tasks;
-using WATCHER192.Shared.DTOs.DeviceItemsDTOs;
+﻿using WATCHER192.Shared.DTOs.DeviceItemsDTOs;
 
 namespace WATCHER192.Shared.DTOs.DeviceDTOs
 {
     /// <summary>
-    /// Represent a device which can manage storage in order to be used by servers or computers
+    /// Represent a device which can store the storage capacity from the physical servers (it can be linked to physical servers or working as a standalone device)
     /// </summary>
     public class ServerBayDTO : DeviceDTO
     {

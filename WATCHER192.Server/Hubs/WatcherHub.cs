@@ -1,9 +1,10 @@
 ﻿using Microsoft.AspNetCore.SignalR;
-using WATCHER192.Shared.DTOs.DeviceDTOs;
-using WATCHER192.Shared.DTOs.NotificationDTOs;
 
 namespace WATCHER192.Server.Hubs
 {
+    /// <summary>
+    /// Allow to use a WebSocket connection in order to communicate with the AGENT and the CLIENTs
+    /// </summary>
     public class WatcherHub : Hub
     {
         public WatcherHub()
@@ -13,7 +14,7 @@ namespace WATCHER192.Server.Hubs
 
         public async Task SendMessage(string message)
         {
-            await Clients.All.SendAsync("ReceiveMessage", message + " and the server");
+            await Clients.All.SendAsync("ReceiveMessage", DateTime.Now.ToString() +  " | API is online");
         }
 
 

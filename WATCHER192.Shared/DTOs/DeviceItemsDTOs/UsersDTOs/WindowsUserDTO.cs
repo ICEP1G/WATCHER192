@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Collections.ObjectModel;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
+﻿
 namespace WATCHER192.Shared.DTOs.DeviceItemsDTOs.UsersDTOs
 {
     public class WindowsUserDTO : OSUserDTO

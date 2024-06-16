@@ -1,13 +1,10 @@
-﻿using Newtonsoft.Json;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
+﻿
 namespace WATCHER192.Agent.Configuration
 {
 
+    /// <summary>
+    /// Represent the local configuration from the agent
+    /// </summary>
     public class LocalAgentConfiguration
     {
         public bool IsAlreadyInstalled { get; set; }

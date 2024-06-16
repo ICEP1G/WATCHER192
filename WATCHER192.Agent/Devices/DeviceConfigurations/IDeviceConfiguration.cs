@@ -4,6 +4,9 @@ using WATCHER192.Agent.Devices.DeviceConfigurations.NAS_DeviceConfigurations;
 
 namespace WATCHER192.Agent.Devices.DeviceConfigurations
 {
+    /// <summary>
+    /// Is used when a device need more informations for it's monitoring task
+    /// </summary>
     [JsonConverter(typeof(IDeviceConfigurationConverter))]
     public interface IDeviceConfiguration
     {

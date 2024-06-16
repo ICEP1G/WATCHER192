@@ -1,17 +1,12 @@
 ﻿using Newtonsoft.Json;
-using System;
-using System.Collections.Generic;
-using System.Text;
-using System.Threading.Tasks;
 using WATCHER192.Agent.Devices.DeviceConfigurations;
-using WATCHER192.Agent.Services.StrategyServices.NAS_StrategyServices;
 using WATCHER192.Agent.Services.StrategyServices.ServerBay_StrategyServices;
 using WATCHER192.Agent.DeviceItems;
 
 namespace WATCHER192.Agent.Devices
 {
     /// <summary>
-    /// Represent a device which can manage storage in order to be used by servers or computers
+    /// Represent a device which can store the storage capacity from the physical servers (it can be linked to physical servers or working as a standalone device)
     /// </summary>
     public class ServerBay : Device
     {

@@ -1,21 +1,12 @@
 ﻿using Newtonsoft.Json;
 using Serilog;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Net.Http.Json;
-using System.Reflection;
-using System.Text;
-using System.Text.Json;
-using System.Threading.Tasks;
 using WATCHER192.Agent.Devices;
 using WATCHER192.Agent.Devices.DeviceConfigurations;
 using WATCHER192.Agent.Exceptions;
 using WATCHER192.Agent.Services;
 using WATCHER192.Shared.DTOs.AgentConfiguration;
-using WATCHER192.Shared.DTOs.DeviceDTOs;
 using WATCHER192.Shared.Services;
-using Microsoft.Extensions.DependencyInjection;
 using WATCHER192.Agent.Configuration;
 
 namespace WATCHER192.Agent.Agent

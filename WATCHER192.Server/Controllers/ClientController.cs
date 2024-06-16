@@ -1,7 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using WATCHER192.Data;
 using WATCHER192.Data.Model;
-using WATCHER192.Data.Repositories;
 using WATCHER192.Shared.DTOs.AgentConfiguration;
 
 namespace WATCHER192.Server.Controllers
@@ -38,6 +37,7 @@ namespace WATCHER192.Server.Controllers
                 return BadRequest();
             }
         }
+
 
         [HttpGet("GetByName/{name}")]
         public IActionResult GetByName(string clientName)

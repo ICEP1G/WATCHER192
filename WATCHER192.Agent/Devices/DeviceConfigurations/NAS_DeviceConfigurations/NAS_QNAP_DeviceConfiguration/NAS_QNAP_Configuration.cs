@@ -1,6 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 
 
 namespace WATCHER192.Agent.Devices.DeviceConfigurations.NAS_DeviceConfigurations

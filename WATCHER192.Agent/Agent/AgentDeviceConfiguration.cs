@@ -1,15 +1,6 @@
-﻿using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.Options;
-using Serilog;
-using System;
-using System.Collections.Generic;
-using System.Linq;
+﻿using Serilog;
 using System.Net.Http.Json;
-using System.Text;
-using System.Text.Json;
-using System.Threading.Tasks;
 using WATCHER192.Shared.DTOs.AgentConfiguration;
-using WATCHER192.Agent.Agent;
 using WATCHER192.Agent.Configuration;
 
 namespace WATCHER192.Agent.Agent
@@ -28,7 +19,7 @@ namespace WATCHER192.Agent.Agent
 
 
         /// <summary>
-        /// Main procedure where the user need to communicate with the agent in choose if he want to add a client or a device
+        /// Main procedure where the user need to communicate with the agent in order to add a client or a device
         /// </summary>
         /// <returns></returns>
         public async Task StartDeviceInstallationProcess()

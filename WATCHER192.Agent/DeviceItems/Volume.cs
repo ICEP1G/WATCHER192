@@ -1,15 +1,10 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using WATCHER192.Shared.Notifications.NotificationConfigurations;
+﻿using WATCHER192.Shared.Notifications.NotificationConfigurations;
 using WATCHER192.Agent.Services;
 
 namespace WATCHER192.Agent.DeviceItems
 {
     /// <summary>
-    /// A representation of a volume which can be simple or assigned to multiple partitions if RAID is used. (LogicalDisk and Volume are class used by the Storage Management and WMI classes on Windows)
+    /// A representation of a volume which can be simple or assigned to multiple partitions if RAID is used
     /// </summary>
     public class Volume
     {
@@ -17,9 +12,8 @@ namespace WATCHER192.Agent.DeviceItems
         public char? Letter { get; set; }
         public float Size { get; set; }
         public float? RemainingSpace { get; set; }
-        //public string RAIDHealthStatus { get; set; }
-        private string raidHealthStatus;
 
+        private string raidHealthStatus;
         public string RAIDHealthStatus
         {
             get { return raidHealthStatus; }
@@ -40,7 +34,6 @@ namespace WATCHER192.Agent.DeviceItems
         }
 
         public string HealthStatus { get; set; }
-        //public bool IsOnline { get; set; } = true;
 
         private bool isOnline = true;
         public bool IsOnline

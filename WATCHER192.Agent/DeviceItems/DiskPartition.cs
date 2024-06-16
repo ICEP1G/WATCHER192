@@ -1,16 +1,10 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Collections.ObjectModel;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using WATCHER192.Agent.Services;
+﻿using WATCHER192.Agent.Services;
 using WATCHER192.Shared.Notifications.NotificationConfigurations;
 
 namespace WATCHER192.Agent.DeviceItems
 {
     /// <summary>
-    /// A representation from an hard drive partition. (DiskPartition is the class used in the WMI)
+    /// A representation from an hard drive partition
     /// </summary>
     public class DiskPartition
     {
@@ -28,7 +22,6 @@ namespace WATCHER192.Agent.DeviceItems
         public bool? PrimaryPartition { get; set; }
         public string Type { get; set; }
         public string VolumeLetter { get; set; }
-        //public bool IsOnline { get; set; } = true;
 
         private bool isOnline = true;
         public bool IsOnline

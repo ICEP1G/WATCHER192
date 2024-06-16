@@ -7,6 +7,13 @@ namespace WATCHER192.Web.Services
 {
     public static class DeviceDeserializer
     {
+        /// <summary>
+        /// Deserialize a json to a specific device by checking it's informations
+        /// </summary>
+        /// <param name="jsonDevice"></param>
+        /// <returns></returns>
+        /// <exception cref="DeviceNotExistingException"></exception>
+        /// <exception cref="DeviceUnknownException"></exception>
         public static DeviceDTO DeserializeIntoProperDevice(JObject jsonDevice)
         {
             jsonDevice.TryGetValue("Id", out JToken idToken);
@@ -30,10 +37,10 @@ namespace WATCHER192.Web.Services
             switch (deviceType)
             {
                 case "NAS":
-                    switch (brand) // Brand
+                    switch (brand)
                     {
                         case "QNAP":
-                            switch (model) // Model
+                            switch (model)
                             {
                                 case "TS-431P":
                                     NASDTO nas = JsonConvert.DeserializeObject<NASDTO>(jsonDevice.ToString());
@@ -45,10 +52,10 @@ namespace WATCHER192.Web.Services
                             throw new DeviceNotExistingException($"The model {model} for the brand {brand} doesn't exist in the application");
                     }
                 case "ServerBay":
-                    switch (brand) // Brand
+                    switch (brand)
                     {
                         case "DELL":
-                            switch (model) // Model
+                            switch (model)
                             {
                                 case "iDRAC 9":
                                     ServerBayDTO serverBay = new();
@@ -60,7 +67,7 @@ namespace WATCHER192.Web.Services
                             throw new DeviceNotExistingException($"The model {model} for the brand {brand} doesn't exist in the application");
                     }
                 case "VirtualDevice":
-                    switch (operatingSystem) // OperatingSystem
+                    switch (operatingSystem)
                     {
                         case "Windows":
                             VirtualDeviceDTO virtualWindowsServer = JsonConvert.DeserializeObject<VirtualDeviceDTO>(jsonDevice.ToString());
@@ -72,7 +79,7 @@ namespace WATCHER192.Web.Services
                             throw new DeviceNotExistingException($"This type of OS doesn't exist in the application : {operatingSystem}");
                     }
                 case "PhysicalDevice":
-                    switch (operatingSystem) // OperatingSystem
+                    switch (operatingSystem)
                     {
                         case "Windows":
                             PhysicalDeviceDTO physicalWindowsServer = JsonConvert.DeserializeObject<PhysicalDeviceDTO>(jsonDevice.ToString());

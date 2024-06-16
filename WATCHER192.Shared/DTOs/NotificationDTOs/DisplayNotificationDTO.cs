@@ -1,12 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
+﻿
 namespace WATCHER192.Shared.DTOs.NotificationDTOs
 {
+    /// <summary>
+    /// Allow to be passed from the API to the CLIENT in order to be displayed
+    /// </summary>
     public class DisplayNotificationDTO
     {
         public string ClientName { get; set; }

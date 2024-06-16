@@ -1,16 +1,11 @@
 ﻿using Newtonsoft.Json.Linq;
 using Newtonsoft.Json;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using WATCHER192.Agent.DeviceItems.LogEvents;
-using WATCHER192.Agent.DeviceItems.Logs;
-using WATCHER192.Agent.DeviceItems.Users;
 
 namespace WATCHER192.Agent.DeviceItems.Updates
 {
+    /// <summary>
+    /// A representation of an update from an operating system
+    /// </summary>
     [JsonConverter(typeof(OSUpdateConverter))]
     public abstract class OSUpdate
     {

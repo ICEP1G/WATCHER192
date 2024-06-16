@@ -1,22 +1,15 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Collections.ObjectModel;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using WATCHER192.Shared.Notifications.NotificationConfigurations;
+﻿using WATCHER192.Shared.Notifications.NotificationConfigurations;
 
 namespace WATCHER192.Shared.DTOs.DeviceItemsDTOs
 {
     /// <summary>
-    /// A representation from an hard drive partition. (DiskPartition is the class used in the WMI)
+    /// A representation from an hard drive partition
     /// </summary>
     public class DiskPartitionDTO
     {
         public DiskPartitionDTO()
         {
         }
-
 
         public int HardDriveIndexNumber { get; set; }
         public int IndexNumber { get; set; }
