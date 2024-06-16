@@ -6,24 +6,24 @@ using System.Threading.Tasks;
 
 namespace WATCHER192.Shared.DTOs.NotificationDTOs
 {
-    public class State_NotificationDTO : CreateNotificationDTO
+    public class State_NotificationDTO
     {
         public bool IsOnline { get; set; }
 
-        public override int ClientId { get; set; }
-        public override string ClientName { get; set; }
-        public override int DeviceId { get; set; }
-        public override string DeviceName { get; set; }
-        public override string DeviceType { get; set; }
-        public override string NotificationType { get; set; } = "State";
-        public override string DeviceItem { get; set; }
-        public override string Title { get; set; }
-        public override string Message { get; set; }
+        public int ClientId { get; set; }
+        public string ClientName { get; set; }
+        public int DeviceId { get; set; }
+        public string DeviceName { get; set; }
+        public string DeviceType { get; set; }
+        public string NotificationType { get; set; } = "State";
+        public string DeviceItem { get; set; }
+        public string Title { get; set; }
+        public string Message { get; set; }
 
-        public override string NotificationSeverity { get; set; }
-        public override bool EnableApplicationNotification { get; set; }
-        public override bool EnablePushNotification { get; set; }
-        public override bool EnableEmailNotification { get; set; }
+        public string NotificationSeverity { get; set; }
+        public bool EnableApplicationNotification { get; set; }
+        public bool EnablePushNotification { get; set; }
+        public bool EnableEmailNotification { get; set; }
 
 
     }

@@ -17,15 +17,14 @@ namespace WATCHER192.Server.Hubs
         }
 
 
+        /// <summary>
+        /// This method is used as a bridge to send the monitored devices from the agent app to the client apps
+        /// </summary>
+        /// <param name="devicesDTO"></param>
+        /// <returns></returns>
         public async Task SendMonitoredDevicesToAPI(List<string> devicesDTO)
         {
             await Clients.All.SendAsync("SendMonitoredDevicesToClient", devicesDTO);
-        }
-
-
-        public async Task SendApplicationNotifications(List<DisplayNotificationDTO> applicationNotifications)
-        {
-            await Clients.All.SendAsync("NewApplicactionNotification", applicationNotifications);
         }
 
 

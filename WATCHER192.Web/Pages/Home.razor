@@ -15,7 +15,6 @@
 Welcome to your new app.
 
 <div style="display: flex; flex-direction:column; width: 100%; height: 100%;">
-    <label>@deviceString</label>
 
     @foreach (DeviceDTO device in Devices)
     {
@@ -52,7 +51,7 @@ Welcome to your new app.
 
     @foreach (DisplayNotificationDTO notif in Notifications)
     {
-        <h1>New notification</h1>
+        <h1>New notification :</h1>
         <label>@notif.NotificationSeverity</label>
         <label>@notif.DetectionDateOnAgent</label>
         <h2>@notif.Title</h2>
@@ -64,9 +63,9 @@ Welcome to your new app.
 
 @code {
     private HubConnection clientHubConnection;
-    public List<DisplayNotificationDTO> Notifications { get; set; } = new();
+
     public List<DeviceDTO> Devices { get; set; } = new();
-    private string deviceString;
+    public List<DisplayNotificationDTO> Notifications { get; set; } = new();
 
     protected override async Task OnInitializedAsync()
     {
@@ -98,8 +97,9 @@ Welcome to your new app.
         });
 
         // Get the notifications to display
-        clientHubConnection.On<List<DisplayNotificationDTO>>("NewApplicactionNotification", (nofifications) =>
+        clientHubConnection.On<List<DisplayNotificationDTO>>("NewApplicationNotifications", (nofifications) =>
         {
+            Console.WriteLine("Notification OnInitialized");
             if (nofifications.Count() > 0)
             {
                 Notifications.Clear();

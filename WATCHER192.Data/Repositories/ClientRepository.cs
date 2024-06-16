@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Xml.Linq;
 using WATCHER192.Data.Model;
 
 namespace WATCHER192.Data.Repositories
@@ -19,6 +20,13 @@ namespace WATCHER192.Data.Repositories
             return _context.Set<Client>()
                 .Include(c => c.Devices)
                 .FirstOrDefaultAsync(x => x.Name == name);
+        }
+
+        public Task<Client> GetByDeviceId(int deviceId)
+        {
+            return _context.Set<Client>()
+                .Include(c => c.Devices)
+                .FirstOrDefaultAsync(c => c.Devices.Any(d => d.Id == deviceId));
         }
 
         public Watcher192Context _w192Context { get { return _context as Watcher192Context; } }

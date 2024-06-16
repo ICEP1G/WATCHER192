@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.SignalR;
+using MySqlX.XDevAPI;
 using WATCHER192.Data;
 using WATCHER192.Data.Model;
 using WATCHER192.Server.Controllers;
@@ -27,7 +28,8 @@ namespace WATCHER192.Server.Services
             List<Notification> notifications = new();
             foreach (CreateNotificationDTO notifDto in createNotifications)
             {
-                string clientName = _unitOfWork.ClientRepository.FindBy(c => c.Devices.Any(d => d.Id == notifDto.DeviceId)).Name;
+                string clientName = _unitOfWork.ClientRepository.GetByDeviceId(notifDto.DeviceId).Result.Name;
+                //string clientName = _unitOfWork.ClientRepository.FindBy(c => c.Devices.Any(d => d.Id == notifDto.DeviceId)).Name;
                 if (clientName is null)
                     throw new ClientNotFoundException($"Impossible to find the client for the device {notifDto.DeviceName}");
 
@@ -109,7 +111,8 @@ namespace WATCHER192.Server.Services
 
             if (applicationNotifications.Count() > 0)
             {
-                await _hubContext.Clients.All.SendAsync("SendApplicationNotifications", applicationNotifications);
+                // Send the notifications to the client app
+                await _hubContext.Clients.All.SendAsync("NewApplicationNotifications", applicationNotifications);
             }
 
             if (pushNotifications.Count() > 0)

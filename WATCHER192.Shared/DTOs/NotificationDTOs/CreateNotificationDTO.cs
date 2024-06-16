@@ -7,33 +7,33 @@ using System.Threading.Tasks;
 
 namespace WATCHER192.Shared.DTOs.NotificationDTOs
 {
-    public abstract class CreateNotificationDTO
+    public class CreateNotificationDTO
     {
-        public abstract int ClientId { get; set; }
-        public abstract string ClientName { get; set; }
+        public int ClientId { get; set; }
+        public string ClientName { get; set; }
         [Required]
-        public abstract int DeviceId { get; set; }
+        public int DeviceId { get; set; }
         [Required]
-        public abstract string DeviceName { get; set; }
-        public abstract string DeviceType { get; set; }
+        public string DeviceName { get; set; }
+        public string DeviceType { get; set; }
         [Required]
-        public abstract string NotificationType { get; set; }
+        public string NotificationType { get; set; }
         [Required]
-        public abstract string DeviceItem { get; set; }
+        public string DeviceItem { get; set; }
         [Required]
-        public abstract string Title { get; set; }
+        public string Title { get; set; }
         [Required]
-        public abstract string Message { get; set; }
+        public string Message { get; set; }
         [Required]
         public DateTime DetectionDateOnAgent { get; set; } = DateTime.Now;
 
         [Required]
-        public abstract string NotificationSeverity { get; set; }
+        public string NotificationSeverity { get; set; }
         [Required]
-        public abstract bool EnableApplicationNotification { get; set; }
+        public bool EnableApplicationNotification { get; set; }
         [Required]
-        public abstract bool EnablePushNotification { get; set; }
+        public bool EnablePushNotification { get; set; }
         [Required]
-        public abstract bool EnableEmailNotification { get; set; }
+        public bool EnableEmailNotification { get; set; }
     }
 }
