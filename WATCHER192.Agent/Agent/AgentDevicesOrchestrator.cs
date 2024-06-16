@@ -51,7 +51,7 @@ namespace WATCHER192.Agent.Agent
             {
                 // Create a signalR connection to communicate with the API
                 var hubConnection = new HubConnectionBuilder()
-                   .WithUrl(_agentConfig.ConnectionStrings.apiConnection + "agentHub")
+                   .WithUrl(_agentConfig.ConnectionStrings.apiConnection + "watcherHub")
                    .Build();
 
                 hubConnection.On<string>("ReceiveMessage", (message) =>
@@ -97,6 +97,9 @@ namespace WATCHER192.Agent.Agent
             try
             {
                 await Task.WhenAll(taskList);
+
+                //hubConnection?.InvokeAsync("SendMonitoredDevicesToClient", _deviceSnapshots.DeviceSnapshotList);
+
                 if (NotificationStateContainer.NotificationsList.Count > 0)
                 {
                     foreach (var notif in NotificationStateContainer.NotificationsList)

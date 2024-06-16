@@ -1,8 +1,10 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using WATCHER192.Data;
 using WATCHER192.Data.Model;
+using WATCHER192.Server.Exceptions;
+using WATCHER192.Server.Services;
 using WATCHER192.Shared.DTOs.AgentConfiguration;
-using WATCHER192.Shared.Notifications;
+using WATCHER192.Shared.DTOs.NotificationDTOs;
 
 namespace WATCHER192.Server.Controllers
 {
@@ -12,11 +14,13 @@ namespace WATCHER192.Server.Controllers
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly ILogger<CientController> _logger;
+        private readonly NotificationService _notificationService;
 
-        public NotificationController(IUnitOfWork unitOfWork, ILogger<CientController> logger)
+        public NotificationController(IUnitOfWork unitOfWork, ILogger<CientController> logger, NotificationService notificationService)
         {
             _unitOfWork = unitOfWork;
             _logger = logger;
+            _notificationService = notificationService;
         }
 
 
@@ -40,62 +44,26 @@ namespace WATCHER192.Server.Controllers
         }
 
 
-        [HttpPost("Create")]
-        public async Task<IActionResult> Create([FromBody] NotificationDto notificationDto)
-        {
-            if (!ModelState.IsValid)
-                return BadRequest();
+        //[HttpPost("Create")]
+        //public async Task<IActionResult> Create([FromBody] List<CreateNotificationDTO> notificationDto)
+        //{
+        //    if (!ModelState.IsValid)
+        //        return BadRequest();
 
-            try
-            {
-                string clientName = _unitOfWork.ClientRepository.FindBy(c => c.Devices.Any(d => d.Id == notificationDto.DeviceId)).Name;
-                if (clientName is null)
-                    return BadRequest();
-
-                //Notification notification = new()
-
-
-
-                //// Create the device in the database
-                //Device device = new(newDevice.Name, newDevice.DeviceType, newDevice.ClientId)
-                //{
-                //    Brand = newDevice.Brand,
-                //    Model = newDevice.Model,
-                //    OperatingSystem = newDevice.OperatingSystem,
-                //    Distribution = newDevice.Distribution,
-                //    ServerOrComputer = newDevice.ServerOrComputer,
-                //    ParentDeviceId = newDevice.ParentDeviceId,
-                //};
-                //_unitOfWork.DeviceRepository.Add(device);
-                //int isAdded = await _unitOfWork.Complete();
-                //if (isAdded == 0)
-                //{
-                //    return BadRequest();
-                //}
-
-                //// Return the DataTransferObject 
-                //AgentInstallDeviceDTO deviceCreated = new()
-                //{
-                //    Id = device.Id,
-                //    Name = device.Name,
-                //    DeviceType = device.DeviceType,
-                //    Brand = device.Brand,
-                //    Model = device.Model,
-                //    OperatingSystem = device.OperatingSystem,
-                //    Distribution = device.Distribution,
-                //    ServerOrComputer = device.ServerOrComputer,
-                //    ParentDeviceId = device.ParentDeviceId,
-                //    ClientId = device.ClientId
-                //};
-
-                return Ok(clientName);
-            }
-            catch (Exception ex)
-            {
-                //_logger.LogError("Impossible to create the device with the name '{ClientName}' \n{errorMessage}", newDevice.Name, ex.Message);
-                return BadRequest();
-            }
-        }
+        //    try
+        //    {
+        //        await _notificationService.CreateNotifications(notificationDto);
+        //    }
+        //    catch (Exception ex) when (ex is ClientNotFoundException || ex is DeviceNotFoundException || ex is NotificationException)
+        //    {
+        //        return BadRequest(ex.Message);
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        _logger.LogError("Impossible to perform the notification task corretly \n{errorStackTrace}", ex.Message);
+        //        return BadRequest();
+        //    }
+        //}
 
 
     }

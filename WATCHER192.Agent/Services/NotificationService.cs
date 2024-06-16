@@ -6,8 +6,8 @@ using System.Threading.Tasks;
 using WATCHER192.Agent.Devices;
 using WATCHER192.Agent.StateContainers;
 using WATCHER192.Agent.DeviceItems;
-using WATCHER192.Shared.Notifications;
 using WATCHER192.Shared.Notifications.NotificationConfigurations;
+using WATCHER192.Shared.DTOs.NotificationDTOs;
 
 namespace WATCHER192.Agent.Services
 {
@@ -16,13 +16,13 @@ namespace WATCHER192.Agent.Services
 
         public static void CreateStateNotification(List<State_NotificationConfiguration> stateNotifConfigurations, bool isOnlineValue, int deviceId, string deviceName, string deviceItemName, string deviceItemIndex)
         {
-            List<State_Notification> stateNotificationList = new();
+            List<State_NotificationDTO> stateNotificationList = new();
 
             foreach (State_NotificationConfiguration stateNotifConfig in stateNotifConfigurations)
             {
                 if (stateNotifConfig.IsOnline == isOnlineValue)
                 {
-                    State_Notification notification = new()
+                    State_NotificationDTO notification = new()
                     {
                         DeviceId = deviceId,
                         DeviceName = deviceName,
@@ -48,13 +48,13 @@ namespace WATCHER192.Agent.Services
 
         public static void CreateRAIDHealthStatusNotification(List<RAIDHealthStatus_NotificationConfiguration> raidHealthNotifConfig, string raidHealthStatusValue, int deviceId, string deviceName, string deviceItemName, string deviceItemIndex)
         {
-            List<RAIDHealthStatus_Notification> raidHealthNotifList = new();
+            List<RAIDHealthStatus_NotificationDTO> raidHealthNotifList = new();
 
             foreach (RAIDHealthStatus_NotificationConfiguration raidHealthConfig in raidHealthNotifConfig)
             {
                 if (raidHealthConfig.RAIDHealthStatus == raidHealthStatusValue)
                 {
-                    RAIDHealthStatus_Notification notification = new()
+                    RAIDHealthStatus_NotificationDTO notification = new()
                     {
                         DeviceId = deviceId,
                         DeviceName = deviceName,

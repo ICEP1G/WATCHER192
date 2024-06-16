@@ -1,44 +1,44 @@
-﻿using System;
+﻿using Newtonsoft.Json;
+using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
+using System.Net;
 using System.Reflection;
+using System.Runtime.Intrinsics.Arm;
 using System.Text;
 using System.Threading.Tasks;
-using WATCHER192.Shared.DeviceItems;
-using WATCHER192.Shared.DeviceItems.LogEvents;
-using WATCHER192.Shared.DeviceItems.Logs;
-using WATCHER192.Shared.DeviceItems.Updates;
-using WATCHER192.Shared.DeviceItems.Users;
+using WATCHER192.Shared.DTOs.DeviceItemsDTOs;
+using WATCHER192.Shared.DTOs.DeviceItemsDTOs.LogEventsDTOs;
+using WATCHER192.Shared.DTOs.DeviceItemsDTOs.UpdatesDTOs;
+using WATCHER192.Shared.DTOs.DeviceItemsDTOs.UsersDTOs;
 
 namespace WATCHER192.Shared.DTOs.DeviceDTOs
 {
-    public class VirtualDeviceDTO
+    public class VirtualDeviceDTO : DeviceDTO
     {
-        public VirtualDeviceDTO(string name, string deviceType, string operatingSystem, string distribution)
+        public VirtualDeviceDTO()
         {
-
-            OperatingSystem = operatingSystem;
-            Distribution = distribution;
         }
 
 
-        public string Name { get; set; }
-        public string DeviceType { get; set; }
+
+        public override int Id { get; set; }
+        public override string Name { get; set; }
+        public override string DeviceType { get; set; }
         public string OperatingSystem { get; set; }
         public string Distribution { get; set; }
+        public string ServerOrComputer { get; set; }
 
-        public List<DiskPartition> DiskPartitions { get; set; } = new();
-        public List<Volume> Volumes { get; set; } = new();
-        public CPU CPU { get; set; }
-        public RAM RAM { get; set; }
-        public Network Network { get; set; }
-        public List<OSUser> Users { get; set; } = new();
-        public List<OSlog> Logs { get; set; } = new();
-        public List<OSLogConfiguration> LogConfigurations { get; set; } = new();
-        public List<OSUpdate> Updates { get; set; } = new();
-
-
+        public List<DiskPartitionDTO> DiskPartitions { get; set; } = new();
+        public List<VolumeDTO> Volumes { get; set; } = new();
+        public CPUDTO CPU { get; set; }
+        public RAMDTO RAM { get; set; }
+        public NetworkDTO Network { get; set; }
+        public List<OSUserDTO> Users { get; set; } = new();
+        public List<OSLogDTO> Logs { get; set; }
+        public List<OSLogConfigurationDTO> LogConfigurations { get; set; } = new();
+        public List<OSUpdateDTO> Updates { get; set; } = new();
 
     }
 }

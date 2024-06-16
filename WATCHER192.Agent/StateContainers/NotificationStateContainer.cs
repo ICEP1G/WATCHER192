@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using WATCHER192.Shared.Notifications;
+using WATCHER192.Shared.DTOs.NotificationDTOs;
 
 namespace WATCHER192.Agent.StateContainers
 {
@@ -12,6 +12,6 @@ namespace WATCHER192.Agent.StateContainers
     /// </summary>
     public static class NotificationStateContainer
     {
-        public static List<NotificationDto> NotificationsList { get; set; } = new();
+        public static List<CreateNotificationDTO> NotificationsList { get; set; } = new();
     }
 }

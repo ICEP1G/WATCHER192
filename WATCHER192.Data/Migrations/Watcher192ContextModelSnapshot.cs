@@ -37,7 +37,7 @@ namespace WATCHER192.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Clients", (string)null);
+                    b.ToTable("Clients");
                 });
 
             modelBuilder.Entity("WATCHER192.Data.Model.Device", b =>
@@ -92,7 +92,7 @@ namespace WATCHER192.Data.Migrations
 
                     b.HasIndex("ParentDeviceId");
 
-                    b.ToTable("Devices", (string)null);
+                    b.ToTable("Devices");
                 });
 
             modelBuilder.Entity("WATCHER192.Data.Model.Log", b =>
@@ -118,7 +118,8 @@ namespace WATCHER192.Data.Migrations
 
                     b.Property<string>("Label")
                         .IsRequired()
-                        .HasColumnType("longtext");
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
 
                     b.Property<string>("LevelOfSeverity")
                         .IsRequired()
@@ -130,11 +131,14 @@ namespace WATCHER192.Data.Migrations
                     b.Property<int?>("WindowsEventViewerId")
                         .HasColumnType("int");
 
+                    b.Property<string>("WindowsEventViewerJournal")
+                        .HasColumnType("longtext");
+
                     b.HasKey("Id");
 
                     b.HasIndex("DeviceId");
 
-                    b.ToTable("Logs", (string)null);
+                    b.ToTable("Logs");
                 });
 
             modelBuilder.Entity("WATCHER192.Data.Model.Notification", b =>
@@ -143,35 +147,70 @@ namespace WATCHER192.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
+                    b.Property<bool>("ApplicationNotification")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<string>("ClientName")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
                     b.Property<DateTime>("CreationDate")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("datetime(6)")
                         .HasDefaultValueSql("NOW()");
 
-                    b.Property<DateTime>("CreationDateOnAgent")
+                    b.Property<DateTime>("DetectionDateOnAgent")
                         .HasColumnType("datetime(6)");
 
                     b.Property<int>("DeviceId")
                         .HasColumnType("int");
 
-                    b.Property<string>("Label")
+                    b.Property<string>("DeviceItem")
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("varchar(100)");
+
+                    b.Property<string>("DeviceName")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<string>("DeviceType")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<bool>("EmailNotification")
+                        .HasColumnType("tinyint(1)");
 
                     b.Property<string>("Message")
                         .IsRequired()
                         .HasColumnType("longtext");
 
+                    b.Property<bool>("PushNotification")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<string>("Severity")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
                     b.Property<string>("Type")
                         .IsRequired()
-                        .HasColumnType("longtext");
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
 
                     b.HasKey("Id");
 
                     b.HasIndex("DeviceId");
 
-                    b.ToTable("Notifications", (string)null);
+                    b.ToTable("Notifications");
                 });
 
             modelBuilder.Entity("WATCHER192.Data.Model.User", b =>
@@ -201,7 +240,7 @@ namespace WATCHER192.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Users", (string)null);
+                    b.ToTable("Users");
                 });
 
             modelBuilder.Entity("WATCHER192.Data.Model.Device", b =>

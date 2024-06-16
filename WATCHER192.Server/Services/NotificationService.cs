@@ -1,0 +1,141 @@
+﻿using Microsoft.AspNetCore.SignalR;
+using WATCHER192.Data;
+using WATCHER192.Data.Model;
+using WATCHER192.Server.Controllers;
+using WATCHER192.Server.Exceptions;
+using WATCHER192.Server.Hubs;
+using WATCHER192.Shared.DTOs.NotificationDTOs;
+
+namespace WATCHER192.Server.Services
+{
+    public class NotificationService
+    {
+        private readonly IHubContext<WatcherHub> _hubContext;
+        private readonly IUnitOfWork _unitOfWork;
+        private readonly ILogger<CientController> _logger;
+
+        public NotificationService(IHubContext<WatcherHub> hubContext, IUnitOfWork unitOfWork, ILogger<CientController> logger)
+        {
+            _hubContext = hubContext;
+            _unitOfWork = unitOfWork;
+            _logger = logger;
+        }
+
+
+        public async Task CreateNotifications(List<CreateNotificationDTO> createNotifications)
+        {
+            List<Notification> notifications = new();
+            foreach (CreateNotificationDTO notifDto in createNotifications)
+            {
+                string clientName = _unitOfWork.ClientRepository.FindBy(c => c.Devices.Any(d => d.Id == notifDto.DeviceId)).Name;
+                if (clientName is null)
+                    throw new ClientNotFoundException($"Impossible to find the client for the device {notifDto.DeviceName}");
+
+                string deviceType = _unitOfWork.DeviceRepository.FindBy(d => d.Id == notifDto.DeviceId).DeviceType;
+                if (deviceType is null)
+                    throw new DeviceNotFoundException($"Impossible to find the type of device for {notifDto.DeviceName}");
+
+                Notification notification = new()
+                {
+                    ClientName = clientName,
+                    DeviceId = notifDto.DeviceId,
+                    DeviceName = notifDto.DeviceName,
+                    DeviceType = deviceType,
+                    DeviceItem = notifDto.DeviceItem,
+                    Severity = notifDto.NotificationSeverity,
+                    Type = notifDto.NotificationType,
+                    Title = notifDto.Title,
+                    Message = notifDto.Message,
+                    DetectionDateOnAgent = notifDto.DetectionDateOnAgent,
+                    ApplicationNotification = notifDto.EnableApplicationNotification,
+                    PushNotification = notifDto.EnablePushNotification,
+                    EmailNotification = notifDto.EnableEmailNotification
+                };
+                notifications.Add(notification);
+            }
+
+            if (notifications.Count > 0)
+            {
+                // Save the notifications in the database
+                _unitOfWork.NotificationRepository.AddRange(notifications);
+                int isAdded = await _unitOfWork.Complete();
+                if (isAdded == 0)
+                {
+                    throw new NotificationException("Impossible to save the notifications in the database");
+                }
+
+                // Create the object which will be send to the client
+                List<DisplayNotificationDTO> notifToDisplayList = new();
+                foreach (Notification notif in notifications)
+                {
+                    DisplayNotificationDTO notifToDisplay = new()
+                    {
+                        ClientName = notif.ClientName,
+                        DeviceName = notif.DeviceName,
+                        DeviceType = notif.DeviceType,
+                        DeviceItem = notif.DeviceItem,
+                        NotificationSeverity = notif.Severity,
+                        NotificationType = notif.Type,
+                        DetectionDateOnAgent = notif.DetectionDateOnAgent,
+                        Title = notif.Title,
+                        Message = notif.Message,
+                        ApplicationNotification = notif.ApplicationNotification,
+                        PushNotification = notif.PushNotification,
+                        EmailNotification = notif.EmailNotification
+                    };
+                    notifToDisplayList.Add(notifToDisplay);
+                }
+
+                if (notifToDisplayList.Count > 0)
+                {
+                    await SendNotifications(notifToDisplayList);
+                }
+            }
+
+
+        }
+
+
+        /// <summary>
+        /// Handle the sending of notifications properly
+        /// </summary>
+        /// <param name="notifications"></param>
+        /// <returns></returns>
+        public async Task SendNotifications(List<DisplayNotificationDTO> notifications)
+        {
+            IEnumerable<DisplayNotificationDTO> applicationNotifications = notifications.Where(n => n.ApplicationNotification == true);
+            IEnumerable<DisplayNotificationDTO> pushNotifications = notifications.Where(n => n.PushNotification == true);
+            IEnumerable<DisplayNotificationDTO> emailNotifications = notifications.Where(n => n.EmailNotification == true);
+
+            if (applicationNotifications.Count() > 0)
+            {
+                await _hubContext.Clients.All.SendAsync("SendApplicationNotifications", applicationNotifications);
+            }
+
+            if (pushNotifications.Count() > 0)
+            {
+                await SendPushNotification(pushNotifications);
+            }
+
+            if (emailNotifications.Count() > 0)
+            {
+                await SendEmailNotification(pushNotifications);
+            }
+
+
+
+        }
+
+        public async Task SendPushNotification(IEnumerable<DisplayNotificationDTO> pushNotification)
+        {
+            throw new NotImplementedException();
+        }
+
+        public async Task SendEmailNotification(IEnumerable<DisplayNotificationDTO> emailNotification)
+        {
+            throw new NotImplementedException();
+        }
+
+
+    }
+}

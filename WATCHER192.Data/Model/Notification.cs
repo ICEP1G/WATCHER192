@@ -9,13 +9,8 @@ namespace WATCHER192.Data.Model
 {
     public class Notification
     {
-        public Notification(string type, string label, string message, DateTime creationDateOnAgent, int deviceId)
+        public Notification()
         {
-            Type = type;
-            Label = label;
-            Message = message;
-            CreationDateOnAgent = creationDateOnAgent;
-            DeviceId = deviceId;
         }
 
 
@@ -23,16 +18,38 @@ namespace WATCHER192.Data.Model
         [Required]
         public int Id { get; set; }
         [Required]
+        [MaxLength(50)]
+        public string ClientName { get; set; }
+        [Required]
+        [MaxLength(50)]
+        public string DeviceName { get; set; }
+        [Required]
+        [MaxLength(100)]
+        public string DeviceType { get; set; }
+        [Required]
+        [MaxLength(100)]
         public string Type { get; set; }
         [Required]
         [MaxLength(100)]
-        public string Label { get; set; }
+        public string Severity { get; set; }
+        [Required]
+        [MaxLength(100)]
+        public string DeviceItem { get; set; }
+        [Required]
+        [MaxLength(100)]
+        public string Title { get; set; }
         [Required]
         public string Message { get; set; }
         [Required]
-        public DateTime CreationDateOnAgent { get; set; }
+        public DateTime DetectionDateOnAgent { get; set; }
         [Required]
         public DateTime CreationDate { get; set; }
+        [Required]
+        public bool ApplicationNotification { get; set; }
+        [Required]
+        public bool PushNotification { get; set; }
+        [Required]
+        public bool EmailNotification { get; set; }
 
         [Required]
         public int DeviceId { get; set; }
