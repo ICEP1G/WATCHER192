@@ -2,32 +2,29 @@
 using System.Collections.Generic;
 using System.Text;
 using System.Threading.Tasks;
-using WATCHER192.Shared.DeviceItems;
+using WATCHER192.Shared.DTOs.DeviceItemsDTOs;
 
 namespace WATCHER192.Shared.DTOs.DeviceDTOs
 {
     /// <summary>
     /// Represent a device which is a NAS (Network Attached Storage)
     /// </summary>
-    public class NASDTO
+    public class NASDTO : DeviceDTO
     {
 
 
-        public NASDTO(string name, string deviceType, string brand, string model)
+        public NASDTO()
         {
-            Name = name;
-            DeviceType = deviceType;
-            Brand = brand;
-            Model = model;
         }
 
 
-        public string Name { get; set; }
-        public string DeviceType { get; set; }
+        public override int Id { get; set; }
+        public override string Name { get; set; }
+        public override string DeviceType { get; set; }
         public string Brand { get; set; }
         public string Model { get; set; }
 
-        public List<StoragePool> StoragePools { get; set; }
+        public List<StoragePoolDTO> StoragePools { get; set; }
 
 
     }

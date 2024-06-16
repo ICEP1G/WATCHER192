@@ -6,7 +6,9 @@ using System.Text;
 using System.Threading.Tasks;
 using WATCHER192.Agent.Services;
 using WATCHER192.Agent.Services.StrategyServices.PhysicalAndVirtual_StrategyServices;
-using WATCHER192.Shared.DeviceItems;
+using WATCHER192.Agent.DeviceItems;
+using WATCHER192.Shared.Notifications;
+using WATCHER192.Shared.Notifications.NotificationConfigurations;
 
 namespace WATCHER192.Agent.Devices
 {
@@ -56,12 +58,43 @@ namespace WATCHER192.Agent.Devices
         public List<ServerBay> LinkableServerBays { get; set; } = new();
 
 
+        public override async Task AssignDeviceIdAndNameToEachNeededDeviceItems()
+        {
+            var harddriveTask = Task.Run(() => { HardDrives.ForEach(h => { h.DeviceId = Id; h.DeviceName = Name; }); });
+            await Task.WhenAll(base.AssignDeviceIdAndNameToEachNeededDeviceItems(), harddriveTask);
+        }
+
+
         public override async Task SetSnapShotMonitoredInformations()
         {
             Task<List<HardDrive>> hardDriveTask = Task.Run(() => { return StrategyService.GetHardDrivesInfo(); });
             await Task.WhenAll(base.SetSnapShotMonitoredInformations(), hardDriveTask);
 
             HardDrives = hardDriveTask.Result;
+            foreach (var hardDrive in HardDrives)
+            {
+                State_NotificationConfiguration stateNotifConfigOffline = new()
+                {
+                    IsOnline = false,
+                    NotificationSeverity = "Warning",
+                    EnableApplicationNotification = true,
+                    EnablePushNotification = false,
+                    EnableEmailNotification = false,
+                    NotificationType = "State"
+                };
+                hardDrive.NotificationConfigurations.Add(stateNotifConfigOffline);
+
+                State_NotificationConfiguration stateNotifConfigOnline = new()
+                {
+                    IsOnline = true,
+                    NotificationSeverity = "Information",
+                    EnableApplicationNotification = true,
+                    EnablePushNotification = false,
+                    EnableEmailNotification = false,
+                    NotificationType = "State"
+                };
+                hardDrive.NotificationConfigurations.Add(stateNotifConfigOnline);
+            }
         }
 
 
@@ -77,7 +110,8 @@ namespace WATCHER192.Agent.Devices
             if (LinkableServerBays.Count <= 0)
             {
                 List<HardDrive> retrievedHardDrives = StrategyService.GetHardDrivesInfo();
-                HardDrives = DeviceItemsCompareService.CompareHardDrives(HardDrives, retrievedHardDrives, DeviceType);
+                HardDrives = DeviceItemsCompareService.AssignHardDrivesState(HardDrives, retrievedHardDrives, DeviceType);
+                HardDrives = DeviceItemsCompareService.AssignHardDrivesProperties(HardDrives, retrievedHardDrives, DeviceType);
 
             }
         }

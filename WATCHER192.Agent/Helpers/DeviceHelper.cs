@@ -6,7 +6,7 @@ using System.Text;
 using System.Threading.Tasks;
 using WATCHER192.Agent.Devices;
 using WATCHER192.Agent.Exceptions;
-using WATCHER192.Shared.DeviceItems;
+using WATCHER192.Agent.DeviceItems;
 
 namespace WATCHER192.Agent.Helpers
 {

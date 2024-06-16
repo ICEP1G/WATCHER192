@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using WATCHER192.Shared.DeviceItems;
+using WATCHER192.Agent.DeviceItems;
 
 namespace WATCHER192.Agent.EqualityComparer
 {

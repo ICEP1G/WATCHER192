@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using WATCHER192.Shared.DeviceItems.Users;
+using WATCHER192.Shared.DTOs;
 
 namespace WATCHER192.Shared.Notifications.NotificationConfigurations
 {
@@ -41,7 +41,7 @@ namespace WATCHER192.Shared.Notifications.NotificationConfigurations
                         serializer.Populate(jsonObject.CreateReader(), healthStatusNotif);
                         return healthStatusNotif;
                     case "RAIDHealthStatus":
-                        HealthStatus_NotificationConfiguration raidHealthStatusNotif = new();
+                        RAIDHealthStatus_NotificationConfiguration raidHealthStatusNotif = new();
                         serializer.Populate(jsonObject.CreateReader(), raidHealthStatusNotif);
                         return raidHealthStatusNotif;
                     case "State":
@@ -52,6 +52,10 @@ namespace WATCHER192.Shared.Notifications.NotificationConfigurations
                         RemainingSpace_NotificationConfiguration remainingSpaceNotif = new();
                         serializer.Populate(jsonObject.CreateReader(), remainingSpaceNotif);
                         return remainingSpaceNotif;
+                    case "DetectedLog":
+                        DetectedLog_NotificationConfiguration detectedLogNotif = new();
+                        serializer.Populate(jsonObject.CreateReader(), detectedLogNotif);
+                        return detectedLogNotif;
                     default:
                         throw new NotImplementedException("Unknown notification configuration type");
                 }

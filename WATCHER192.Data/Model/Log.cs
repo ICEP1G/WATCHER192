@@ -25,8 +25,10 @@ namespace WATCHER192.Data.Model
         [Required]
         public string LevelOfSeverity { get; set; }
         [Required]
+        [MaxLength(100)]
         public string Label { get; set; }
         public int? WindowsEventViewerId { get; set; }
+        public string WindowsEventViewerJournal { get; set; }
         public string LinuxEventContentInfo { get; set; }
         [Required]
         public string Informations { get; set; }

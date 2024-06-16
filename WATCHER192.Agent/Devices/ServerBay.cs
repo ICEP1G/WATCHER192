@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 using WATCHER192.Agent.Devices.DeviceConfigurations;
 using WATCHER192.Agent.Services.StrategyServices.NAS_StrategyServices;
 using WATCHER192.Agent.Services.StrategyServices.ServerBay_StrategyServices;
-using WATCHER192.Shared.DeviceItems;
+using WATCHER192.Agent.DeviceItems;
 
 namespace WATCHER192.Agent.Devices
 {
@@ -45,6 +45,19 @@ namespace WATCHER192.Agent.Devices
         public List<StoragePool> StoragePools { get; set; } = new();
         [JsonProperty(Order = 7)]
         public IDeviceConfiguration DeviceConfiguration { get; set; }
+
+
+        public override async Task AssignDeviceIdAndNameToEachNeededDeviceItems()
+        {
+            await Task.Run(() =>
+            {
+                foreach (StoragePool storagePool in StoragePools)
+                {
+                    storagePool.HardDrives.ForEach(hd => { hd.DeviceId = Id; hd.DeviceName = Name; });
+                    storagePool.Volumes.ForEach(v => { v.DeviceId = Id; v.DeviceName = Name; });
+                }
+            });
+        }
 
 
         public override Task SetSnapShotMonitoredInformations()
