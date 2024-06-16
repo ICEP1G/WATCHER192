@@ -1,57 +1,54 @@
-﻿using Riok.Mapperly.Abstractions;
-using System;
-using System.Collections.Generic;
-using System.Diagnostics;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using WATCHER192.Agent.DeviceItems;
-using WATCHER192.Agent.DeviceItems.LogEvents;
-using WATCHER192.Agent.DeviceItems.Users;
+﻿using Serilog;
 using WATCHER192.Agent.Devices;
+using WATCHER192.Agent.Exceptions;
 using WATCHER192.Shared.DTOs.DeviceDTOs;
-using WATCHER192.Shared.DTOs.DeviceItemsDTOs;
-using WATCHER192.Shared.DTOs.DeviceItemsDTOs.LogEventsDTOs;
-using WATCHER192.Shared.DTOs.DeviceItemsDTOs.UsersDTOs;
 
 namespace WATCHER192.Agent.Mapper
 {
     public static class DeviceMapper
     {
-
-        public static List<DeviceDTO> MapDevicesToDeviceDTOs(List<Device> device)
+        public static List<DeviceDTO> MapDevicesToDeviceDTOs(List<Device> devices)
         {
-            List<DeviceDTO> deviceDTOs = new();
-            List<NAS> nasList = device.OfType<NAS>().ToList();
-            List<ServerBay> serverBays = device.OfType<ServerBay>().ToList();
-            List<VirtualDevice> virtualDevices = device.OfType<VirtualDevice>().ToList();
-            List<PhysicalDevice> physicalDevices = device.OfType<PhysicalDevice>().ToList();
-
-            foreach (NAS nas in nasList)
+            try
             {
-                NASDTO nasDTO = MapNASToNASDTO(nas);
-                deviceDTOs.Add(nasDTO);
+                List<DeviceDTO> deviceDTOs = new();
+                List<NAS> nasList = devices.OfType<NAS>().ToList();
+                List<ServerBay> serverBays = devices.OfType<ServerBay>().ToList();
+                List<VirtualDevice> virtualDevices = devices.OfType<VirtualDevice>().Except(devices.OfType<PhysicalDevice>()).ToList();
+                List<PhysicalDevice> physicalDevices = devices.OfType<PhysicalDevice>().ToList();
+
+                foreach (NAS nas in nasList)
+                {
+                    NASDTO nasDTO = MapNASToNASDTO(nas);
+                    deviceDTOs.Add(nasDTO);
+                }
+
+                foreach (ServerBay serverBay in serverBays)
+                {
+                    ServerBayDTO serverBayDTO = MapServerBayToServerBayDTO(serverBay);
+                    deviceDTOs.Add(serverBayDTO);
+                }
+
+                foreach (VirtualDevice virtualDevice in virtualDevices)
+                {
+                    VirtualDeviceDTO virtualDeviceDTO = MapVirtualDeviceToVirtualDeviceDTO(virtualDevice);
+                    deviceDTOs.Add(virtualDeviceDTO);
+                }
+
+                foreach (PhysicalDevice physicalDevice in physicalDevices)
+                {
+                    PhysicalDeviceDTO physicalDeviceDTO = MapPhysicalDeviceToPhysicalDeviceDTO(physicalDevice);
+                    deviceDTOs.Add(physicalDeviceDTO);
+                }
+
+                return deviceDTOs;
+            }
+            catch (Exception ex)
+            {
+                Log.Error("Impossible to map a device to it's Data Transfert Object : \n{errorStackTrace}", ex.Message);
+                throw new DeviceMappingException($"Impossible to map a device to it's Data Transfert Object");
             }
 
-            foreach (ServerBay serverBay in serverBays)
-            {
-                ServerBayDTO serverBayDTO = MapServerBayToServerBayDTO(serverBay);
-                deviceDTOs.Add(serverBayDTO);
-            }
-
-            foreach (VirtualDevice virtualDevice in virtualDevices)
-            {
-                VirtualDeviceDTO virtualDeviceDTO = MapVirtualDeviceToVirtualDeviceDTO(virtualDevice);
-                deviceDTOs.Add(virtualDeviceDTO);
-            }
-
-            foreach (PhysicalDevice physicalDevice in physicalDevices)
-            {
-                PhysicalDeviceDTO physicalDeviceDTO = MapPhysicalDeviceToPhysicalDeviceDTO(physicalDevice);
-                deviceDTOs.Add(physicalDeviceDTO);
-            }
-
-            return deviceDTOs;
         }
 
 

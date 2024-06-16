@@ -3,7 +3,6 @@ using WATCHER192.Data;
 using WATCHER192.Data.Model;
 using WATCHER192.Server.Exceptions;
 using WATCHER192.Server.Services;
-using WATCHER192.Shared.DTOs.AgentConfiguration;
 using WATCHER192.Shared.DTOs.NotificationDTOs;
 
 namespace WATCHER192.Server.Controllers
@@ -44,26 +43,27 @@ namespace WATCHER192.Server.Controllers
         }
 
 
-        //[HttpPost("Create")]
-        //public async Task<IActionResult> Create([FromBody] List<CreateNotificationDTO> notificationDto)
-        //{
-        //    if (!ModelState.IsValid)
-        //        return BadRequest();
+        [HttpPost("Create")]
+        public async Task<IActionResult> Create([FromBody] List<CreateNotificationDTO> notificationDto)
+        {
+            if (!ModelState.IsValid)
+                return BadRequest();
 
-        //    try
-        //    {
-        //        await _notificationService.CreateNotifications(notificationDto);
-        //    }
-        //    catch (Exception ex) when (ex is ClientNotFoundException || ex is DeviceNotFoundException || ex is NotificationException)
-        //    {
-        //        return BadRequest(ex.Message);
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        _logger.LogError("Impossible to perform the notification task corretly \n{errorStackTrace}", ex.Message);
-        //        return BadRequest();
-        //    }
-        //}
+            try
+            {
+                await _notificationService.CreateNotifications(notificationDto);
+                return Ok();
+            }
+            catch (Exception ex) when (ex is ClientNotFoundException || ex is DeviceNotFoundException || ex is NotificationException)
+            {
+                return BadRequest(ex.Message);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("Impossible to perform the notification task corretly \n{errorStackTrace}", ex.Message);
+                return BadRequest();
+            }
+        }
 
 
     }

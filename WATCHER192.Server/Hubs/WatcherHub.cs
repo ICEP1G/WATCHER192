@@ -1,0 +1,33 @@
+﻿using Microsoft.AspNetCore.SignalR;
+using WATCHER192.Shared.DTOs.DeviceDTOs;
+using WATCHER192.Shared.DTOs.NotificationDTOs;
+
+namespace WATCHER192.Server.Hubs
+{
+    public class WatcherHub : Hub
+    {
+        public WatcherHub()
+        {
+            
+        }
+
+        public async Task SendMessage(string message)
+        {
+            await Clients.All.SendAsync("ReceiveMessage", message + " and the server");
+        }
+
+
+        public async Task SendMonitoredDevicesToAPI(List<string> devicesDTO)
+        {
+            await Clients.All.SendAsync("SendMonitoredDevicesToClient", devicesDTO);
+        }
+
+
+        public async Task SendApplicationNotifications(List<DisplayNotificationDTO> applicationNotifications)
+        {
+            await Clients.All.SendAsync("NewApplicactionNotification", applicationNotifications);
+        }
+
+
+    }
+}

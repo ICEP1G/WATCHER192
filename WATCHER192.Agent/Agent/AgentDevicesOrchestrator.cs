@@ -4,16 +4,24 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
+using Newtonsoft.Json;
 using Serilog;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net.Http.Json;
 using System.Text;
 using System.Threading.Tasks;
 using WATCHER192.Agent.Configuration;
+using WATCHER192.Agent.DeviceItems;
 using WATCHER192.Agent.Devices;
+using WATCHER192.Agent.Exceptions;
 using WATCHER192.Agent.Helpers;
+using WATCHER192.Agent.Mapper;
 using WATCHER192.Agent.StateContainers;
+using WATCHER192.Shared.DTOs.AgentConfiguration;
+using WATCHER192.Shared.DTOs.DeviceDTOs;
+using WATCHER192.Shared.DTOs.NotificationDTOs;
 
 namespace WATCHER192.Agent.Agent
 {
@@ -32,7 +40,9 @@ namespace WATCHER192.Agent.Agent
             _agentConfig = optionsAgentConfig;
             _localAgentConfig = localAgentConfig;
             _serviceScopeFactory = serviceScopeFactory;
+
             _httpClient = new HttpClient();
+            _httpClient.BaseAddress = new Uri(_agentConfig.ConnectionStrings.apiConnection);
 
             //_periodicTimer = new(TimeSpan.FromSeconds(_localAgentConfig.retrievalInfosInterval));
             _periodicTimer = new(TimeSpan.FromSeconds(10));
@@ -87,7 +97,7 @@ namespace WATCHER192.Agent.Agent
             hubConnection?.InvokeAsync("SendMessage", "Hello from the console application ! " + DateTime.Now.ToString());
             Console.WriteLine(DateTime.Now.ToString() + " | message was send end");
 
-
+            // Apply the main task to update all monitored devices on this agent
             List<Task> taskList = new();
             foreach (Device device in _deviceSnapshots.DeviceSnapshotList)
             {
@@ -98,28 +108,65 @@ namespace WATCHER192.Agent.Agent
             {
                 await Task.WhenAll(taskList);
 
-                //hubConnection?.InvokeAsync("SendMonitoredDevicesToClient", _deviceSnapshots.DeviceSnapshotList);
+                // Map the devices to their dtos equivalent and send it by SignalR to the API (We're using List<string> because it's impossible to send the whole object)
+                List<DeviceDTO> deviceDTOs = DeviceMapper.MapDevicesToDeviceDTOs(_deviceSnapshots.DeviceSnapshotList);
+                SendNewlyMonitoredInformations(hubConnection, deviceDTOs);
 
                 if (NotificationStateContainer.NotificationsList.Count > 0)
                 {
-                    foreach (var notif in NotificationStateContainer.NotificationsList)
-                    {
-                        Console.WriteLine(notif.DetectionDateOnAgent.ToString() + " | Title: " + notif.Title + "\nMessage: " + notif.Message);
-                    }
+                    await SendNewlyDetectedNotifications();
                 }
-                NotificationStateContainer.NotificationsList.Clear();
+
                 _deviceSnapshots.DeviceSnapshotList.ForEach(ds => DeviceHelper.OverrideDeviceSnapshot(ds));
+            }
+            catch (DeviceMappingException ex)
+            {
+                Console.WriteLine(ex.Message);
             }
             catch (Exception ex)
             {
                 Log.Error("An error occured during the monitoring of a device : \n {errorStackTrace}", ex.Message);
-                Console.WriteLine($"An error occured during the monitoring of a device");
-                //Log.Error("An error occured during the monitoring of the {deviceType} {deviceName} : \n {errorStackTrace}", device.DeviceType, device.Name, ex.Message);
-                //Console.WriteLine($"An error occured during the monitoring of the {device.DeviceType} {device.Name}");
             }
             
         }
 
+
+        /// <summary>
+        /// Allow to serialize all monitored devices and send it to the API by SignalR
+        /// </summary>
+        /// <param name="hubConnection"></param>
+        public void SendNewlyMonitoredInformations(HubConnection hubConnection, List<DeviceDTO> deviceDTOs)
+        {
+            List<string> jsonDevicesDTO = new();
+            foreach (DeviceDTO deviceDTO in deviceDTOs)
+            {
+                string jsonDeviceDTO = JsonConvert.SerializeObject(deviceDTO);
+                jsonDevicesDTO.Add(jsonDeviceDTO);
+            }
+            hubConnection?.InvokeAsync("SendMonitoredDevicesToAPI", jsonDevicesDTO);
+        }
+
+
+        /// <summary>
+        /// Allow to send the notifications detected from the last monitored routine
+        /// </summary>
+        /// <returns></returns>
+        public async Task SendNewlyDetectedNotifications()
+        {
+            List<CreateNotificationDTO> notificationDTOs = NotificationStateContainer.NotificationsList;
+            try
+            {
+                var response = await _httpClient.PostAsJsonAsync("api/notification/create", notificationDTOs);
+                if (response.IsSuccessStatusCode)
+                    NotificationStateContainer.NotificationsList.Clear();
+                else
+                    Console.WriteLine("At least one notification wasn't registered");
+            }
+            catch (Exception ex)
+            {
+                Log.Warning("At least one notification wasn't registered \n {stackTrace}", ex.StackTrace);
+            }
+        }
 
 
 

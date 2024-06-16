@@ -115,13 +115,11 @@ namespace WATCHER192.Agent.Devices
 
         protected void SetUsers()
         {
-            Users.Clear();
             Users = StrategyService.GetUsersInfo();
         }
 
         protected void SetUpdates()
         {
-            Updates.Clear();
             Updates = StrategyService.GetUpdatesInfo();
         }
 

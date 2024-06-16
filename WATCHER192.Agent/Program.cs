@@ -57,33 +57,6 @@ namespace WATCHER192.Agent // Note: actual namespace depends on the project name
         }
 
 
-        //public static ServiceProvider GetConfiguration()
-        //{
-        //    var services = new ServiceCollection();
-        //    var builder = new ConfigurationBuilder()
-        //        .SetBasePath(AppContext.BaseDirectory)
-        //        .AddJsonFile("appsettings.json", false)
-        //        .AddJsonFile("localagentconfiguration.json", false);
-        //    var configuration = builder.Build();
-
-        //    // Add needed services
-        //    services.AddSingleton<IConfiguration>(configuration);
-        //    services.AddHostedService<AgentDevicesOrchestrator>();
-
-        //    // Bind all configuration file to their class equivalent
-        //    services.Configure<AgentConfiguration>(configuration.GetSection("AgentConfiguration"));
-        //    services.Configure<LocalAgentConfiguration>(configuration.GetSection("LocalAgentConfiguration"));
-        //    ServiceProvider serviceProvider = services.BuildServiceProvider();
-
-        //    // Create the Logger using the configuration JSON file
-        //    Log.Logger = new LoggerConfiguration()
-        //        .ReadFrom.Configuration(configuration)
-        //        .CreateLogger();
-
-        //    return serviceProvider;
-        //}
-
-
         public static IHostBuilder CreateHostBuilder(string[] args) =>
             Host.CreateDefaultBuilder(args)
                 .ConfigureAppConfiguration((hostingContext, configuration) =>
