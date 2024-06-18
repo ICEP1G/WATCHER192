@@ -16,6 +16,8 @@ namespace WATCHER192.Shared.DTOs.DeviceDTOs
         public override string DeviceType { get; set; }
         public string Brand { get; set; }
         public string Model { get; set; }
+        public override int? ParentDeviceId { get; set; }
+        public override List<int> NestedDeviceIds { get; set; }
 
         public List<StoragePoolDTO> StoragePools { get; set; }
 

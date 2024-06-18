@@ -1,0 +1,33 @@
+﻿
+
+
+<body>
+    <HeaderTitleFrame Title="Volumes" />
+    <section>
+        @foreach (VolumeDTO volume in Volumes.OrderBy(v => v.Letter))
+        {
+            <div class="frame deviceitem medium">
+                <div class="deviceitem-ctn @(volume.IsOnline ? "online" : "offline")">
+                    <i class="w192-Volume" style="font-size: 2.2rem;"></i>
+
+                    <div class="deviceitem-ctn-right">
+                        <label class="overview-deviceitem-title">@($"{volume.Name} ({volume.Letter}:)")</label>
+                        <div>
+                        </div>
+                        <label class="infoText">@($"{(int)volume.RemainingSpace}Gb remaining")</label>
+                    </div>
+                </div>
+            </div>
+        }
+    </section>
+</body>
+
+
+@code {
+    [Parameter] public List<VolumeDTO> Volumes { get; set; }
+
+    protected override Task OnInitializedAsync()
+    {
+        return base.OnInitializedAsync();
+    }
+}

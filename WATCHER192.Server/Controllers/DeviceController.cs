@@ -2,6 +2,7 @@
 using WATCHER192.Data;
 using WATCHER192.Data.Model;
 using WATCHER192.Shared.DTOs.AgentConfiguration;
+using WATCHER192.Shared.DTOs.DeviceDTOs;
 
 
 namespace WATCHER192.Server.Controllers
@@ -39,7 +40,7 @@ namespace WATCHER192.Server.Controllers
         }
 
         [HttpGet("GetAllByClientAgentConfig/{clientId}")]
-        public async Task<IActionResult> GetAllByClient(int clientId)
+        public async Task<IActionResult> GetAllByClientAgentConfig(int clientId)
         {
             try
             {
@@ -104,6 +105,36 @@ namespace WATCHER192.Server.Controllers
                 return BadRequest();
             }
         }
+
+        //[HttpGet("GetAllbyClient/{clientId}")]
+        //public async Task<IActionResult> GetAllByClient(int clientId)
+        //{
+        //    try
+        //    {
+        //        List<Device> devices = await _unitOfWork.DeviceRepository.GetAllWithNestedDevicesByClientId(clientId);
+
+        //        List<DeviceDTO> deviceDTOs = new();
+        //        foreach (Device device in devices)
+        //        {
+        //            DeviceDTO deviceDTO = new()
+        //            {
+        //                ClientId = device.ClientId,
+        //                Id = device.Id,
+        //                Name = device.Name,
+        //                DeviceType = device.DeviceType,
+        //                ServerOrComputer = device.ServerOrComputer,
+        //                ParentDeviceId = device.ParentDeviceId
+        //            };
+        //            deviceAgentDTOs.Add(deviceDTO);
+        //        }
+        //        return Ok(deviceAgentDTOs);
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        _logger.LogError("Impossible to get all devices for the clientId '{clientId}' \n{errorMessage}", clientId, ex.Message);
+        //        return BadRequest();
+        //    }
+        //}
 
 
         [HttpPost("Create")]

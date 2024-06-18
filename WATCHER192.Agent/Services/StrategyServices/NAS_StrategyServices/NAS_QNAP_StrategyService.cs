@@ -9,6 +9,7 @@ using WATCHER192.Shared.Helpers;
 using WATCHER192.Agent.Services.StrategyServices.NAS_StrategyServices.NAS_ResponseObjects;
 using WATCHER192.Agent.Helpers;
 using WATCHER192.Agent.Devices.DeviceConfigurations.NAS_DeviceConfigurations;
+using WATCHER192.Agent.Exceptions;
 
 
 namespace WATCHER192.Agent.Services.StrategyServices.NAS_StrategyServices
@@ -113,6 +114,7 @@ namespace WATCHER192.Agent.Services.StrategyServices.NAS_StrategyServices
             Task<List<HardDrive>> hardDrivesTask = Task.Run(() => GetHardDrivesInfo());
 
             List<Variable> poolResult = _snmpHelper.SnmpBulkRequest(_snmpObjectParameter, POOLS_OID);
+            if (poolResult is null) throw new DeviceMonitoringRetrievalException("Impossible to connect to the QNAP NAS with the SNMP protocol");
 
             // We need to search for the total number of pool in order to delimit the next loop
             int poolCount = poolResult
@@ -193,6 +195,7 @@ namespace WATCHER192.Agent.Services.StrategyServices.NAS_StrategyServices
         public virtual List<HardDrive> GetHardDrivesInfo()
         {
             List<Variable> result = _snmpHelper.SnmpBulkRequest(_snmpObjectParameter, HARD_DRIVES_OID);
+            if (result is null) throw new DeviceMonitoringRetrievalException("Impossible to connect to the QNAP NAS with the SNMP protocol");
 
             // We need to search for the total number of disk in order to delimit the next loop
             int diskCount = result

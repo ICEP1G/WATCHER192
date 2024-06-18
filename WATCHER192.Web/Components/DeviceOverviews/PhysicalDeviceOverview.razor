@@ -1,0 +1,39 @@
+﻿
+
+
+<body class="frame">
+    <section>
+        <HardDriveItems HardDrives="PhysicalDevice.HardDrives" />
+        @foreach (int indexHardDrive in partitionIndexHardDrive)
+        {
+            <DiskPartitionItems HardDriveIndex="indexHardDrive" 
+                HardDriveIsOnline="PhysicalDevice.HardDrives
+                    .FirstOrDefault(hd => hd.IndexNumber == indexHardDrive).IsOnline" 
+                Partitions="PhysicalDevice.DiskPartitions
+                    .Where(p => p.HardDriveIndexNumber == indexHardDrive)
+                    .ToList()" />
+        }
+    </section>
+
+    <section style="margin-left: 2rem;">
+        <VolumeItems Volumes="PhysicalDevice.Volumes" />
+    </section>
+</body>
+
+
+
+
+
+@code {
+    [Parameter] public PhysicalDeviceDTO PhysicalDevice { get; set; } = new();
+
+    private List<int> partitionIndexHardDrive = new();
+
+    protected override Task OnInitializedAsync()
+    {
+        partitionIndexHardDrive = PhysicalDevice.DiskPartitions.Select(p => p.HardDriveIndexNumber).Distinct().OrderBy(i => i).ToList();
+        return base.OnInitializedAsync();
+    }
+
+
+}

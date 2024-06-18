@@ -28,7 +28,7 @@ namespace WATCHER192.Agent.Services
                         EnablePushNotification = stateNotifConfig.EnablePushNotification,
                         EnableEmailNotification = stateNotifConfig.EnableEmailNotification,
                         Title = $"{deviceItemName} {deviceItemIndex} - State : {(isOnlineValue ? "Online" : "Offline")}",
-                        Message = $"{deviceItemName} {deviceItemIndex} from {deviceItemName} is {(isOnlineValue ? "now online" : "offline")}.",
+                        Message = $"{deviceItemName} {deviceItemIndex} from {deviceName} is {(isOnlineValue ? "now online" : "offline")}.",
                         DetectionDateOnAgent = DateTime.Now,
                     };
                     stateNotificationList.Add(notification);
@@ -59,7 +59,7 @@ namespace WATCHER192.Agent.Services
                         EnablePushNotification = raidHealthConfig.EnablePushNotification,
                         EnableEmailNotification = raidHealthConfig.EnableEmailNotification,
                         Title = $"{deviceItemName} {deviceItemIndex} - RAID Status : {raidHealthStatusValue}",
-                        Message = $"{deviceItemName} {deviceItemIndex} from {deviceItemName} is {raidHealthStatusValue}.",
+                        Message = $"{deviceItemName} {deviceItemIndex} from {deviceName} is {raidHealthStatusValue}.",
                         DetectionDateOnAgent = DateTime.Now,
                     };
                     raidHealthNotifList.Add(notification);

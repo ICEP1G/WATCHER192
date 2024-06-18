@@ -1,13 +1,18 @@
 :root {
     --primaryColor: #3D3B4C;
     --accentColor: #D35501;
-    --frameColor: #f3f3f3;
+    --frameColor: #F3F3F3;
     --backgroundColor: #EBEBEB;
+    --navigationBarColor: #2E2C39;
     --redColor: #DF3535;
     --orangeColor: #EF9C39;
     --greenColor: #30BF8C;
     --blueColor: #2F849E;
     --secondaryButtonColor: #5A586D;
+    --borderColor: #D4D7D8;
+    --lineColor: #B1B7B9;
+    --disabledColor: rgba(61, 59, 76, 0.2);
+    --textInfoColor: #86848F;
 }
 
 /*------RESET------*/
@@ -31,6 +36,10 @@ time, mark, audio, video, button {
     font: inherit;
     font-size: 14px;
     vertical-align: baseline;
+}
+
+:focus {
+    outline: none;
 }
 
 
@@ -82,10 +91,22 @@ time, mark, audio, video, button {
 /*--------------------------------------------------------*/
 
 body {
-    /*position: fixed;*/
+    display: flex;
+    flex-direction: column;
     font-family: 'Poppins Regular';
     color: var(--primaryColor);
 }
+
+#app {
+    display: flex;
+    flex-direction: row;
+    width: 100vw;
+    height: 100svh;
+    position: relative;
+    z-index: 0;
+}
+
+
 
 h1 {
     font-family: 'Mulish Bold';
@@ -95,4 +116,68 @@ h1 {
 h2 {
     font-family: 'Poppins SemiBold';
     font-size: 1rem;
+}
+
+line {
+    width: 100%;
+    height: 1px;
+    background-color: var(--lineColor);
+}
+
+.frame {
+    display: flex;
+    background-color: var(--frameColor);
+    border-radius: 4px;
+    border: 1px solid var(--borderColor);
+}
+
+    .frame .deviceitem {
+/*        max-width: 10.2rem;*/
+        min-width: 9rem;
+        width: 9.8rem;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 0.35rem;
+    }
+
+        .frame .deviceitem.mini {
+            padding: 0.5rem 1.2rem;
+        }
+
+        .frame .deviceitem.medium {
+            padding: 0.75rem 1.2rem;
+        }
+
+.deviceitem-content-ctn {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.deviceitem-icontitle {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    width: fit-content;
+}
+    .deviceitem-icontitle i{
+        margin-right: 0.8rem;
+    }
+
+
+/*
+    The title to be displayed in each little deviceitem frames
+*/
+.overview-deviceitem-title {
+    font-family: 'Mulish ExtraBold';
+    font-size: 1rem;
+}
+
+
+.online {
+    color: var(--primaryColor)
+}
+.offline {
+    color: var(--disabledColor)
 }

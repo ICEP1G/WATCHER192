@@ -1,0 +1,26 @@
+﻿
+body {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.title-ctn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-inline: 1rem;
+    font-family: 'Poppins SemiBold'
+}
+
+.icon-style {
+    font-size: 2rem;
+    color: var(--primaryColor);
+    margin-right: 0.8rem;
+}
+
+.title-label {
+    hyphens: none;
+    white-space: nowrap
+}

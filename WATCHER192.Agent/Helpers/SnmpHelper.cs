@@ -20,17 +20,32 @@ namespace WATCHER192.Agent.Helpers
         public List<Variable> SnmpBulkRequest(SnmpObjectParameter snmpParams, string oid)
         {
             List<Variable> result = new();
-            Messenger.BulkWalk(VersionCode.V3,
-                              new IPEndPoint(IPAddress.Parse(snmpParams.IpAddress), snmpParams.Port),
-                              snmpParams.Community,
-                              OctetString.Empty, // context name
-                              new ObjectIdentifier(oid),
-                              result,
-                              10000,
-                              10,
-                              WalkMode.WithinSubtree,
-                              snmpParams.Private,
-                              snmpParams.Report);
+
+            try
+            {
+                Messenger.BulkWalk(VersionCode.V3,
+                  new IPEndPoint(IPAddress.Parse(snmpParams.IpAddress), snmpParams.Port),
+                  snmpParams.Community,
+                  OctetString.Empty, // context name
+                  new ObjectIdentifier(oid),
+                  result,
+                  10000,
+                  10,
+                  WalkMode.WithinSubtree,
+                  snmpParams.Private,
+                  snmpParams.Report);
+            }
+            catch (Lextm.SharpSnmpLib.Messaging.TimeoutException ex)
+            {
+                Console.WriteLine($"SNMP request timed out: {ex.Message}");
+                return null;
+            }
+            catch (Exception ex)
+            {
+                // Handle other exceptions here
+                Console.WriteLine($"An error occurred: {ex.Message}");
+                return null;
+            }
 
             return result;
         }

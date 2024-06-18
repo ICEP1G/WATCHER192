@@ -14,6 +14,14 @@ namespace WATCHER192.Data.Repositories
         {
         }
 
+        public async Task<List<Device>> GetAllWithNestedDevicesByClientId(int clientId)
+        {
+            return await _context.Set<Device>()
+                .Include(d => d.NestedDevices)
+                .Where(d => d.ClientId == clientId)
+                .ToListAsync();
+        }
+
         public Watcher192Context _w192Context { get { return _context as Watcher192Context; } }
 
     }

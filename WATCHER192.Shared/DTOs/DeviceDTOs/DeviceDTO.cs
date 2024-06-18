@@ -13,6 +13,8 @@ namespace WATCHER192.Shared.DTOs.DeviceDTOs
         public abstract int Id { get; set; }
         public abstract string Name { get; set; }
         public abstract string DeviceType { get; set; }
+        public abstract int? ParentDeviceId { get; set; }
+        public abstract List<int> NestedDeviceIds { get; set; }
 
     }
 }

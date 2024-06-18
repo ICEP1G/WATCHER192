@@ -9,5 +9,6 @@ namespace WATCHER192.Data.Repositories
 {
     public interface IDeviceRepository : IRepository<Device>
     {
+        Task<List<Device>> GetAllWithNestedDevicesByClientId(int clientId);
     }
 }

@@ -1,0 +1,40 @@
+﻿
+body {
+    display: flex;
+    flex-direction: column;
+    width: 30rem;
+    height: fit-content;
+    margin-right: 2rem;
+    background-color: var(--frameColor);
+    border: 1px solid var(--borderColor);
+}
+
+.device-ctn {
+    display: flex;
+    flex-direction: row;
+    height: 3.4rem;
+    align-items: center;
+    padding-block: 0.6rem;
+    border-bottom: 1px solid var(--borderColor);
+}
+
+.arrow-ctn {
+    display: flex;
+    width: 4rem;
+}
+
+.device-content {
+    display: flex;
+    flex-direction: row;
+}
+
+.device-icon-ctn {
+    display: flex;
+    width: 3rem;
+    margin-right: 1rem;
+}
+
+.device-icon {
+    color: var(--primaryColor);
+    font-size: 3rem;
+}

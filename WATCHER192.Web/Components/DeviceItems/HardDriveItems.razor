@@ -1,0 +1,48 @@
+﻿
+
+
+<body>
+    <HeaderTitleFrame Title="Hard drives (local)" />
+    <section>
+        @foreach (HardDriveDTO hardDrive in HardDrives.OrderBy(hd => hd.IndexNumber))
+        {
+            <div class="frame deviceitem mini">
+                <div class="deviceitem-icontitle" style="color:@(hardDrive.IsOnline ? "" : "var(--disabledColor)")">
+                    @if (hardDrive.Type == "SSD")
+                    {
+                        <i class="w192-SSD_icon" style="font-size: 2.5rem;" />
+                    }
+                    else
+                    {
+                        <i class="w192-HDD_icon" style="font-size: 2.5rem;" />
+                    }
+                    <label class="overview-deviceitem-title">Disk @hardDrive.IndexNumber</label>
+                </div>
+                @GetHardDriveHealthStatusIcon(hardDrive.HealthStatus, hardDrive.IsOnline)
+            </div>
+        }
+    </section>
+</body>
+
+
+@code {
+    [Parameter] public List<HardDriveDTO> HardDrives { get; set; }
+
+    private RenderFragment GetHardDriveHealthStatusIcon(string healthStatus, bool isOnline)
+    {
+        if (isOnline is false)
+            return @<i class="w192-Critical_Icon_Filled" style="color: var(--redColor);font-size: 1.3rem;"></i>;
+
+        switch (healthStatus)
+        {
+            case "Warning":
+                return @<i class="w192-Warning_Icon" style="color: var(--orangeColor);font-size: 1.3rem;"></i>;
+            case "Error":
+                return @<i class="w192-ErrorIcon_Outlined" style="color: var(--redColor);font-size: 1.3rem;"></i>;
+            case "Predictive Failure":
+                return @<i class="w192-NearbyError_Icon" style="color: var(--redColor);font-size: 1.3rem;"></i>;
+            default:
+                return @<i class="w192-OKIcon_Outlined" style="color: var(--greenColor);font-size: 1.3rem;"></i>;
+        }
+    }
+}

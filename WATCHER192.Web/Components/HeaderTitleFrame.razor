@@ -1,0 +1,21 @@
+﻿
+
+<body>
+    <line />
+    <span class="title-ctn">
+        @if (IconClassName is not null)
+        {
+            <i class="@IconClassName icon-style" style="font-size: @IconFontSize;color: @(isDisabled ? "var(--disabledColor)" : "")"></i>
+        }
+        <label class="title-label" style="color: @(isDisabled ? "var(--disabledColor)" : "")">@Title</label>
+    </span>
+    <line />
+</body>
+
+
+@code {
+    [Parameter] public string IconClassName { get; set; }
+    [Parameter] public string Title { get; set; }
+    [Parameter] public bool isDisabled { get; set; }
+    [Parameter] public string IconFontSize { get; set; }
+}

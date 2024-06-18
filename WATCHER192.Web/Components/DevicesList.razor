@@ -1,0 +1,53 @@
+﻿@using WATCHER192.Shared.DTOs.DeviceDTOs
+
+
+<body>
+    @foreach (DeviceDTO device in Devices)
+    {
+        <div class="device-ctn">
+            <span class="arrow-ctn"></span>
+            <span class="device-content">
+                <span class="device-icon-ctn">
+                    @DisplayCorrectDeviceIcon(device)
+                </span>
+                <div>
+                    <label style="font-family: Mulish Bold;">@device.Name</label>
+                    @* @Devices.Count(d => d.LinkedDevices.Contains(de)); *@
+                </div>
+            </span>
+        </div>
+    }
+</body>
+
+
+
+@code {
+    [Parameter] public List<DeviceDTO> Devices { get; set; } = new();
+
+    protected override Task OnInitializedAsync()
+    {
+        return base.OnInitializedAsync();
+    }
+
+
+
+    private RenderFragment DisplayCorrectDeviceIcon(DeviceDTO device)
+    {
+        switch (device.DeviceType)
+        {
+            case "NAS":
+                return @<i class="w192-NAS_icon device-icon"></i>;
+            case "ServerBay":
+                return @<i class="w192-ServerBay device-icon"></i>;
+            case "VirtualDevice":
+                VirtualDeviceDTO virtualDevice = (VirtualDeviceDTO)device;
+                return virtualDevice.ServerOrComputer == "Server" ?@<i class="w192-Server_VM_Icon device-icon"></i> :@<i class="w192-Computer_VM_icon device-icon"></i>;
+            case "PhysicalDevice":
+                PhysicalDeviceDTO physicalDevice = (PhysicalDeviceDTO)device;
+                return physicalDevice.ServerOrComputer == "Server" ? @<i class="w192-Server_icon device-icon"></i> : @<i class="w192-Computer_icon device-icon"></i>;
+            default:
+                return null;
+        }
+    }
+
+}

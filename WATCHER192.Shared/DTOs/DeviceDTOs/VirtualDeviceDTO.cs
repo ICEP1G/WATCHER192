@@ -20,6 +20,8 @@ namespace WATCHER192.Shared.DTOs.DeviceDTOs
         public string OperatingSystem { get; set; }
         public string Distribution { get; set; }
         public string ServerOrComputer { get; set; }
+        public override int? ParentDeviceId { get; set; }
+        public override List<int> NestedDeviceIds { get; set; }
 
         public List<DiskPartitionDTO> DiskPartitions { get; set; } = new();
         public List<VolumeDTO> Volumes { get; set; } = new();

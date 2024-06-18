@@ -1,0 +1,40 @@
+﻿
+<body>
+    <HeaderTitleFrame isDisabled="!HardDriveIsOnline" IconClassName="w192-LogicalDisk_icon" Title="@headerTitle" IconFontSize="2.8rem" />
+    <section>
+        @foreach (DiskPartitionDTO partition in Partitions.OrderBy(p => p.IndexNumber))
+        {
+            <div class="frame deviceitem medium">
+                <div class="deviceitem-ctn @(HardDriveIsOnline ? "online" : "offline")">
+                    <i class="w192-PartitionDisque_Icon" style="font-size: 2.5rem;"></i>
+
+                    <div class="deviceitem-ctn-right">
+                        <label class="overview-deviceitem-title">Partition @partition.IndexNumber</label>
+                        <label class="infoText">@($"{(int)partition.Size}Gb - ({partition.VolumeLetter}:)")</label>
+                    </div>
+                </div>
+            </div>
+        }
+    </section>
+</body>
+
+
+@code {
+    [Parameter] public List<DiskPartitionDTO> Partitions { get; set; }
+    [Parameter] public int HardDriveIndex { get; set; }
+    [Parameter] public bool HardDriveIsOnline { get; set; }
+
+    private string headerTitle = string.Empty;
+
+    protected override Task OnInitializedAsync()
+    {
+        headerTitle = "Disk " + HardDriveIndex.ToString();
+        return base.OnInitializedAsync();
+    }
+
+
+}
+
+@code {
+
+}

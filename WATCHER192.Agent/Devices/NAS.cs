@@ -64,7 +64,7 @@ namespace WATCHER192.Agent.Devices
         {
             StoragePools = await StrategyService.GetStoragePoolsInfo();
 
-            // Only used for the demo, later it will be possbile to configure notifications in the client app
+            // Only used for the demo, later it will be possible to configure notifications in the client app
             foreach (StoragePool storagePool in StoragePools)
             {
                 RAIDHealthStatus_NotificationConfiguration raidHealthNotifConfigDegraded = new()

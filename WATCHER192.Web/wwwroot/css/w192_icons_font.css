@@ -1,0 +1,358 @@
+@font-face {
+  font-family: 'WATCHER192_icons';
+  src:  url('fonts/WATCHER192_icons.eot?czrsg5');
+  src:  url('fonts/WATCHER192_icons.eot?czrsg5#iefix') format('embedded-opentype'),
+    url('/fonts/WATCHER192_icons.ttf') format('truetype'),
+    url('fonts/WATCHER192_icons.woff?czrsg5') format('woff'),
+    url('fonts/WATCHER192_icons.svg?czrsg5#WATCHER192_icons') format('svg');
+  font-weight: normal;
+  font-style: normal;
+  font-display: block;
+}
+
+[class^="w192-"], [class*=" w192-"] {
+  /* use !important to prevent issues with browser extensions that change fonts */
+  font-family: 'WATCHER192_icons' !important;
+  speak: never;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+
+  /* Better Font Rendering =========== */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.w192-Warning_Icon:before {
+  content: "\e900";
+}
+.w192-WarningCircle_icon:before {
+  content: "\e901";
+}
+.w192-Windows_Icon:before {
+  content: "\e902";
+  color: #32aada;
+}
+.w192-Add_Filters_icon:before {
+  content: "\e903";
+}
+.w192-Add_logs_icon:before {
+  content: "\e904";
+}
+.w192-AddNotification_Icon:before {
+  content: "\e905";
+}
+.w192-chevrion_icon:before {
+  content: "\e906";
+}
+.w192-Computer_icon:before {
+  content: "\e907";
+}
+.w192-Computer_VM_icon:before {
+  content: "\e908";
+}
+.w192-CPU_icon:before {
+  content: "\e909";
+}
+.w192-CPU_Usage:before {
+  content: "\e90a";
+}
+.w192-Critical_Icon_Filled:before {
+  content: "\e90b";
+}
+.w192-Critical_Icon_Outlined:before {
+  content: "\e90c";
+}
+.w192-CriticalIcon_Outlined:before {
+  content: "\e90d";
+}
+.w192-Dashboard_icon:before {
+  content: "\e90e";
+}
+.w192-Dashboard_icon_unfilled:before {
+  content: "\e90f";
+}
+.w192-Edit_logs_icon:before {
+  content: "\e910";
+}
+.w192-EditClient_Icon:before {
+  content: "\e911";
+}
+.w192-Email_Icon:before {
+  content: "\e912";
+}
+.w192-ErrorIcon_Outlined:before {
+  content: "\e913";
+}
+.w192-ErrorLog_Icon:before {
+  content: "\e914";
+}
+.w192-Exit_icon:before {
+  content: "\e915";
+}
+.w192-Filter_Icon:before {
+  content: "\e916";
+}
+.w192-GroupClient2_Icon:before {
+  content: "\e917";
+}
+.w192-HDD_icon:before {
+  content: "\e918";
+}
+.w192-Information_Icon_Outlined:before {
+  content: "\e919";
+}
+.w192-InformationLog_Icon:before {
+  content: "\e91a";
+}
+.w192-IPAddress_icon:before {
+  content: "\e91b";
+}
+.w192-Log_Icon:before {
+  content: "\e91c";
+}
+.w192-LogicalDisk_icon:before {
+  content: "\e91d";
+}
+.w192-NAS_icon:before {
+  content: "\e91e";
+}
+.w192-NearbyError_Icon:before {
+  content: "\e91f";
+}
+.w192-Network_icon:before {
+  content: "\e920";
+}
+.w192-Network_Usage:before {
+  content: "\e921";
+}
+.w192-Network_Usage_Ascendant .path1:before {
+  content: "\e922";
+  color: rgb(75, 75, 75);
+}
+.w192-Network_Usage_Ascendant .path2:before {
+  content: "\e923";
+  margin-left: -1em;
+  color: rgb(211, 85, 1);
+}
+.w192-Network_Usage_Descendant .path1:before {
+  content: "\e924";
+  color: rgb(75, 75, 75);
+}
+.w192-Network_Usage_Descendant .path2:before {
+  content: "\e925";
+  margin-left: -1em;
+  color: rgb(211, 85, 1);
+}
+.w192-Notifcation_application:before {
+  content: "\e926";
+}
+.w192-Notification_history:before {
+  content: "\e927";
+}
+.w192-Notification_history_outlined:before {
+  content: "\e928";
+}
+.w192-Notification_icon:before {
+  content: "\e929";
+}
+.w192-Notification_remove .path1:before {
+  content: "\e92a";
+  color: rgb(71, 71, 71);
+}
+.w192-Notification_remove .path2:before {
+  content: "\e92b";
+  margin-left: -1em;
+  color: rgb(223, 53, 53);
+}
+.w192-Notification_search:before {
+  content: "\e92c";
+}
+.w192-OKIcon_Outlined:before {
+  content: "\e92d";
+}
+.w192-Options_icon:before {
+  content: "\e92e";
+}
+.w192-parameter_logs_icon:before {
+  content: "\e92f";
+}
+.w192-parameter_notification_icon:before {
+  content: "\e930";
+}
+.w192-PartitionDisque_Icon:before {
+  content: "\e931";
+}
+.w192-Previous_Icon:before {
+  content: "\e932";
+}
+.w192-PushNotification_icon:before {
+  content: "\e933";
+}
+.w192-RAID0_Icon .path1:before {
+  content: "\e934";
+  color: rgb(66, 66, 66);
+}
+.w192-RAID0_Icon .path2:before {
+  content: "\e935";
+  margin-left: -1em;
+  color: rgb(211, 85, 1);
+}
+.w192-RAID1_Icon .path1:before {
+  content: "\e936";
+  color: rgb(66, 66, 66);
+}
+.w192-RAID1_Icon .path2:before {
+  content: "\e937";
+  margin-left: -1em;
+  color: rgb(211, 85, 1);
+}
+.w192-RAID5_Icon .path1:before {
+  content: "\e938";
+  color: rgb(66, 66, 66);
+}
+.w192-RAID5_Icon .path2:before {
+  content: "\e939";
+  margin-left: -1em;
+  color: rgb(211, 85, 1);
+}
+.w192-RAID6_Icon .path1:before {
+  content: "\e93a";
+  color: rgb(66, 66, 66);
+}
+.w192-RAID6_Icon .path2:before {
+  content: "\e93b";
+  margin-left: -1em;
+  color: rgb(211, 85, 1);
+}
+.w192-RAID10_Icon .path1:before {
+  content: "\e93c";
+  color: rgb(66, 66, 66);
+}
+.w192-RAID10_Icon .path2:before {
+  content: "\e93d";
+  margin-left: -1em;
+  color: rgb(211, 85, 1);
+}
+.w192-RAID10_Icon .path3:before {
+  content: "\e93e";
+  margin-left: -1em;
+  color: rgb(211, 85, 1);
+}
+.w192-RAID50_Icon .path1:before {
+  content: "\e93f";
+  color: rgb(66, 66, 66);
+}
+.w192-RAID50_Icon .path2:before {
+  content: "\e940";
+  margin-left: -1em;
+  color: rgb(211, 85, 1);
+}
+.w192-RAID50_Icon .path3:before {
+  content: "\e941";
+  margin-left: -1em;
+  color: rgb(211, 85, 1);
+}
+.w192-RAID60_Icon .path1:before {
+  content: "\e942";
+  color: rgb(66, 66, 66);
+}
+.w192-RAID60_Icon .path2:before {
+  content: "\e943";
+  margin-left: -1em;
+  color: rgb(211, 85, 1);
+}
+.w192-RAID60_Icon .path3:before {
+  content: "\e944";
+  margin-left: -1em;
+  color: rgb(211, 85, 1);
+}
+.w192-RAM_icon:before {
+  content: "\e945";
+}
+.w192-RAM_Usage:before {
+  content: "\e946";
+}
+.w192-Remove_log_icon_red .path1:before {
+  content: "\e947";
+  color: rgb(56, 56, 56);
+}
+.w192-Remove_log_icon_red .path2:before {
+  content: "\e948";
+  margin-left: -1em;
+  color: rgb(223, 53, 53);
+}
+.w192-Search_logs_icon:before {
+  content: "\e949";
+}
+.w192-Search_ServerComputer:before {
+  content: "\e94a";
+}
+.w192-Server_Edit_Icon:before {
+  content: "\e94b";
+}
+.w192-Server_icon:before {
+  content: "\e94c";
+}
+.w192-Server_VM_Icon:before {
+  content: "\e94d";
+}
+.w192-ServerAndComputer:before {
+  content: "\e94e";
+}
+.w192-ServerBay:before {
+  content: "\e94f";
+}
+.w192-ServerBay_large_icon:before {
+  content: "\e950";
+}
+.w192-SingleClient_Icon:before {
+  content: "\e951";
+}
+.w192-Speed_Icon:before {
+  content: "\e952";
+}
+.w192-SSD_icon:before {
+  content: "\e953";
+}
+.w192-standard_user_icon:before {
+  content: "\e954";
+}
+.w192-SubMask_Icon:before {
+  content: "\e955";
+}
+.w192-Update_Icon:before {
+  content: "\e956";
+}
+.w192-user_admin_icon:before {
+  content: "\e957";
+}
+.w192-user_admin_icon_color .path1:before {
+  content: "\e958";
+  color: rgb(74, 74, 74);
+}
+.w192-user_admin_icon_color .path2:before {
+  content: "\e959";
+  margin-left: -0.86328125em;
+  color: rgb(211, 85, 1);
+}
+.w192-Users_icon:before {
+  content: "\e95a";
+}
+.w192-Users_servers_icon:before {
+  content: "\e95b";
+}
+.w192-Users_servers_icon_unfilled:before {
+  content: "\e95c";
+}
+.w192-View_Logs:before {
+  content: "\e95d";
+}
+.w192-Volume:before {
+  content: "\e95e";
+}
+.w192-Volume_icon:before {
+  content: "\e95f";
+}

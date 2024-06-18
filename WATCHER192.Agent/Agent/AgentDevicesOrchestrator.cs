@@ -87,15 +87,16 @@ namespace WATCHER192.Agent.Agent
             Console.WriteLine(DateTime.Now.ToString() + " | Interrogate the API...");
             hubConnection?.InvokeAsync("SendMessage", "APIcall");
 
-            // Apply the main task to update all monitored devices on this agent
-            List<Task> taskList = new();
-            foreach (Device device in _deviceSnapshots.DeviceSnapshotList)
-            {
-                taskList.Add(Task.Run(() => { device.SetAllMonitoredInformations(); }));
-            }
-
             try
             {
+
+                // Apply the main task to update all monitored devices on this agent
+                List<Task> taskList = new();
+                foreach (Device device in _deviceSnapshots.DeviceSnapshotList)
+                {
+                    taskList.Add(Task.Run(() => { device.SetAllMonitoredInformations(); }));
+                }
+
                 await Task.WhenAll(taskList);
 
                 // Map the devices to their dtos equivalent and send it by SignalR to the API (We're using List<string> because it's impossible to send the whole object)

@@ -1,0 +1,14 @@
+﻿
+body {
+    width: 100%;
+    display: flex;
+}
+
+section {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-content: center;
+    margin-top: 0.6rem;
+    margin-bottom: 0.8rem;
+}

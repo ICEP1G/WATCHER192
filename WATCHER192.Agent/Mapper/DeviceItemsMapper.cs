@@ -74,7 +74,7 @@ namespace WATCHER192.Agent.Mapper
                 VolumeDTO volumeDTO = new()
                 {
                     Letter = volume.Letter,
-                    Name = volume.DeviceName,
+                    Name = volume.Name,
                     Size = volume.Size,
                     RemainingSpace = volume.RemainingSpace,
                     RAIDHealthStatus = volume.RAIDHealthStatus,

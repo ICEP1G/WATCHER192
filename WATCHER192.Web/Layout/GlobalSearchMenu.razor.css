@@ -1,0 +1,8 @@
+﻿
+section {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 7.5rem;
+    margin-bottom: 1rem;
+}
