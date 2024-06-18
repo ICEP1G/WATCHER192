@@ -1,0 +1,80 @@
+﻿
+
+body {
+    width: 100%;
+    display: flex;
+}
+
+.pool-raid-title {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.icon-style {
+    font-size: 2.8rem;
+}
+
+.title-label {
+    hyphens: none;
+    white-space: nowrap;
+    font-family: 'Poppins SemiBold';
+    margin-right: 0.6rem;
+    margin-top: 0.1rem;
+}
+
+.raid-status-icon {
+    font-size: 1.2rem;
+    margin-top: 0.2rem;
+    margin-right: 1rem;
+}
+
+section {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-content: center;
+    margin-top: 0.6rem;
+    margin-bottom: 0.8rem;
+}
+
+
+/*----- Volumes -----*/
+.deviceitem-ctn {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0.4rem;
+}
+
+.deviceitem-ctn-right {
+    display: flex;
+    width: 100%;
+    flex-direction: column;
+    justify-content: space-between;
+    text-align: right;
+}
+
+.infoText {
+    font-family: Poppins;
+    font-weight: 500;
+    font-size: 0.75rem;
+    color: var(--textInfoColor)
+}
+
+.sizebar {
+    display: flex;
+    height: 3px;
+    width: 100%;
+    background-color: var(--disabledColor);
+    margin-top: 0.3rem;
+    margin-bottom: 0.1rem;
+    border-radius: 1rem;
+}
+
+.remaingingSize {
+    display: flex;
+    height: 3px;
+    background-color: red;
+    border-radius: 1rem;
+}

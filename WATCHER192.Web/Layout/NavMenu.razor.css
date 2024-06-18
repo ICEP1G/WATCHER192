@@ -3,7 +3,7 @@
 section {
     display: flex;
     flex-direction: column;
-    width: 18rem;
+    width: 19rem;
     height: 100%;
     background-color: var(--navigationBarColor);
     position: relative;

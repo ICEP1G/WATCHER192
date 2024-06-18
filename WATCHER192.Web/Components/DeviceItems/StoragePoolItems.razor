@@ -1,0 +1,148 @@
+﻿
+<body>
+    <HeaderTitleFrame Title="Storage pools" />
+        @foreach (StoragePoolDTO storagePool in StoragePools)
+        {
+            <span class="pool-raid-title">
+                @GetCorrectRaidIcon(storagePool)
+                <label class="title-label">@storagePool.Name</label>
+                @GetRaidHealthStatusIcon(storagePool.RAIDHealthStatus)
+                <line style="margin-top: 0.1rem;" />
+            </span>
+
+            <section>
+                @foreach (HardDriveDTO hardDrive in storagePool.HardDrives)
+                {
+                    <div class="frame deviceitem mini">
+                        <div class="deviceitem-icontitle" style="color:@(hardDrive.IsOnline ? "" : "var(--disabledColor)")">
+                            @if (hardDrive.Type == "SSD")
+                            {
+                                <i class="w192-SSD_icon" style="font-size: 2.5rem;" />
+                            }
+                            else
+                            {
+                                <i class="w192-HDD_icon" style="font-size: 2.5rem;" />
+                            }
+                            <label class="overview-deviceitem-title">Disk @hardDrive.IndexNumber</label>
+                        </div>
+                        @GetHardDriveHealthStatusIcon(hardDrive.HealthStatus, hardDrive.IsOnline)
+                    </div>
+                }
+                @foreach (VolumeDTO volume in storagePool.Volumes)
+                {
+                    <div class="frame deviceitem mini deviceitem-ctn @(volume.IsOnline ? "online" : "offline")">
+
+                        <i class="w192-Volume" style="font-size: 2.2rem;margin-right:1rem;margin-top: 0.1rem;"></i>
+
+                        <div class="deviceitem-ctn-right">
+                            <label class="overview-deviceitem-title">@($"{volume.Name}")</label>
+                            <div class="sizebar">
+                                <div class="remaingingSize"
+                                     style="width: @GetRemaingSizeInPercent(volume.RemainingSpace, volume.Size)%;
+                                background-color: @GetCorrectColorBar(volume.RemainingSpace, volume.Size)"></div>
+                            </div>
+                            <label class="infoText">@($"{(int)volume.RemainingSpace}Gb remaining")</label>
+                        </div>
+
+                    </div>
+                }
+            </section>
+        }
+
+</body>
+
+@code {
+    [Parameter] public List<StoragePoolDTO> StoragePools { get; set; } = new();
+
+    protected override Task OnInitializedAsync()
+    {
+        Console.WriteLine(StoragePools.Count);
+        Console.WriteLine(StoragePools.FirstOrDefault().Name);
+        return base.OnInitializedAsync();
+    }
+
+
+    private RenderFragment GetCorrectRaidIcon(StoragePoolDTO storagePool)
+    {
+        switch (storagePool.RAIDController.RAIDLevel)
+        {
+            case 0:
+                return @<span class="w192-RAID0_Icon" style="margin-right: 0.8rem;"><span class="path1 icon-style" style="color: var(--primaryColor);"></span><span class="path2 icon-style"></span></span>;
+            case 1:    
+                return @<span class="w192-RAID1_Icon" style="margin-right: 0.8rem;"><span class="path1 icon-style" style="color: var(--primaryColor);"></span><span class="path2 icon-style"></span></span>;
+            case 5:    
+                return @<span class="w192-RAID5_Icon" style="margin-right: 0.8rem;"><span class="path1 icon-style" style="color: var(--primaryColor);"></span><span class="path2 icon-style"></span></span>;
+            case 6:    
+                return @<span class="w192-RAID6_Icon" style="margin-right: 0.8rem;"><span class="path1 icon-style" style="color: var(--primaryColor);"></span><span class="path2 icon-style"></span></span>;
+            case 10:   
+                return @<span class="w192-RAID10_Icon" style="margin-right: 0.8rem;"><span class="path1 icon-style" style="color: var(--primaryColor);"></span><span class="path2 icon-style"></span></span>;
+            case 50:                               
+                return @<span class="w192-RAID50_Icon" style="margin-right: 0.8rem;"><span class="path1 icon-style" style="color: var(--primaryColor);"></span><span class="path2 icon-style"></span></span>;
+            case 60:                               
+                return @<span class="w192-RAID60_Icon" style="margin-right: 0.8rem;"><span class="path1 icon-style" style="color: var(--primaryColor);"></span><span class="path2 icon-style"></span></span>;
+            default:
+                return @<label>Unknown RAID type</label>;
+        }
+    }
+
+    private RenderFragment GetRaidHealthStatusIcon(string raidhealthStatus)
+    {
+        switch (raidhealthStatus)
+        {
+            case "Good":
+                return @<i class="w192-OKIcon_Outlined raid-status-icon" style="color: var(--greenColor);"></i>;
+            case "Degraded":
+                return @<i class="w192-Warning_Icon raid-status-icon" style="color: var(--orangeColor);"></i>;
+            case "Failed":
+                return @<i class="w192-Critical_Icon_Filled raid-status-icon" style="color: var(--redColor);"></i>;
+            default:
+                return @<i class="raid-status-icon">Unknown</i>;
+        }
+    }
+
+    private RenderFragment GetHardDriveHealthStatusIcon(string healthStatus, bool isOnline)
+    {
+        if (isOnline is false)
+            return @<i class="w192-Critical_Icon_Filled" style="color: var(--redColor);font-size: 1.3rem;"></i>;
+
+        switch (healthStatus)
+        {
+            case "Warning":
+                return @<i class="w192-Warning_Icon" style="color: var(--orangeColor);font-size: 1.3rem;"></i>;
+            case "Error":
+                return @<i class="w192-ErrorIcon_Outlined" style="color: var(--redColor);font-size: 1.3rem;"></i>;
+            case "Predictive Failure":
+                return @<i class="w192-NearbyError_Icon" style="color: var(--redColor);font-size: 1.3rem;"></i>;
+            default:
+                return @<i class="w192-OKIcon_Outlined" style="color: var(--greenColor);font-size: 1.3rem;"></i>;
+        }
+    }
+
+    private int GetRemaingSizeInPercent(float? remainingSpace, float size)
+    {
+        if (remainingSpace is not null)
+        {
+            float result = ((float)remainingSpace / size) * 100;
+            return (int)Math.Floor(result);
+        }
+        return 0;
+    }
+
+    private string GetCorrectColorBar(float? remainingSpace, float size)
+    {
+        if (remainingSpace is not null)
+        {
+            float result = ((float)remainingSpace / size) * 100;
+            if (result > (size / 15) * 100)
+            {
+                return "var(--redColor)";
+            }
+            else
+            {
+                return "var(--blueColor)";
+            }
+        }
+        return null;
+    }
+
+}

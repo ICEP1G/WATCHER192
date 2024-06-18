@@ -99,6 +99,31 @@ namespace WATCHER192.Agent.Devices
                     NotificationType = "RAIDHealthStatus"
                 };
                 storagePool.NotificationConfigurations.Add(raidHealthNotifConfigGood);
+
+                foreach (HardDrive hardDrive in storagePool.HardDrives)
+                {
+                    State_NotificationConfiguration stateNotifConfigOffline = new()
+                    {
+                        IsOnline = false,
+                        NotificationSeverity = "Warning",
+                        EnableApplicationNotification = true,
+                        EnablePushNotification = false,
+                        EnableEmailNotification = false,
+                        NotificationType = "State"
+                    };
+                    hardDrive.NotificationConfigurations.Add(stateNotifConfigOffline);
+
+                    State_NotificationConfiguration stateNotifConfigOnline = new()
+                    {
+                        IsOnline = true,
+                        NotificationSeverity = "Information",
+                        EnableApplicationNotification = true,
+                        EnablePushNotification = false,
+                        EnableEmailNotification = false,
+                        NotificationType = "State"
+                    };
+                    hardDrive.NotificationConfigurations.Add(stateNotifConfigOnline);
+                }
             }
         }
 

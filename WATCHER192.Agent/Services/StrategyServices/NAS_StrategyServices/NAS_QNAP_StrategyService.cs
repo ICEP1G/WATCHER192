@@ -178,6 +178,10 @@ namespace WATCHER192.Agent.Services.StrategyServices.NAS_StrategyServices
                     {
                         storagePool.RAIDHealthStatus = GetStoragePoolHealthStatus(volumeConfig.pool_status);
                     }
+                    if (storagePool.Name is null)
+                    {
+                        storagePool.Name = volumeConfig.pool_name;
+                    }
                 }
                 // Link the HardDrives from the whole NAS to it's corresponding pool
                 storagePool.HardDrives = hardDrives.Where(hd => storagePool.RAIDController.RAIDCorrespondingDiskList.Contains(hd.IndexNumber)).ToList();

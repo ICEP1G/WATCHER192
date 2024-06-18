@@ -132,7 +132,6 @@ line {
 }
 
     .frame .deviceitem {
-/*        max-width: 10.2rem;*/
         min-width: 9rem;
         width: 9.8rem;
         align-items: center;
@@ -170,7 +169,7 @@ line {
     The title to be displayed in each little deviceitem frames
 */
 .overview-deviceitem-title {
-    font-family: 'Mulish ExtraBold';
+    font-family: 'Mulish Bold';
     font-size: 1rem;
 }
 
