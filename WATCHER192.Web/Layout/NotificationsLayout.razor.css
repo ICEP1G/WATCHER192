@@ -1,4 +1,139 @@
 ﻿
 
-body {
+section {
+    display: flex;
+    position: absolute;
+    bottom: 2rem;
+    right: 2rem;
+    width: 30rem;
+    z-index: 50
+}
+
+.notif-main-ctn {
+    display: flex;
+    width: 100%;
+    position: relative;
+    z-index: 60;
+}
+
+.notif-icon-ctn {
+    position: absolute;
+    z-index: 70;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 2.8rem;
+    height: 2.8rem;
+    background-color: var(--redColor);
+    margin-left: -1rem;
+    margin-top: -1.2rem;
+    border-radius: 4rem;
+}
+
+.notif-icon {
+    color: var(--frameColor);
+    font-size: 1.15rem;
+    margin-top: 0.1rem;
+}
+
+.notif-ctn {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    padding: 1.2rem;
+    background-color: var(--frameColor);
+    border: 1px solid var(--borderColor);
+    border-radius: 4px;
+    /*clip-path: polygon(0 2.2rem, 2.2rem 0, 100% 0, 100% 0, 100% 100%, 0 100%, 0 2.2rem);*/
+}
+
+
+/*-------- Title --------*/
+.title-header-ctn {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    height: fit-content;
+    margin-bottom: 0.2rem;
+}
+
+.title-icon-ctn {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+}
+
+.title-icon {
+    font-size: 2rem;
+    margin-right: 0.6rem;
+    margin-top: 0.2rem;
+}
+
+.title-text {
+    font-family: Mulish;
+    font-weight: 700;
+    font-size: 1rem;
+    margin-top: 0.2rem;
+}
+
+.title-date {
+    text-align: right;
+    font-family: Poppins;
+    font-size: 0.9rem;
+    font-weight: 400;
+    color: var(--textInfoColor);
+    margin-top: 0.2rem;
+}
+
+/*-------- Content --------*/
+.notif-content-ctn {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    margin-top: 0.8rem;
+}
+
+/*---- SubTitle ----*/
+.notif-content-clientdevice {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.client-ctn {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+}
+
+.device-ctn {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-end;
+}
+
+.icon-clientdevice {
+    color: var(--textInfoColor);
+    font-size: 1rem;
+    margin-right: 0.5rem;
+}
+
+.label-clientdevice {
+    font-family: Mulish;
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: var(--textInfoColor);
+}
+
+/*--- Message ---*/
+.text-content {
+    font-family: Poppins;
+    font-weight: 400;
+    font-size: 0.9rem;
+    color: var(--textInfoColor);
+    margin-top: 1.4rem;
 }

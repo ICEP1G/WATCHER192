@@ -1,5 +1,53 @@
-﻿<h3>NotificationsLayout</h3>
+﻿
+
+
+<section >
+    <div class="notif-main-ctn">
+        <div class="notif-icon-ctn">
+            <i class="w192-Notification_icon notif-icon" />
+        </div>
+
+        <div class="notif-ctn">
+
+            <div class="title-header-ctn">
+                <div class="title-icon-ctn">
+                    <i class="w192-SSD_icon title-icon"/>
+                    <label class="title-text">Online</label>
+                </div>
+                <label class="title-date">2024-04-11 : 10:07</label>
+            </div>
+            <line />
+
+            <div class="notif-content-ctn">
+
+                <div class="notif-content-clientdevice">
+                    <div class="client-ctn">
+                        <i class="w192-SingleClient_Icon icon-clientdevice" />
+                        <label class="label-clientdevice">Client name</label>
+                    </div>
+                    <div class="device-ctn">
+                        <i class="w192-Computer_icon icon-clientdevice" />
+                        <label class="label-clientdevice">Device name</label>
+                    </div>
+                </div>
+
+                <label class="text-content">
+                    Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
+                </label>
+
+            </div>
+
+        </div>
+
+    </div>
+</section>
 
 @code {
+
+
+    protected override Task OnInitializedAsync()
+    {
+        return base.OnInitializedAsync();
+    }
 
 }
