@@ -9,5 +9,6 @@ namespace WATCHER192.Data.Repositories
 {
     public interface INotificationRepository : IRepository<Notification>
     {
+        Task<List<Notification>> GetAllByDateDesc();
     }
 }

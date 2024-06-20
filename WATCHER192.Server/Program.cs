@@ -3,6 +3,7 @@ using Serilog;
 using WATCHER192.Data;
 using WATCHER192.Data.Repositories;
 using WATCHER192.Server.Hubs;
+using WATCHER192.Server.Mappers;
 using WATCHER192.Server.Services;
 using static Microsoft.EntityFrameworkCore.DbLoggerCategory.Database;
 

@@ -2,6 +2,7 @@
 using WATCHER192.Data;
 using WATCHER192.Data.Model;
 using WATCHER192.Server.Exceptions;
+using WATCHER192.Server.Mappers;
 using WATCHER192.Server.Services;
 using WATCHER192.Shared.DTOs.NotificationDTOs;
 
@@ -39,6 +40,31 @@ namespace WATCHER192.Server.Controllers
             catch (Exception ex)
             {
                 _logger.LogError("Impossible to get the notification from the id '{notifId}' \n{errorMessage}", id, ex.Message);
+                return BadRequest();
+            }
+        }
+
+
+        [HttpGet("GetAll")]
+        public async Task<IActionResult> GetAll()
+        {
+            try
+            {
+                List<Notification> notifications = await _unitOfWork.NotificationRepository.GetAllByDateDesc();
+                if (notifications is null)
+                {
+                    return NotFound();
+                }
+                List<DisplayNotificationDTO> noficationDTOs = NotificationMapper.MapNotificationsToDisplayNotificationDTOs(notifications);
+                if (noficationDTOs is null)
+                {
+                    return BadRequest();
+                }
+                return Ok(noficationDTOs);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("Impossible to get all the notifications \n{errorMessage}", ex.Message);
                 return BadRequest();
             }
         }

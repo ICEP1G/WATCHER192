@@ -74,7 +74,7 @@ namespace WATCHER192.Agent.Devices
                 State_NotificationConfiguration stateNotifConfigOffline = new()
                 {
                     IsOnline = false,
-                    NotificationSeverity = "Warning",
+                    NotificationSeverity = "Error",
                     EnableApplicationNotification = true,
                     EnablePushNotification = false,
                     EnableEmailNotification = false,

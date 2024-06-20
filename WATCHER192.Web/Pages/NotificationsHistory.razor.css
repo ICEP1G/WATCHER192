@@ -1,0 +1,34 @@
+﻿
+body {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.top-section {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 10%;
+}
+
+.bottom-section {
+    display: flex;
+    flex-direction: row;
+    width: 100%;
+    height: 80%
+}
+
+.bottom-left-ctn {
+    display: flex;
+    flex-direction: column;
+    width: 50%;
+    height: 50%;
+    position: relative;
+    overflow-y: auto;
+}
+
+.bottom-right-ctn {
+    display: flex;
+    flex-direction: column;
+}

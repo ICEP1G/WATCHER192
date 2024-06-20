@@ -6,6 +6,7 @@ using WATCHER192.Agent.DeviceItems.LogEvents;
 using WATCHER192.Agent.DeviceItems.Logs;
 using WATCHER192.Agent.DeviceItems.Updates;
 using WATCHER192.Agent.DeviceItems.Users;
+using WATCHER192.Shared.Notifications.NotificationConfigurations;
 
 namespace WATCHER192.Agent.Devices
 {
@@ -79,6 +80,31 @@ namespace WATCHER192.Agent.Devices
 
             DiskPartitions = partitionsTask.Result;
             Volumes = volumesTask.Result;
+
+            foreach (Volume volume in Volumes)
+            {
+                State_NotificationConfiguration stateNotifConfigOffline = new()
+                {
+                    IsOnline = false,
+                    NotificationSeverity = "Warning",
+                    EnableApplicationNotification = true,
+                    EnablePushNotification = false,
+                    EnableEmailNotification = false,
+                    NotificationType = "State"
+                };
+                volume.NotificationConfigurations.Add(stateNotifConfigOffline);
+
+                State_NotificationConfiguration stateNotifConfigOnline = new()
+                {
+                    IsOnline = true,
+                    NotificationSeverity = "Information",
+                    EnableApplicationNotification = true,
+                    EnablePushNotification = false,
+                    EnableEmailNotification = false,
+                    NotificationType = "State"
+                };
+                volume.NotificationConfigurations.Add(stateNotifConfigOnline);
+            }
         }
 
         public override async Task SetAllMonitoredInformations()

@@ -39,9 +39,15 @@ namespace WATCHER192.Server.Services
                 if (clientName is null)
                     throw new ClientNotFoundException($"Impossible to find the client for the device {notifDto.DeviceName}");
 
-                string deviceType = _unitOfWork.DeviceRepository.FindBy(d => d.Id == notifDto.DeviceId).DeviceType;
-                if (deviceType is null)
-                    throw new DeviceNotFoundException($"Impossible to find the type of device for {notifDto.DeviceName}");
+                Device device = _unitOfWork.DeviceRepository.FindBy(d => d.Id == notifDto.DeviceId);
+                if (device is null)
+                    throw new DeviceNotFoundException($"Impossible to find the device for {notifDto.DeviceName}");
+
+                string deviceType = device.DeviceType;
+                if (deviceType == "PhysicalDevice" || deviceType == "VirtualDevice")
+                {
+                    deviceType = GetCorrectDeviceType(deviceType, device.ServerOrComputer);
+                }
 
                 Notification notification = new()
                 {
@@ -98,6 +104,27 @@ namespace WATCHER192.Server.Services
                 {
                     await SendNotifications(notifToDisplayList);
                 }
+            }
+        }
+
+
+        private string GetCorrectDeviceType(string deviceType, string serverOrComputer)
+        {
+            if (deviceType == "PhysicalDevice")
+            {
+                if (serverOrComputer == "Server")
+                {
+                    return "PhysicalServer";
+                }
+                return "PhysicalComputer";
+            }
+            else
+            {
+                if (serverOrComputer == "Server")
+                {
+                    return "VirtualServer";
+                }
+                return "VirtualComputer";
             }
         }
 

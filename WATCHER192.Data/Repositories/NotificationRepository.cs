@@ -15,5 +15,10 @@ namespace WATCHER192.Data.Repositories
         }
 
         public Watcher192Context _w192Context { get { return _context as Watcher192Context; } }
+
+        public async Task<List<Notification>> GetAllByDateDesc()
+        {
+            return await _context.Set<Notification>().OrderByDescending(n => n.DetectionDateOnAgent).ToListAsync();
+        }
     }
 }

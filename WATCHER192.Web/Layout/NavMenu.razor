@@ -1,4 +1,6 @@
-﻿@inject NavigationManager Navigation
+﻿@using WATCHER192.Web.StateContainers
+@inject NavigationManager Navigation
+@inject NavMenuState _navMenuState
 
 
 <section>
@@ -9,15 +11,15 @@
     <div class="nav-main-content">
         <span class="nav-menu-item">
             <i class="w192-Dashboard_icon_unfilled icon-nav" ></i>
-            <label>Dashboard</label>
+            <label class="pagename-nav">Dashboard</label>
         </span>
-        <span class="nav-menu-item">
+        <span class="nav-menu-item" @onclick="() => Navigation.NavigateTo(ClientsAndDevices)">
             <i class="w192-Users_servers_icon_unfilled icon-nav"></i>
-            <label>Clients and devices</label>
+            <label class="pagename-nav">Clients and devices</label>
         </span>
-        <span class="nav-menu-item">
+        <span class="nav-menu-item" @onclick="() => Navigation.NavigateTo(NotificationsHistory)">
             <i class="w192-Notification_history_outlined icon-nav"></i>
-            <label>Notifications history</label>
+            <label class="pagename-nav">Notifications history</label>
         </span>
     </div>
 </section>
@@ -25,12 +27,8 @@
 
 
 @code {
-    private bool collapseNavMenu = true;
+    protected string ClientsAndDevices { get; private set; } = "";
+    protected string NotificationsHistory { get; private set; } = "NotificationsHistory";
 
-    private string? NavMenuCssClass => collapseNavMenu ? "collapse" : null;
 
-    private void ToggleNavMenu()
-    {
-        collapseNavMenu = !collapseNavMenu;
-    }
 }

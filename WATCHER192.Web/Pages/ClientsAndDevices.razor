@@ -5,7 +5,9 @@
 @using WATCHER192.Shared.DTOs.NotificationDTOs
 @using WATCHER192.Web.Components.DeviceOverviews
 @using WATCHER192.Web.Services
+@using WATCHER192.Web.StateContainers
 @inject NavigationManager _navigation
+@inject NavMenuState _navMenuState
 
 <PageTitle>Clients and devices</PageTitle>
 
@@ -13,8 +15,7 @@
 
 
 <body >
-
-    <DevicesList Devices="Devices" />
+@*     <DevicesList Devices="Devices" /> *@
 
     <section class="overview-ctn">
         @foreach (DeviceDTO device in Devices)
@@ -37,29 +38,13 @@
                         <HeaderTitleFrame IconClassName="w192-Computer_icon" Title="@device.Name" />
                         <PhysicalDeviceOverview PhysicalDevice="physicalDevice" />
                     }
-
                     break;
                 default:
                     break;
             }
         }
     </section>
-
 </body>
-
-
-<div style="display: flex; flex-direction:column; width: 100%; height: 100%;">
-
-    @foreach (DisplayNotificationDTO notif in Notifications)
-    {
-        <h1>New notification :</h1>
-        <label>@notif.NotificationSeverity</label>
-        <label>@notif.DetectionDateOnAgent</label>
-        <h2>@notif.Title</h2>
-        <label>@notif.Message</label>
-    }
-</div>
-
 
 
 @code {
@@ -70,6 +55,8 @@
 
     protected override async Task OnInitializedAsync()
     {
+        _navMenuState.PageName = "/";
+
         // Connect to the SignalR ClientHub
         clientHubConnection = new HubConnectionBuilder()
             .WithUrl(_navigation.ToAbsoluteUri("watcherHub"))
@@ -96,42 +83,9 @@
             }
 
         });
-
-        // Get the notifications to display
-        clientHubConnection.On<List<DisplayNotificationDTO>>("NewApplicationNotifications", (nofifications) =>
-        {
-            Console.WriteLine("Notification OnInitialized");
-            if (nofifications.Count() > 0)
-            {
-                Notifications.Clear();
-                Notifications.AddRange(nofifications);
-                StateHasChanged();
-            }
-
-        });
         await clientHubConnection.StartAsync();
-
         await base.OnInitializedAsync();
     }
-
-
-    // private ComponentBase GetCorrectDeviceComponent(DeviceDTO device)
-    // {
-    //     switch (device.DeviceType)
-    //     {
-    //         case "NAS":
-    //             return new NASOverview();
-    //         case "ServerBay":
-    //             break;
-    //         case "VirtualDevice":
-    //             break;
-    //         case "PhysicalDevice":
-    //             return new PhysicalDeviceOverview { PhysicalDevice = (PhysicalDeviceDTO)device };
-    //         default:
-    //             break;
-    //     }
-    //     break;
-    // }
 
 
     public async ValueTask DisposeAsync()

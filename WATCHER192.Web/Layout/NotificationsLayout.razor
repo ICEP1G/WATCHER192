@@ -1,53 +1,73 @@
-﻿
+﻿@using Microsoft.AspNetCore.SignalR.Client
+@using System.Timers
+@using WATCHER192.Shared.DTOs.NotificationDTOs
+@using Timer = System.Timers.Timer;
+@inject NavigationManager _navigation
 
 
 <section >
-    <div class="notif-main-ctn">
-        <div class="notif-icon-ctn">
-            <i class="w192-Notification_icon notif-icon" />
-        </div>
-
-        <div class="notif-ctn">
-
-            <div class="title-header-ctn">
-                <div class="title-icon-ctn">
-                    <i class="w192-SSD_icon title-icon"/>
-                    <label class="title-text">Online</label>
-                </div>
-                <label class="title-date">2024-04-11 : 10:07</label>
-            </div>
-            <line />
-
-            <div class="notif-content-ctn">
-
-                <div class="notif-content-clientdevice">
-                    <div class="client-ctn">
-                        <i class="w192-SingleClient_Icon icon-clientdevice" />
-                        <label class="label-clientdevice">Client name</label>
-                    </div>
-                    <div class="device-ctn">
-                        <i class="w192-Computer_icon icon-clientdevice" />
-                        <label class="label-clientdevice">Device name</label>
-                    </div>
-                </div>
-
-                <label class="text-content">
-                    Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
-                </label>
-
-            </div>
-
-        </div>
-
-    </div>
+    @foreach (DisplayNotificationDTO notificationDTO in Notifications)
+    {
+        <Notification NotificationDTO="notificationDTO" />
+    }
 </section>
 
+
 @code {
+    private HubConnection clientHubConnection;
+    private Timer notificationTimer;
 
+    private Dictionary<DisplayNotificationDTO, Timer> NotificationTimers = new();
+    public List<DisplayNotificationDTO> Notifications { get; set; } = new();
 
-    protected override Task OnInitializedAsync()
+    protected override async Task OnInitializedAsync()
     {
-        return base.OnInitializedAsync();
+        // Connect to the SignalR ClientHub
+        clientHubConnection = new HubConnectionBuilder()
+            .WithUrl(_navigation.ToAbsoluteUri("watcherHub"))
+            .WithAutomaticReconnect()
+            .Build();
+
+        // Get the notifications to display
+        clientHubConnection.On<List<DisplayNotificationDTO>>("NewApplicationNotifications", (notifications) =>
+        {
+            if (notifications.Count() > 0)
+            {
+                foreach (DisplayNotificationDTO notification in notifications)
+                {
+                    Notifications.Add(notification);
+
+                    Timer timer = new Timer(15000);
+                    timer.Elapsed += (sender, e) => OnNotificationTimerElapsed(notification);
+                    timer.AutoReset = false;
+                    timer.Enabled = true;
+                    NotificationTimers.Add(notification, timer);
+                }
+                StateHasChanged();
+            }
+
+        });
+        await clientHubConnection.StartAsync();
+        await base.OnInitializedAsync();
     }
 
+    /// <summary>
+    /// Delete the notification from the list then from the screen by updating it's state when time is elapsed
+    /// </summary>
+    /// <param name="notification"></param>
+    private void OnNotificationTimerElapsed(DisplayNotificationDTO notification)
+    {
+        Notifications.Remove(notification);
+        NotificationTimers[notification].Dispose();
+        NotificationTimers.Remove(notification);
+        StateHasChanged();
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (clientHubConnection is not null)
+        {
+            await clientHubConnection.DisposeAsync();
+        }
+    }
 }

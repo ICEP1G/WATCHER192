@@ -1,0 +1,82 @@
+﻿@using WATCHER192.Shared.DTOs.NotificationDTOs
+
+
+<div class="notif-main-ctn">
+    <div class="notif-icon-ctn" style="background-color: @GetCorrectNotificationColor(NotificationDTO.NotificationSeverity)">
+        <i class="w192-Notification_icon notif-icon" />
+    </div>
+
+    <div class="notif-ctn">
+
+        <div class="title-header-ctn">
+            <div class="title-icon-ctn">
+                @GetCorrectDeviceItemIconToDisplay(NotificationDTO.DeviceItem)
+                <label class="title-text">@NotificationDTO.Title</label>
+            </div>
+            <label class="title-date">@NotificationDTO.DetectionDateOnAgent</label>
+        </div>
+        <line />
+
+        <div class="notif-content-ctn">
+
+            <div class="notif-content-clientdevice">
+                <div class="client-ctn">
+                    <i class="w192-SingleClient_Icon icon-clientdevice" />
+                    <label class="label-clientdevice">@NotificationDTO.ClientName</label>
+                </div>
+                <div class="device-ctn">
+                    <i class="w192-Computer_icon icon-clientdevice" />
+                    <label class="label-clientdevice">@NotificationDTO.DeviceName</label>
+                </div>
+            </div>
+
+            <label class="text-content">
+                @NotificationDTO.Message
+            </label>
+
+        </div>
+
+    </div>
+</div>
+
+
+@code {
+    [Parameter] public DisplayNotificationDTO NotificationDTO { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+    }
+
+    private string GetCorrectNotificationColor(string notifSeverity)
+    {
+        switch (notifSeverity)
+        {
+            case "Information":
+                return "var(--blueColor)";
+            case "Warning":
+                return "var(--orangeColor)";
+            case "Error":
+                return "var(--redColor)";
+            default:
+                return "var(--diabledColor)";
+        }
+    }
+
+    private RenderFragment GetCorrectDeviceItemIconToDisplay(string deviceItem)
+    {
+        switch (deviceItem)
+        {
+            case "HardDrive":
+                return @<i class="w192-SSD_icon title-icon" />;
+            case "DiskPartition":
+                return @<i class="w192-PartitionDisque_Icon title-icon" />;
+            case "Volume":
+                return @<i class="w192-Volume title-icon" />;
+            case "StoragePool":
+                return @<i class="w192-Volume_icon title-icon" />;
+            default:
+                return @<i class="title-icon">?</i>;
+        }
+    }
+}

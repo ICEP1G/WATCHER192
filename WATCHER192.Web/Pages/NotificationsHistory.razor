@@ -1,0 +1,38 @@
+﻿@page "/NotificationsHistory"
+@using WATCHER192.Shared.DTOs.NotificationDTOs
+@using WATCHER192.Web.Components.Notifications
+@inject HttpClient _httpClient
+
+<PageTitle>Notifications History</PageTitle>
+
+<body>
+    <section class="top-section">
+
+    </section>
+
+    <section class="bottom-section">
+        <div class="bottom-left-ctn">
+            <NotificationsTimeline Notifications="notifications" />
+        </div>
+
+        <div class="bottom-right-ctn">
+
+        </div>
+    </section>
+</body>
+
+
+@code {
+    private List<DisplayNotificationDTO> notifications { get; set; } = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        List<DisplayNotificationDTO> notificationDTOs = await _httpClient.GetFromJsonAsync<List<DisplayNotificationDTO>>("api/notification/GetAll");
+        if (notificationDTOs is not null)
+        {
+            notifications = notificationDTOs;
+        }
+
+        await base.OnInitializedAsync();
+    }
+}

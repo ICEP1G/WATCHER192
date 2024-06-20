@@ -1,0 +1,106 @@
+﻿@using WATCHER192.Shared.DTOs.NotificationDTOs
+
+
+
+<section>
+    <vline />
+    @foreach (DisplayNotificationDTO notification in Notifications)
+    {
+        <div class="notif-global-ctn">
+            <div class="notif-icon-ctn">
+                <div class="notif-icon-content-ctn">
+                    <div class="notif-icon-base-circle"></div>
+                    @GetCorrectNotificationIconAndColor(notification.NotificationSeverity)
+                </div>
+            </div>
+
+            <div class="notif-main-ctn">
+                <!--Only if search filters are null-->
+                <div class="notif-header-clientdevice">
+                    <span class="w192-SingleClient_Icon icon-clientdevice" style="font-size: 1.2rem;"></span>
+                    <span class="text-clientdevice">@notification.ClientName</span>
+                    <div class="line-separator"></div>
+                    @DisplayCorrectDeviceIcon(notification.DeviceType)
+                    <span class="text-clientdevice">@notification.DeviceName</span>
+                </div>
+
+                <div class="notif-content-ctn">
+                    <div class="notif-content-header-ctn">
+                        <span class="notif-content-header-title-ctn">
+                            @GetCorrectDeviceItemIconToDisplay(notification.DeviceItem)
+                            <label class="notif-content-header-title-text">@notification.Title</label>
+                        </span>
+                        <label class="notif-content-header-date">@notification.DetectionDateOnAgent</label>
+                    </div>
+
+                    <label class="notif-content-message">@notification.Message</label>
+                </div>
+            </div>
+        </div>
+    }
+</section>
+
+
+
+
+@code {
+    [Parameter] public List<DisplayNotificationDTO> Notifications { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+    }
+
+    private RenderFragment DisplayCorrectDeviceIcon(string deviceType)
+    {
+        switch (deviceType)
+        {
+            case "NAS":
+                return @<i class="w192-NAS_icon icon-clientdevice" />;
+            case "ServerBay":
+                return @<i class="w192-ServerBay icon-clientdevice" />;
+            case "VirtualServer":
+                return @<i class="w192-Server_VM_Icon icon-clientdevice" />;
+            case "VirtualComputer":
+                return @<i class="w192-Computer_VM_icon icon-clientdevice" />;
+            case "PhysicalServer":
+                return @<i class="w192-Server_icon icon-clientdevice" />;
+            case "PhysicalComputer":
+                return @<i class="w192-Computer_icon icon-clientdevice" />;
+            default:
+                return null;
+        }
+    }
+
+    private RenderFragment GetCorrectNotificationIconAndColor(string notifSeverity)
+    {
+        switch (notifSeverity)
+        {
+            case "Information":
+                return @<i class="w192-InformationLog_Icon notif-icon-severity-circle" style="color:var(--blueColor)" />;
+            case "Warning":
+                return @<i class="w192-WarningCircle_icon notif-icon-severity-circle" style="color:var(--orangeColor)" />;
+            case "Error":
+                return @<i class="w192-ErrorLog_Icon notif-icon-severity-circle" style="color:var(--redColor)" />;
+            default:
+                return @<i class="notif-icon-severity-circle" style="color:var(--diabledColor)" />;
+        }
+    }
+
+    private RenderFragment GetCorrectDeviceItemIconToDisplay(string deviceItem)
+    {
+        switch (deviceItem)
+        {
+            case "HardDrive":
+                return @<i class="w192-SSD_icon notif-content-header-title-icon" />;
+            case "DiskPartition":
+                return @<i class="w192-PartitionDisque_Icon notif-content-header-title-icon" />;
+            case "Volume":
+                return @<i class="w192-Volume notif-content-header-title-icon" />;
+            case "StoragePool":
+                return @<i class="w192-Volume_icon notif-content-header-title-icon" />;
+            default:
+                return @<i class="notif-content-header-title-icon">?</i>;
+        }
+    }
+}

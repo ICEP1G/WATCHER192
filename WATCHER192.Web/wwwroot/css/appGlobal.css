@@ -90,20 +90,25 @@ time, mark, audio, video, button {
 
 /*--------------------------------------------------------*/
 
-body {
+body#globalbody {
     display: flex;
     flex-direction: column;
     font-family: 'Poppins Regular';
     color: var(--primaryColor);
+    background-image: url('/background.png');
+    background-size: cover;
+    position: relative;
+    z-index: 0;
 }
 
 #app {
-    display: flex;
-    flex-direction: row;
-    width: 100vw;
-    height: 100svh;
+/*    display: flex;
+    flex-direction: row;*/
+/*    width: 100vw;
+    height: 100vh;*/
+    flex: 1;
     position: relative;
-    z-index: 0;
+    z-index: 10;
 }
 
 
@@ -121,6 +126,12 @@ h2 {
 line {
     width: 100%;
     height: 1px;
+    background-color: var(--lineColor);
+}
+
+vline {
+    width: 1px;
+    height: 100%;
     background-color: var(--lineColor);
 }
 

@@ -6,7 +6,7 @@ section {
     width: 19rem;
     height: 100%;
     background-color: var(--navigationBarColor);
-    position: relative;
+    position: fixed;
     z-index: 50;
 }
 
@@ -34,4 +34,24 @@ section {
     font-size: 1.5rem;
     margin-right: 1rem;
     color: white;
+    position: relative;
+    z-index: 55;
+}
+
+.pagename-nav {
+
+    position: relative;
+    z-index: 55;
+}
+
+/*-------- Highlight Menu --------*/
+
+.highligh-ctn {
+    display: flex;
+    flex-direction: row;
+    width: 100%;
+    height: 100%;
+    background-color: var(--primaryColor);
+    position: absolute;
+    z-index: 51;
 }

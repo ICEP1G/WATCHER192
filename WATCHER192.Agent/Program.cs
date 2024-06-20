@@ -5,8 +5,6 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
 using Serilog;
-using System;
-using System.Configuration;
 using WATCHER192.Agent.Agent;
 using WATCHER192.Agent.Configuration;
 using WATCHER192.Agent.Devices;

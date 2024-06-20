@@ -39,7 +39,7 @@ namespace WATCHER192.Agent.Agent
             _httpClient.BaseAddress = new Uri(_agentConfig.ConnectionStrings.apiConnection);
 
             //_periodicTimer = new(TimeSpan.FromSeconds(_localAgentConfig.retrievalInfosInterval));
-            _periodicTimer = new(TimeSpan.FromSeconds(5));
+            _periodicTimer = new(TimeSpan.FromSeconds(8));
             _deviceSnapshots = deviceSnapshots;
         }
 
