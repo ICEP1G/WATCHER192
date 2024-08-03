@@ -110,29 +110,36 @@ namespace WATCHER192.Agent.Services.StrategyServices.PhysicalAndVirtual_Strategy
         {
             List<Volume> volumes = new();
 
-            ObjectQuery query = new("SELECT * FROM Win32_LogicalDisk WHERE DriveType=3"); // Select Only Fixable Local Hard Drives at the moment (You will Need to change it if dealing with Virtual and Network disk)
-            using (ManagementObjectSearcher searcher = new(query))
+            try
             {
-                var volumesObjects = searcher.Get();
-                foreach (ManagementObject volumeObj in volumesObjects)
+                ObjectQuery query = new("SELECT * FROM Win32_LogicalDisk WHERE DriveType=3"); // Select Only Fixable Local Hard Drives at the moment (You will Need to change it if dealing with Virtual and Network disk)
+                using (ManagementObjectSearcher searcher = new(query))
                 {
-                    string logicalDiskLetter = volumeObj["DeviceId"]?.ToString() ?? null;
-                    if (logicalDiskLetter is not null)
+                    var volumesObjects = searcher.Get();
+                    foreach (ManagementObject volumeObj in volumesObjects)
                     {
-                        logicalDiskLetter = logicalDiskLetter.Remove(logicalDiskLetter.Length - 1);
-                    }
+                        string logicalDiskLetter = volumeObj["DeviceId"]?.ToString() ?? null;
+                        if (logicalDiskLetter is not null)
+                        {
+                            logicalDiskLetter = logicalDiskLetter.Remove(logicalDiskLetter.Length - 1);
+                        }
 
-                    Volume volume = new()
-                    {
-                        Name = volumeObj["VolumeName"].ToString(),
-                        Size = GeneralHelper.ConvertByteToGB(volumeObj["Size"].ToString()),
-                        RemainingSpace = GeneralHelper.ConvertByteToGB(volumeObj["FreeSpace"].ToString()),
-                        Letter = Convert.ToChar(logicalDiskLetter)
-                    };
-                    volumes.Add(volume);
+                        Volume volume = new()
+                        {
+                            Name = volumeObj["VolumeName"].ToString(),
+                            Size = GeneralHelper.ConvertByteToGB(volumeObj["Size"].ToString()),
+                            RemainingSpace = GeneralHelper.ConvertByteToGB(volumeObj["FreeSpace"].ToString()),
+                            Letter = Convert.ToChar(logicalDiskLetter)
+                        };
+                        volumes.Add(volume);
+                    }
                 }
             }
+            catch (Exception ex)
+            {
+                Console.WriteLine("Impossible to get the volumes");
 
+            }
             return volumes;
         }
 

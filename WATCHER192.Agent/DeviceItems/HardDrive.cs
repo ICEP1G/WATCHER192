@@ -36,7 +36,12 @@ namespace WATCHER192.Agent.DeviceItems
                         .ToList();
 
                     if (stateNotifConfig.Count > 0)
-                        NotificationService.CreateStateNotification(stateNotifConfig, value, DeviceId, DeviceName, nameof(HardDrive), IndexNumber.ToString());
+                    {
+                        if (Type == "SSD")
+                            NotificationService.CreateStateNotification(stateNotifConfig, value, DeviceId, DeviceName, "SSD", IndexNumber.ToString());
+                        else
+                            NotificationService.CreateStateNotification(stateNotifConfig, value, DeviceId, DeviceName, "HDD", IndexNumber.ToString());
+                    }
 
                     isOnline = value;
                 }
